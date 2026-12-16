@@ -499,7 +499,14 @@
     el("inner").innerHTML = answer + def
       + '<p class="use">' + useHtml(current.u) + '</p>';
     var sb = el("inner").querySelector(".speak");
-    if (sb) sb.onclick = function (e) { e.stopPropagation(); say(current.s); };
+    if (sb) sb.onclick = function (e) {
+      e.stopPropagation();
+      // Say what the headline shows, never the stored id. The id is a
+      // progress key: where two cards in a group share an answer the
+      // deduper appends a word from the prompt, so "No" is stored as
+      // "No, device" and was being read aloud that way.
+      say(current.d ? current.a : current.s);
+    };
     el("acts").className = "acts";
   }
 
