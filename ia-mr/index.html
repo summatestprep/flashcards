@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3a7a">
+<title>I.A.(MR) Rapid Recall &mdash; Summa Test Prep</title>
+<style>
+  :root {
+    /* Cool neutrals, not warm cream. One brand color. Three state
+       colors that mean something, in the order anyone already reads
+       them: red, amber, green. */
+    --ink:#101418; --mute:#5f6b75; --line:#ccd5dc; --bg:#e9edf0;
+    --card:#ffffff; --deep:#123f55; --mid:#1b5f80; --pale:#eef3f6;
+    --hueink:#0e3346;
+    --learn:#b3261e; --review:#9a6410; --master:#15663c;
+  }
+  /* Dark is a second set of chosen values, not an inversion of the light
+     one. Flipping a palette gives muddy mid-tones and loses the contrast
+     the state colors depend on, so each step here was picked against the
+     dark surface. */
+  html[data-theme="dark"] {
+    --ink:#e7edf2; --mute:#9aa8b4; --line:#2d3942; --bg:#141a1f;
+    --card:#1c242b; --deep:#4a9ec7; --mid:#6bb4d8; --pale:#1c242b;
+    --hueink:#8fc9e6;
+    --learn:#f08a84; --review:#e0ab54; --master:#6fcB94;
+  }
+  html[data-theme="dark"] .front { background:#17323f; border-color:#255064; }
+  html[data-theme="dark"] .meter .track { background:#2b353d; }
+  html[data-theme="dark"] .grp:active { background:#242e36; }
+  html[data-theme="dark"] .acts button { background:var(--card); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--ink);
+    font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+         "Helvetica Neue", Arial, sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap { max-width:660px; margin:0 auto; padding:22px 18px 44px; }
+
+  .masthead { display:flex; align-items:baseline; gap:9px;
+              border-bottom:2px solid var(--deep); padding-bottom:11px; }
+  .theme { margin-left:auto; font:inherit; font-size:12px; font-weight:650;
+           cursor:pointer; background:none; border:1px solid var(--line);
+           color:var(--mute); padding:5px 10px; border-radius:4px;
+           align-self:center; }
+  .theme:active { color:var(--ink); }
+  h1 { font-size:20px; margin:0; letter-spacing:-.01em; color:var(--deep); }
+  .pub { font-size:12.5px; color:var(--mute); margin:0; }
+  .sub { color:var(--mute); font-size:14px; margin:14px 0 18px; }
+  .sub b { color:var(--ink); font-weight:650; }
+
+  /* three-state progress, as on the home screen and after each group */
+  .meters { margin:0 0 22px; }
+  .meter { margin-bottom:11px; }
+  .meter .lab { font-size:13px; color:var(--mute); margin-bottom:4px;
+                display:flex; }
+  .meter .lab b { color:var(--ink); font-weight:650; margin-right:4px; }
+  .meter .lab span { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .meter .track { height:8px; background:#d7dee3; border-radius:2px;
+                  overflow:hidden; }
+  .meter .track i { display:block; height:100%; width:0;
+                    transition:width .35s ease; }
+  .m-master .track i { background:var(--master); }
+  .m-review .track i { background:var(--review); }
+  .m-learn  .track i { background:var(--learn); }
+
+  .legend { margin:-8px 0 18px; font-size:13.5px; color:var(--mute); }
+  .legend summary { cursor:pointer; color:var(--deep); font-weight:650;
+                    font-size:13px; padding:4px 0; }
+  .legend p { margin:9px 0 0; line-height:1.5; }
+  .legend .steps { margin:10px 0 0; padding-left:20px; }
+  .legend .steps li { margin-bottom:8px; line-height:1.5; }
+  .legend .steps b { color:var(--ink); }
+  .legend .stages-h { margin-top:14px; padding-top:11px;
+                      border-top:1px solid var(--line);
+                      font-weight:650; color:var(--ink); }
+  .legend b { font-weight:700; }
+  .legend .k-learn { color:var(--learn); }
+  .legend .k-review { color:var(--review); }
+  .legend .k-master { color:var(--master); }
+  .legend .why { margin-top:11px; padding-top:9px;
+                 border-top:1px solid var(--line); }
+
+  .groups { display:grid; gap:9px; }
+  .grp { display:flex; align-items:center; gap:10px; width:100%;
+         background:var(--card); border:1px solid var(--line);
+         border-radius:5px; padding:13px 14px; font:inherit; color:inherit;
+         text-align:left; cursor:pointer; }
+  .grp:active { background:#e4eaee; }
+  .grp .t { font-weight:650; flex:1; }
+  .grp .n { color:var(--mute); font-size:13px; min-width:30px;
+            text-align:right; font-variant-numeric:tabular-nums; }
+  .dots { display:flex; gap:3px; }
+  .dots i { width:7px; height:7px; border-radius:50%; display:block; }
+
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .back { background:none; border:0; font:inherit; color:var(--deep);
+          cursor:pointer; padding:6px 0; font-weight:650; }
+  .count { color:var(--mute); font-size:13px; margin-left:auto;
+           font-variant-numeric:tabular-nums; }
+
+  .face { border-radius:6px; min-height:250px; display:flex;
+          flex-direction:column; justify-content:center; padding:24px 22px;
+          user-select:none; }
+
+  /* front: solid group color, white type */
+  .front { background:var(--deep); color:#fff; cursor:pointer;
+           border:1px solid var(--deep); }
+  .front .top { display:flex; align-items:center; margin-bottom:16px; }
+  .front .tag { font-size:12.5px; opacity:.8; }
+  .badge { margin-left:auto; font-size:11.5px; font-weight:650;
+           padding:3px 9px; border-radius:4px;
+           background:rgba(255,255,255,.17); color:#fff; }
+  .front .q { font-size:26px; font-weight:650; line-height:1.24; }
+  .front .tap { margin-top:18px; font-size:13px; opacity:.72; }
+
+  /* back: pale tint of the same hue, dark type. Accent on the left edge,
+     as on the group rows -- along the top the corner radius bends it. */
+  .back-face { background:var(--card); border:1px solid var(--line);
+               border-top:3px solid var(--deep); }
+  .back-face .head { display:flex; align-items:baseline; gap:8px;
+                     margin-bottom:10px; }
+  .back-face .a { font-size:24px; font-weight:700; line-height:1.25;
+                  color:var(--hueink); }
+  .speak { background:none; border:0; cursor:pointer; padding:3px 2px;
+           color:var(--hueink); opacity:.5; line-height:0;
+           flex:0 0 auto; align-self:center; }
+  .speak:active { opacity:1; }
+  .kind { font-weight:700; color:var(--hueink); }
+  .def { font-size:16px; line-height:1.5; color:var(--ink); margin:0 0 14px; }
+  .use { font-size:15.5px; line-height:1.6; color:var(--mute);
+         font-style:italic; border-top:1px solid var(--line);
+         padding-top:13px; margin:0; }
+  .use b { font-style:normal; font-weight:700; color:var(--hueink); }
+
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px;
+          margin-top:12px; }
+  .acts button { font:inherit; font-weight:650; padding:15px 8px;
+                 border-radius:5px; cursor:pointer; font-size:16px;
+                 border:1px solid; background:var(--card); }
+  .acts .again { color:var(--learn); border-color:var(--learn); }
+  .acts .got { color:var(--master); border-color:var(--master); }
+  .acts button:active { filter:brightness(.95); }
+  .keys { text-align:center; color:var(--mute); font-size:12px;
+          margin-top:10px; }
+
+  .done { padding:24px 22px; background:var(--card);
+          border:1px solid var(--line); border-top:3px solid var(--deep);
+          border-radius:6px; }
+  .done h2 { font-size:19px; margin:0 0 6px; color:var(--hueink); }
+  .done p { color:var(--mute); margin:0 0 18px; font-size:15px; }
+  .done button { font:inherit; font-weight:650; padding:13px 22px;
+                 border-radius:5px; border:0; background:var(--deep);
+                 color:#fff; cursor:pointer; width:100%; }
+
+  .transfer { margin-top:22px; }
+  .xfer-btn { font:inherit; font-size:13px; font-weight:650; cursor:pointer;
+              background:none; border:0; color:var(--mid); padding:4px 0; }
+  .transfer p { font-size:13.5px; line-height:1.5; color:var(--mute);
+                margin:10px 0; }
+  .transfer label { display:block; font-size:12px; font-weight:650;
+                    color:var(--ink); margin:14px 0 5px; }
+  .transfer textarea { width:100%; font:12px/1.45 ui-monospace, Menlo,
+                       Consolas, monospace; padding:9px; border-radius:4px;
+                       border:1px solid var(--line); background:var(--card);
+                       color:var(--ink); resize:vertical;
+                       word-break:break-all; }
+  .xfer-copy { font:inherit; font-size:13px; font-weight:650; margin-top:7px;
+               padding:9px 14px; border-radius:4px; cursor:pointer;
+               border:1px solid var(--deep); background:var(--card);
+               color:var(--deep); }
+  .xfer-msg { min-height:18px; font-weight:650; }
+  .xfer-msg.ok { color:var(--master); }
+  .xfer-msg.bad { color:var(--learn); }
+  .xfer-note { font-size:12.5px; padding-top:10px;
+               border-top:1px solid var(--line); }
+
+  .foot { margin-top:26px; color:var(--mute); font-size:12px;
+          border-top:1px solid var(--line); padding-top:14px; }
+  .foot a { color:var(--mid); }
+  .hide { display:none; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <div class="masthead">
+      <h1>I.A.(MR) Rapid Recall</h1>
+      <p class="pub">Summa Test Prep</p>
+      <button class="theme" id="theme" type="button"
+              title="Switch to dark mode"
+              aria-label="Switch to dark mode">Dark mode</button>
+    </div>
+    <p class="sub"><b>439</b> cards, grouped by what each is worth on the
+      examination. Tap a group to start. No app, no account.</p>
+    <div class="meters" id="meters"></div>
+    <details class="legend" id="howto">
+      <summary>How to use this deck</summary>
+      <ol class="steps">
+        <li>Start with <b>The numbers</b>. The groups are ordered by what
+          each is worth on the examination, so the top of the list is where
+          your time pays back most.</li>
+        <li>Read the front and <b>answer it in your head before you tap</b>.
+          The attempt is the practice. Flipping straight to the back feels
+          like studying and teaches almost nothing.</li>
+        <li>Tap to reveal, then mark yourself <b>honestly</b>. Marking a
+          card you half-knew as known is the one way to make this deck
+          useless.</li>
+        <li>Finish the group, then come back <b>tomorrow</b>. What you can
+          still recall after a night is what you actually know.</li>
+      </ol>
+      <p class="stages-h">The three stages</p>
+      <p><b class="k-learn">Learning</b> &mdash; you have missed this card.
+        It comes straight back in the same session.</p>
+      <p><b class="k-review">Reviewing</b> &mdash; you got it right once.
+        It still comes back every session.</p>
+      <p><b class="k-master">Mastered</b> &mdash; you got it right again
+        <i>after a gap of at least half a day</i>. Mastered cards stop
+        coming round.</p>
+      <p class="why">The gap is the point. Answering the same card right
+        twice in a minute proves nothing, so the deck will not call that
+        mastered. Miss a card at any stage and it goes back to Learning.</p>
+      <p class="why">Works offline once this page has loaded, and your
+        progress stays on this device. On a keyboard: <b>space</b> to flip,
+        <b>1</b> for didn&rsquo;t know, <b>2</b> for knew it.</p>
+    </details>
+    <div class="groups" id="groups"></div>
+    <div class="transfer">
+      <button class="xfer-btn" id="xfer-open">Move progress to another device</button>
+      <div id="xfer" class="hide">
+        <p>Your progress is stored in this browser on this device. There is
+          no account, so nothing syncs by itself. To carry it to a phone,
+          tablet or another computer, copy the code below and paste it into
+          the same box there.</p>
+        <label for="xfer-out">Your code</label>
+        <textarea id="xfer-out" readonly rows="3"></textarea>
+        <button class="xfer-copy" id="xfer-copy">Copy code</button>
+        <label for="xfer-in">Paste a code from another device</label>
+        <textarea id="xfer-in" rows="3"
+          placeholder="Paste here, then press Apply"></textarea>
+        <button class="xfer-copy" id="xfer-apply">Apply code</button>
+        <p class="xfer-msg" id="xfer-msg"></p>
+        <p class="xfer-note">A code carries which stage each card is in. It
+          does not carry the half-day clock, so a card that was Reviewing can
+          be mastered on the new device at the next correct answer.</p>
+      </div>
+    </div>
+    <p class="foot">Companion to the I.A.(MR) Exam Study Guide. Works offline once
+      this page has loaded.
+      <span id="reset-wrap" class="hide">&middot;
+      <a href="#" id="reset">reset progress</a></span>
+    </p>
+  </div>
+
+  <div id="study" class="hide">
+    <div class="bar">
+      <button class="back" id="back">&larr; Groups</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="face front" id="card"><div id="inner"></div></div>
+    <div class="acts hide" id="acts">
+      <button class="again" id="again">&times;&nbsp; I didn't know this</button>
+      <button class="got" id="got">&check;&nbsp; I knew this</button>
+    </div>
+    <p class="keys hide" id="keys">space to flip &middot; 1 didn't know &middot; 2 knew it</p>
+  </div>
+
+  <div id="finished" class="hide">
+    <div class="done">
+      <h2 id="done-h">Group complete</h2>
+      <p id="done-p"></p>
+      <div class="meters" id="done-meters"></div>
+      <button id="done-back">Back to groups</button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  "use strict";
+  var GROUPS = [{"cat":"numbers","title":"The numbers","hue":"blue","cards":[{"q":"How many scored questions are on the exam?","a":"100","d":"Scored item count.","k":"value","u":"The exam has \u0001100 scored questions\u0002, and your result depends on those alone.","s":"100"},{"q":"How many unscored pilot questions are included?","a":"20","d":"Unscored item count.","k":"value","u":"\u000120 pilot items\u0002 are mixed in unmarked, so answer all 120 as though each counts.","s":"20"},{"q":"How many questions are presented in total?","a":"120","d":"Total items delivered.","k":"value","u":"You see \u0001120 questions\u0002 and cannot tell the scored ones from the pilots.","s":"120"},{"q":"How many questions does Safety carry?","a":"37","d":"Safety share of the exam.","k":"value","u":"\u0001Safety carries 37\u0002 of the 100 scored questions, the largest single category.","s":"37"},{"q":"How many questions does Positioning carry?","a":"32","d":"Positioning share of the exam.","k":"value","u":"\u0001Positioning carries 32\u0002 of the 100 scored questions.","s":"32"},{"q":"How many questions does Patient Care carry?","a":"31","d":"Patient Care share of the exam.","k":"value","u":"\u0001Patient Care carries 31\u0002 of the 100 scored questions.","s":"31"},{"q":"How many Positioning questions are neurological?","a":"10","d":"Neurological split within Positioning.","k":"value","u":"Positioning splits into \u0001Neurological 10\u0002, Body 10 and Musculoskeletal 12.","s":"10, many"},{"q":"How many Positioning questions are body?","a":"10","d":"Body split within Positioning.","k":"value","u":"Positioning splits into Neurological 10, \u0001Body 10\u0002 and Musculoskeletal 12.","s":"10, Positioning"},{"q":"How many Positioning questions are musculoskeletal?","a":"12","d":"Musculoskeletal split within Positioning.","k":"value","u":"\u0001Musculoskeletal carries 12\u0002, the largest of the three positioning subgroups.","s":"12"},{"q":"What is the penalty for a wrong answer?","a":"There is none","d":"Scoring rule for incorrect answers.","k":"standard","u":"There is \u0001no penalty for a wrong answer\u0002, so leave nothing blank.","s":"There is none"},{"q":"What is the normal adult heart rate range?","a":"60 to 100 beats per minute","d":"Adult resting pulse range.","k":"value","u":"A resting adult pulse of \u000160 to 100\u0002 is normal; outside it, report the finding.","s":"60 to 100 beats per minute"},{"q":"What is the normal adult respiratory rate range?","a":"12 to 20 breaths per minute","d":"Adult resting respiratory range.","k":"value","u":"A respiratory rate of \u000112 to 20\u0002 is normal for a resting adult.","s":"12 to 20 breaths per minute"},{"q":"What is the normal adult oxygen saturation?","a":"95 percent or above","d":"Normal pulse oximetry reading.","k":"value","u":"Oxygen saturation of \u000195 percent or above\u0002 is normal on room air.","s":"95 percent or above"},{"q":"What is normal adult body temperature?","a":"About 37 degrees Celsius","d":"Normal core temperature.","k":"value","u":"Normal body temperature is about \u000137 degrees Celsius\u0002, near 98.6 Fahrenheit.","s":"About 37 degrees Celsius"},{"q":"Which vital sign matters most in a sedated patient?","a":"Respiratory change","d":"Priority observation under sedation.","k":"value","u":"In a sedated patient \u0001respiratory change matters most\u0002, because sedation depresses breathing first.","s":"Respiratory change"},{"q":"Which magnetic field contour bounds public access?","a":"The 5 gauss line","d":"Conventional uncontrolled access boundary.","k":"value","u":"The \u00015 gauss line\u0002 is the conventional boundary for uncontrolled public access.","s":"The 5 gauss line"},{"q":"Which landmark places the brain at isocenter?","a":"The glabella or nasion","d":"Landmark for brain imaging.","k":"value","u":"Landmark at the \u0001glabella or nasion\u0002 so the brain sits at isocenter.","s":"The glabella or nasion"},{"q":"Which vertebral level does the thyroid cartilage mark?","a":"Approximately C4 to C5","d":"Surface landmark for the cervical spine.","k":"value","u":"The \u0001thyroid cartilage\u0002 sits at roughly C4 to C5 and landmarks the cervical spine.","s":"Approximately C4 to C5"},{"q":"Which vertebral level does the suprasternal notch mark?","a":"Approximately T2 to T3","d":"Surface landmark at the upper thorax.","k":"value","u":"The \u0001suprasternal notch\u0002 corresponds to approximately T2 to T3.","s":"Approximately T2 to T3"},{"q":"Which vertebral level does the sternal angle mark?","a":"Approximately T4 to T5","d":"Surface landmark for the thoracic spine.","k":"value","u":"The \u0001sternal angle\u0002 corresponds to approximately T4 to T5.","s":"Approximately T4 to T5"},{"q":"Which vertebral level does the xiphoid process mark?","a":"Approximately T9 to T10","d":"Surface landmark at the lower sternum.","k":"value","u":"The \u0001xiphoid process\u0002 corresponds to approximately T9 to T10.","s":"Approximately T9 to T10"},{"q":"Which vertebral level does the iliac crest mark?","a":"Approximately L4","d":"Surface landmark for the lumbar spine.","k":"value","u":"The \u0001iliac crest\u0002 sits at approximately L4 and landmarks the lumbar spine.","s":"Approximately L4"},{"q":"Which landmark is used for the hip?","a":"The greater trochanter","d":"Surface landmark for hip imaging.","k":"value","u":"The \u0001greater trochanter\u0002 is the landmark for imaging the hip.","s":"The greater trochanter"},{"q":"Where does the spinal cord end in an adult?","a":"Around L1 to L2","d":"Termination of the spinal cord.","k":"value","u":"The cord ends around \u0001L1 to L2\u0002; below that lies the cauda equina.","s":"Around L1 to L2"},{"q":"What lies below the end of the spinal cord?","a":"The cauda equina","d":"Structure occupying the lower canal.","k":"term","u":"Below the cord's end the canal holds the \u0001cauda equina\u0002, a bundle of nerve roots.","s":"The cauda equina"},{"q":"How many MR safety zones are there?","a":"Four","d":"Count of designated safety zones.","k":"value","u":"There are \u0001four zones\u0002, numbered I to IV, with hazard rising through them.","s":"Four, many"},{"q":"Which zone is the magnet room?","a":"Zone IV","d":"Location of the magnet itself.","k":"value","u":"\u0001Zone IV\u0002 is the magnet room, the highest-hazard zone.","s":"Zone IV"},{"q":"Which zone is the controlled area around the magnet room?","a":"Zone III","d":"Zone with restricted physical access.","k":"value","u":"\u0001Zone III\u0002 is the controlled area, including the control room, with access restricted.","s":"Zone III"},{"q":"How many emergency controls must you know?","a":"Four","d":"Count of emergency controls.","k":"value","u":"\u0001Four controls\u0002: emergency table stop, emergency power-off, quench and fire response.","s":"Four, emergency"},{"q":"Which exam fee applied in the first window?","a":"75 dollars","d":"Reduced fee for the first exam window.","k":"value","u":"The first window carried a reduced fee of \u000175 dollars\u0002 against the standard 225.","s":"75 dollars"},{"q":"What is the standard exam fee?","a":"225 dollars","d":"Standard application fee.","k":"value","u":"Outside the first window the standard fee is \u0001225 dollars\u0002, and it is not refundable.","s":"225 dollars"},{"q":"How long do you have to complete the requirements?","a":"24 months from applying","d":"Time limit on eligibility requirements.","k":"value","u":"All requirements must be completed within \u000124 months\u0002 of applying.","s":"24 months from applying"},{"q":"What is the minimum age to apply?","a":"18 years","d":"Age requirement for the credential.","k":"value","u":"Candidates must be \u000118 or older\u0002 and hold a high school diploma or equivalent.","s":"18 years"},{"q":"Is a prior imaging credential required?","a":"No","d":"Entry requirement for the credential.","k":"standard","u":"\u0001No prior imaging credential\u0002 is required, which makes this an entry route into medical imaging.","s":"No"},{"q":"Which safety level may work throughout, including Zone IV?","a":"Level 2 MR personnel","d":"Personnel level with full access.","k":"value","u":"\u0001Level 2 personnel\u0002 have extended training and may work throughout, including Zone IV.","s":"Level 2 MR personnel"}]},{"cat":"zones","title":"Zones and personnel","hue":"violet","cards":[{"q":"What is Zone I?","a":"The freely accessible public area","d":"Outermost zone.","k":"term","u":"\u0001Zone I\u0002 is the freely accessible public area outside the MR environment.","s":"The freely accessible public area"},{"q":"What is Zone II?","a":"The greeting and screening area","d":"Interface zone.","k":"term","u":"\u0001Zone II\u0002 is where patients are greeted and screened: supervised, but not hazardous.","s":"The greeting and screening area"},{"q":"What is Zone III?","a":"The controlled area around the magnet room","d":"Restricted-access zone.","k":"term","u":"\u0001Zone III\u0002 is the controlled area including the control room, with access physically restricted.","s":"The controlled area around the magnet room"},{"q":"What is Zone IV?","a":"The magnet room itself","d":"Highest-hazard zone.","k":"term","u":"\u0001Zone IV\u0002 is the magnet room: highest hazard, demarcated and entry controlled.","s":"The magnet room itself"},{"q":"Which zone includes the control room?","a":"Zone III","d":"Location of the operator console.","k":"value","u":"The control room sits in \u0001Zone III\u0002, inside the controlled area but outside the magnet room.","s":"Zone III"},{"q":"Who are non-MR personnel?","a":"People with no MR safety training","d":"Personnel category without training.","k":"role","u":"\u0001Non-MR personnel\u0002 have had no MR safety training and need screening plus supervision to enter Zone IV.","s":"People with no MR safety training"},{"q":"What must non-MR personnel have to enter Zone IV?","a":"Screening plus Level 2 supervision","d":"Entry condition for untrained people.","k":"procedure","u":"Non-MR personnel need \u0001screening and Level 2 supervision\u0002 before entering Zone IV.","s":"Screening plus Level 2 supervision"},{"q":"What is Level 1 MR personnel?","a":"Trained to work safely within Zone III","d":"Basic personnel training level.","k":"role","u":"\u0001Level 1 personnel\u0002 have minimal training and work within Zone III.","s":"Trained to work safely within Zone III"},{"q":"What is Level 2 MR personnel?","a":"Extended training, may work throughout","d":"Advanced personnel training level.","k":"role","u":"\u0001Level 2 personnel\u0002 have extended safety training and may work throughout, including Zone IV.","s":"Extended training, may work throughout"},{"q":"Who holds ultimate responsibility for MR safety?","a":"The MR Medical Director","d":"Role with final accountability.","k":"role","u":"The \u0001MR Medical Director\u0002 holds ultimate responsibility for MR safety.","s":"The MR Medical Director"},{"q":"Who implements safety practice day to day?","a":"The MR Safety Officer","d":"Role running daily safety practice.","k":"role","u":"The \u0001MR Safety Officer\u0002 implements safety practice day to day, and breaches are reported there.","s":"The MR Safety Officer"},{"q":"Who provides specialist scientific consultation?","a":"The MR Safety Expert","d":"Role giving technical advice.","k":"role","u":"The \u0001MR Safety Expert\u0002 provides specialist scientific and technical consultation.","s":"The MR Safety Expert"},{"q":"Where are MR safety breaches reported?","a":"To the MR Safety Officer","d":"Reporting route for safety events.","k":"procedure","u":"Safety breaches go to the \u0001MR Safety Officer\u0002, who implements practice day to day.","s":"To the MR Safety Officer"},{"q":"Which zone boundary must be physically controlled?","a":"The entry to Zone III","d":"Point where access restriction begins.","k":"standard","u":"Access is \u0001physically restricted at Zone III\u0002, which is the last place a mistake can be caught safely.","s":"The entry to Zone III"},{"q":"Who may screen a patient for MR safety?","a":"Trained personnel, not a family member","d":"Who may perform screening.","k":"standard","u":"Screening is done by \u0001trained personnel\u0002; a family member interpreting is not a qualified interpreter.","s":"Trained personnel, not a family member"},{"q":"Does a visitor need screening?","a":"Yes, before entering Zone IV","d":"Screening requirement for visitors.","k":"standard","u":"\u0001Everyone entering Zone IV\u0002 is screened, including visitors, carers and staff from other departments.","s":"Yes, before entering Zone IV"},{"q":"Does a porter bringing a patient need screening?","a":"Yes","d":"Screening requirement for other staff.","k":"standard","u":"Anyone entering Zone IV is screened, \u0001whatever their job\u0002, because the magnet does not distinguish.","s":"Yes"},{"q":"Where should a resuscitation be conducted?","a":"Outside Zone IV","d":"Location for emergency management.","k":"procedure","u":"Emergencies are managed \u0001outside Zone IV\u0002, because responders arrive with ferromagnetic equipment.","s":"Outside Zone IV"},{"q":"Why must the patient be removed before responders arrive?","a":"Responders carry ferromagnetic equipment","d":"Reason for evacuating the magnet room.","k":"procedure","u":"Rapid response teams carry \u0001ferromagnetic equipment\u0002, so the patient comes out to them.","s":"Responders carry ferromagnetic equipment"},{"q":"What must be done before a fire crew enters?","a":"They must be stopped before the door","d":"Control measure for fire response.","k":"procedure","u":"Fire responders must be \u0001stopped before the door\u0002, because their equipment is ferromagnetic.","s":"They must be stopped before the door"},{"q":"Who may bring equipment into Zone IV?","a":"Only after it is verified safe or conditional","d":"Rule governing equipment entry.","k":"standard","u":"Equipment enters Zone IV only once \u0001verified\u0002, whatever department owns it.","s":"Only after it is verified safe or conditional"},{"q":"Does departmental ownership verify equipment?","a":"No","d":"Whether ownership proves safety.","k":"standard","u":"\u0001Ownership is not verification\u0002: equipment already in the department still needs its labeling checked.","s":"No, departmental"},{"q":"Where must MR Unsafe equipment be secured?","a":"Outside Zone III and Zone IV","d":"Storage rule for unsafe items.","k":"procedure","u":"\u0001MR Unsafe equipment\u0002 is secured so it cannot reach Zone III or Zone IV.","s":"Outside Zone III and Zone IV"},{"q":"What demarcates Zone IV?","a":"Clear marking and controlled entry","d":"Physical identification of the magnet room.","k":"standard","u":"Zone IV is \u0001demarcated and entry controlled\u0002, so nobody enters it by accident.","s":"Clear marking and controlled entry"},{"q":"Who supervises a patient in Zone II?","a":"Trained staff, though the zone is not hazardous","d":"Supervision level in the interface zone.","k":"role","u":"Zone II is \u0001supervised but not hazardous\u0002: patients are greeted and screened there.","s":"Trained staff, though the zone is not hazardous"},{"q":"Which personnel level may not enter Zone IV alone?","a":"Level 1","d":"Access limit for basic training.","k":"value","u":"\u0001Level 1 personnel\u0002 work within Zone III and do not work unsupervised in Zone IV.","s":"Level 1"},{"q":"What does the Faraday cage do?","a":"Excludes outside radiofrequency signals","d":"Function of the room shielding.","k":"term","u":"The \u0001Faraday cage\u0002 is radiofrequency shielding that excludes outside signals.","s":"Excludes outside radiofrequency signals"},{"q":"Does the Faraday cage contain the magnetic field?","a":"No","d":"Common misconception about shielding.","k":"standard","u":"The Faraday cage blocks radiofrequency only; the \u0001magnetic field is not contained\u0002 by it.","s":"No, Faraday"},{"q":"What does magnetic shielding do?","a":"Limits the extent of the fringe field","d":"Function of magnetic shielding.","k":"term","u":"\u0001Magnetic shielding\u0002 limits how far the fringe field reaches beyond the magnet.","s":"Limits the extent of the fringe field"},{"q":"Where is the fringe field strongest?","a":"Nearest the bore","d":"Spatial variation of the stray field.","k":"value","u":"The fringe field is strongest \u0001nearest the bore\u0002 and falls with distance.","s":"Nearest the bore"},{"q":"Who decides whether an examination proceeds?","a":"The technologist, nurse, radiologist or MR Safety Officer","d":"Authority for clinical decisions.","k":"role","u":"Deciding whether to proceed is \u0001not the imaging assistant's call\u0002; it is escalated.","s":"The technologist, nurse, radiologist or MR Safety Officer"},{"q":"What does the imaging assistant do when uncertain?","a":"Escalate","d":"Correct action under uncertainty.","k":"standard","u":"\u0001Uncertainty is a reason to escalate\u0002, not a reason to proceed carefully.","s":"Escalate"}]},{"cat":"labeling","title":"Device labeling and screening","hue":"red","cards":[{"q":"What does MR Safe mean?","a":"No known hazard in any MR environment","d":"Highest safety classification.","k":"standard","u":"\u0001MR Safe\u0002 means the item poses no known hazard in any MR environment.","s":"No known hazard in any MR environment"},{"q":"What does MR Conditional mean?","a":"No known hazard under specified conditions","d":"Conditional safety classification.","k":"standard","u":"\u0001MR Conditional\u0002 means safe only under stated conditions, and every one must be met.","s":"No known hazard under specified conditions"},{"q":"What does MR Unsafe mean?","a":"Hazardous in all MR environments","d":"Prohibited classification.","k":"standard","u":"\u0001MR Unsafe\u0002 means hazardous in all MR environments, with no conditions that make it safe.","s":"Hazardous in all MR environments"},{"q":"How many conditions of an MR Conditional device must be met?","a":"All of them","d":"Rule on partial compliance.","k":"standard","u":"\u0001Every condition\u0002 must be met; meeting most of them does not make the device safe.","s":"All of them"},{"q":"Is a device conditional at 1.5 T safe at 3 T?","a":"No","d":"Field strength and conditional labeling.","k":"standard","u":"Conditional at 1.5 T is \u0001not established for 3 T\u0002; the labeling is specific to the field.","s":"No, device"},{"q":"What three details must screening establish about a device?","a":"Make, model and year","d":"Minimum device identification.","k":"value","u":"Screening must establish \u0001make, model and year\u0002 before labeling can be checked.","s":"Make, model and year"},{"q":"Does a previous uneventful MRI prove a device is safe?","a":"No","d":"Value of scan history as evidence.","k":"standard","u":"A previous uneventful MRI \u0001proves nothing\u0002: different scanner, different conditions.","s":"No, previous"},{"q":"Is a non-ferromagnetic device automatically safe?","a":"No","d":"Limit of the ferromagnetic test.","k":"standard","u":"\u0001Non-ferromagnetic is not automatically safe\u0002, because conductive materials heat.","s":"No, non"},{"q":"What is an onplant?","a":"A device worn on the body rather than implanted","d":"Category of external device.","k":"term","u":"An \u0001onplant\u0002 is worn rather than implanted, such as a glucose monitor or medication patch.","s":"A device worn on the body rather than implanted"},{"q":"Why do medication patches matter?","a":"Some contain metal and can heat","d":"Hazard from transdermal patches.","k":"value","u":"Some \u0001medication patches contain metal foil\u0002 and can heat, so they are identified before scanning.","s":"Some contain metal and can heat"},{"q":"What is done about an undisclosed implant found late?","a":"Stop and escalate before proceeding","d":"Handling a newly discovered implant.","k":"procedure","u":"An \u0001undisclosed implant\u0002 stops the process: it is escalated, not worked around.","s":"Stop and escalate before proceeding"},{"q":"Can additional monitoring substitute for verification?","a":"No","d":"Limit of monitoring as a control.","k":"standard","u":"\u0001Additional monitoring never fixes an unverified physical hazard\u0002, and it is a frequent distractor.","s":"No, additional"},{"q":"Can a warning substitute for screening?","a":"No","d":"Limit of verbal warnings.","k":"standard","u":"\u0001Screening cannot be substituted\u0002 by a warning, by removing visible metal, or by professional status.","s":"No, warning"},{"q":"Does removing visible metal replace screening?","a":"No","d":"Limit of visual inspection.","k":"standard","u":"Removing what you can see does not address \u0001what you cannot see\u0002, so screening still happens.","s":"No, removing"},{"q":"Does professional status exempt anyone from screening?","a":"No","d":"Screening and staff seniority.","k":"standard","u":"\u0001No one is exempt\u0002: a radiologist, a nurse and a porter are screened alike.","s":"No, professional"},{"q":"When must verification happen?","a":"Before entry, never after","d":"Timing of safety verification.","k":"standard","u":"\u0001Verify before entry, never after\u0002: once the person is in Zone IV it is too late.","s":"Before entry, never after"},{"q":"Does the field switch off between patients?","a":"No","d":"Persistence of the static field.","k":"standard","u":"\u0001The magnet is always on\u0002: any reasoning that depends on the field being absent is wrong.","s":"No, field"},{"q":"Has the field changed once the scan finishes?","a":"No","d":"Field state after acquisition.","k":"standard","u":"The scan has finished but \u0001the field has not changed\u0002, so the room is no safer.","s":"No, Has"},{"q":"What are tattoos a concern for?","a":"Heating, where pigments contain metal","d":"Hazard from tattoo pigment.","k":"value","u":"Some tattoo pigments contain \u0001metallic compounds\u0002 that can heat, so they are declared.","s":"Heating, where pigments contain metal"},{"q":"What is a conductive loop?","a":"A closed circuit that can induce current and burn","d":"Mechanism of radiofrequency burns.","k":"term","u":"A \u0001conductive loop\u0002 is a closed circuit formed by cables, leads or skin-to-skin contact.","s":"A closed circuit that can induce current and burn"},{"q":"How are conductive loops prevented?","a":"Pad between skin surfaces and cables","d":"Burn prevention in positioning.","k":"procedure","u":"\u0001Pad between skin surfaces and between cables and skin\u0002: no loops, no crossings.","s":"Pad between skin surfaces and cables"},{"q":"What causes proximity burns?","a":"Cables resting against skin","d":"Burn mechanism from leads.","k":"value","u":"A cable resting against the skin can cause a \u0001proximity burn\u0002, so padding separates them.","s":"Cables resting against skin"},{"q":"Which field causes skin burns?","a":"The radiofrequency field","d":"Field responsible for thermal injury.","k":"value","u":"Skin burns come from the \u0001radiofrequency field\u0002, not the static or gradient fields.","s":"The radiofrequency field, field"},{"q":"Which field causes implant heating?","a":"The radiofrequency field","d":"Field responsible for device heating.","k":"value","u":"Implant heating comes from the \u0001radiofrequency field\u0002 depositing energy in conductive material.","s":"The radiofrequency field, causes"},{"q":"What does SAR measure?","a":"Radiofrequency energy deposited per unit mass","d":"Quantity governing heating.","k":"term","u":"\u0001SAR\u0002, the specific absorption rate, is energy deposited per unit mass and relates directly to heating.","s":"Radiofrequency energy deposited per unit mass"},{"q":"Which field causes projectile injury?","a":"The static field","d":"Field responsible for attraction.","k":"value","u":"Projectile injury comes from the \u0001static field\u0002 pulling ferromagnetic objects toward the magnet.","s":"The static field, field"},{"q":"Which field causes implant rotation?","a":"The static field","d":"Field responsible for torque.","k":"value","u":"Implant rotation comes from the \u0001static field\u0002, which exerts torque aligning the object with it.","s":"The static field, causes"},{"q":"What is translational force?","a":"The pull along the spatial gradient toward the magnet","d":"Force creating the projectile effect.","k":"term","u":"\u0001Translational force\u0002 pulls a ferromagnetic object along the spatial gradient toward the magnet.","s":"The pull along the spatial gradient toward the magnet"},{"q":"What is rotational force?","a":"The torque aligning an object with the field","d":"Force twisting an implant.","k":"term","u":"\u0001Rotational force\u0002, or torque, acts to align an object with the magnetic field.","s":"The torque aligning an object with the field"},{"q":"Where is the spatial gradient greatest?","a":"Near the bore entrance","d":"Location of maximum attraction.","k":"value","u":"The spatial gradient is steepest \u0001near the bore entrance\u0002, which is where attraction rises sharply.","s":"Near the bore entrance"},{"q":"Which field causes hearing damage?","a":"The gradient fields","d":"Field responsible for acoustic noise.","k":"value","u":"Acoustic noise comes from the \u0001gradient fields\u0002 switching rapidly within the static field.","s":"The gradient fields, field"},{"q":"Which field causes twitching or tingling?","a":"The gradient fields","d":"Field responsible for nerve stimulation.","k":"value","u":"Twitching or tingling is \u0001peripheral nerve stimulation\u0002 from rapidly switching gradients.","s":"The gradient fields, causes"},{"q":"What causes flashes of light entering the bore?","a":"Gradient fields, as magnetophosphenes","d":"Transient visual phenomenon.","k":"term","u":"\u0001Magnetophosphenes\u0002 are brief flashes of light from moving through a strong field: transient and benign.","s":"Gradient fields, as magnetophosphenes"},{"q":"Are magnetophosphenes dangerous?","a":"No, they are transient and benign","d":"Clinical significance of phosphenes.","k":"standard","u":"Magnetophosphenes are \u0001transient and benign\u0002, though the patient should be warned to expect them.","s":"No, they are transient and benign"},{"q":"What produces the characteristic scanning noise?","a":"Rapid gradient coil switching","d":"Source of acoustic noise.","k":"value","u":"\u0001Rapid switching of the gradient coils\u0002 within the static field produces the noise, not the magnet cycling.","s":"Rapid gradient coil switching"},{"q":"Who needs hearing protection?","a":"The patient and anyone remaining in the room","d":"Scope of hearing protection.","k":"standard","u":"\u0001Everyone in the magnet room\u0002 during acquisition needs hearing protection, not only the patient.","s":"The patient and anyone remaining in the room"},{"q":"What must be checked about coils and cables?","a":"Inspected for damage before use","d":"Routine equipment check.","k":"procedure","u":"\u0001Coil and cable inspection\u0002 before use catches the damage that causes burns.","s":"Inspected for damage before use"},{"q":"What is done with a cracked coil housing?","a":"Remove it from service and report it","d":"Handling damaged equipment.","k":"procedure","u":"Damaged equipment is \u0001removed from service and reported\u0002, not worked around.","s":"Remove it from service and report it"},{"q":"Which patients need particular screening care for implants?","a":"Those with a surgical history","d":"Group at higher risk of implants.","k":"standard","u":"A \u0001prior surgical procedure\u0002 is a prompt to establish exactly what was implanted.","s":"Those with a surgical history"},{"q":"What is the rule for an unidentified object?","a":"Treat as unsafe until proven otherwise","d":"Default for unknown items.","k":"standard","u":"An \u0001unidentified device is treated as unsafe\u0002 until its labeling is established.","s":"Treat as unsafe until proven otherwise"},{"q":"Why is an unlabeled device treated as unsafe?","a":"Neither attraction nor heating is visible","d":"Reason for the precautionary default.","k":"standard","u":"You cannot see \u0001attraction or heating\u0002 from the outside, so the precaution is the only protection.","s":"Neither attraction nor heating is visible"},{"q":"What is screening failure?","a":"Allowing an unscreened person or item into the environment","d":"Definition of the core failure mode.","k":"term","u":"\u0001Screening failure\u0002 is how almost every serious MR incident has begun.","s":"Allowing an unscreened person or item into the environment"},{"q":"Should a near miss be reported?","a":"Yes","d":"Reporting duty where no harm occurred.","k":"standard","u":"\u0001Near misses are still reported\u0002: no one was hurt is not a reason to stay silent.","s":"Yes"},{"q":"What is reported after a safety event?","a":"Report first, then document","d":"Order of actions after an event.","k":"procedure","u":"After the hazard is controlled: \u0001then report, then document\u0002.","s":"Report first, then document"},{"q":"What governs whether ancillary equipment may enter?","a":"Its FDA labeling criteria","d":"Basis for equipment classification.","k":"standard","u":"Ancillary equipment carries its own \u0001labeling\u0002, which determines whether it may enter.","s":"Its FDA labeling criteria"},{"q":"What must be done with topical items before scanning?","a":"Identify them and check for metal content","d":"Handling of externally applied products.","k":"procedure","u":"\u0001Topical or externally applied items\u0002 are identified, since some contain metallic compounds.","s":"Identify them and check for metal content"},{"q":"What should a patient wear?","a":"Department-provided clothing where possible","d":"Clothing rule for the MR environment.","k":"procedure","u":"\u0001Department clothing\u0002 removes the uncertainty that street clothes carry, such as metal fastenings.","s":"Department-provided clothing where possible"},{"q":"What is checked about a pregnant patient?","a":"Escalate: the decision is not the assistant's","d":"Handling of pregnancy at screening.","k":"procedure","u":"Pregnancy is declared at screening and the decision to proceed is \u0001escalated\u0002, never made locally.","s":"Escalate: the decision is not the assistant's"},{"q":"Which patients need extra attention for large body habitus?","a":"Those where positioning or bore fit is affected","d":"Consideration for bariatric patients.","k":"procedure","u":"\u0001Large body habitus\u0002 affects positioning, coil fit and bore clearance, and is planned for in advance.","s":"Those where positioning or bore fit is affected"}]},{"cat":"fields","title":"The three fields","hue":"orange","cards":[{"q":"How many magnetic fields does an MR system use?","a":"Three","d":"Count of fields in an MR system.","k":"value","u":"An MR system uses \u0001three fields\u0002: static, gradient and radiofrequency.","s":"Three"},{"q":"What is the static field?","a":"The persistent field of the magnet","d":"Always-present main field.","k":"term","u":"The \u0001static field\u0002 is the persistent field of the magnet, measured in tesla and present at all times.","s":"The persistent field of the magnet"},{"q":"In what unit is field strength measured?","a":"Tesla","d":"Unit of magnetic flux density.","k":"term","u":"Field strength is measured in \u0001tesla\u0002, named for Nikola Tesla.","s":"Tesla"},{"q":"What is a gauss line?","a":"A contour of equal field strength","d":"Mapping of the fringe field.","k":"term","u":"A \u0001gauss line\u0002 is a contour of equal field strength around the magnet.","s":"A contour of equal field strength"},{"q":"What are gradient fields?","a":"Fields switched rapidly during acquisition","d":"Fields that encode position.","k":"term","u":"\u0001Gradient fields\u0002 are switched rapidly during acquisition and are the source of acoustic noise.","s":"Fields switched rapidly during acquisition"},{"q":"What is the radiofrequency field?","a":"The transmitted field that excites tissue","d":"Field delivering energy to tissue.","k":"term","u":"The \u0001radiofrequency field\u0002 excites tissue and is the source of thermal heating and burns.","s":"The transmitted field that excites tissue"},{"q":"Why is the magnet superconducting?","a":"To sustain the field without continuous power","d":"Reason for cryogenic cooling.","k":"term","u":"A \u0001superconducting\u0002 magnet sustains its field without continuous power, which is why it stays on.","s":"To sustain the field without continuous power"},{"q":"What is cryogen?","a":"Liquid helium maintaining superconductivity","d":"Coolant in the magnet.","k":"term","u":"\u0001Cryogen\u0002, liquid helium, keeps the magnet windings cold enough to superconduct.","s":"Liquid helium maintaining superconductivity"},{"q":"What is isocenter?","a":"The center of the magnet, where uniformity is greatest","d":"Point of best field homogeneity.","k":"term","u":"\u0001Isocenter\u0002 is the center of the magnet, where field uniformity is greatest.","s":"The center of the magnet, where uniformity is greatest"},{"q":"Why is anatomy landmarked at isocenter?","a":"Field uniformity is best there","d":"Reason for careful landmarking.","k":"value","u":"Anatomy is placed at \u0001isocenter\u0002 because field uniformity, and so image quality, is best there.","s":"Field uniformity is best there"},{"q":"Where does the MR signal come from?","a":"Hydrogen nuclei in the body's water","d":"Source of the imaging signal.","k":"value","u":"The signal comes from \u0001hydrogen nuclei\u0002, abundant because the body is largely water.","s":"Hydrogen nuclei in the body's water"},{"q":"Why is hydrogen used for imaging?","a":"It is abundant and behaves like a small magnet","d":"Reason hydrogen is the imaged nucleus.","k":"value","u":"Hydrogen is \u0001abundant in the body\u0002 and its nucleus behaves like a tiny spinning magnet.","s":"It is abundant and behaves like a small magnet"},{"q":"What is a coil?","a":"A device that transmits or receives signal","d":"Hardware element near the patient.","k":"term","u":"A \u0001coil\u0002 transmits radiofrequency energy, receives signal, or does both.","s":"A device that transmits or receives signal"},{"q":"What is a receive-only coil?","a":"It receives signal while the body coil transmits","d":"Coil type used for most studies.","k":"term","u":"A \u0001receive-only coil\u0002 receives signal while the built-in body coil does the transmitting.","s":"It receives signal while the body coil transmits"},{"q":"What is a transmit/receive coil?","a":"It both transmits the pulse and receives signal","d":"Coil type doing both jobs.","k":"term","u":"A \u0001transmit/receive coil\u0002 both transmits the radiofrequency pulse and receives the signal.","s":"It both transmits the pulse and receives signal"},{"q":"What is the bore?","a":"The cylindrical opening of the magnet","d":"Patient aperture of the scanner.","k":"term","u":"The \u0001bore\u0002 is the cylindrical opening into which the patient is advanced.","s":"The cylindrical opening of the magnet"},{"q":"What is a phantom?","a":"A test object used for quality control","d":"Object used in equipment testing.","k":"term","u":"A \u0001phantom\u0002 is a test object scanned for quality control rather than diagnosis.","s":"A test object used for quality control"},{"q":"What is MR contrast based on?","a":"Gadolinium","d":"Agent class used in MR.","k":"value","u":"MR contrast is \u0001gadolinium-based\u0002; it contains no iodine, unlike CT contrast.","s":"Gadolinium"},{"q":"Does MR contrast contain iodine?","a":"No","d":"Distinction from CT contrast.","k":"standard","u":"MR contrast contains \u0001no iodine\u0002, so an iodine allergy is a different question.","s":"No, contrast"},{"q":"Does the radiofrequency field penetrate from outside the room?","a":"No, it is shielded out","d":"Function of room shielding.","k":"standard","u":"Outside radiofrequency is \u0001shielded out\u0002 by the Faraday cage, which is why the room is enclosed.","s":"No, it is shielded out"},{"q":"Why does an unidentified device get treated as unsafe?","a":"Attraction and heating are both invisible","d":"Reasoning behind the precaution.","k":"standard","u":"\u0001Neither attraction nor heating can be judged from the outside\u0002, so the device is unsafe until labeled.","s":"Attraction and heating are both invisible"},{"q":"What happens to ferromagnetic material in the static field?","a":"It is pulled toward the magnet","d":"Behavior of ferromagnetic objects.","k":"value","u":"\u0001Ferromagnetic material\u0002 is pulled toward the magnet, which is what creates projectile risk.","s":"It is pulled toward the magnet"},{"q":"What happens to conductive material in the radiofrequency field?","a":"It heats","d":"Behavior of conductive objects.","k":"value","u":"\u0001Conductive material heats\u0002 in the radiofrequency field, even when it is not ferromagnetic.","s":"It heats"},{"q":"What is peripheral nerve stimulation?","a":"Twitching or tingling from switching gradients","d":"Sensory effect of gradients.","k":"term","u":"\u0001Peripheral nerve stimulation\u0002 is twitching or tingling caused by rapidly switching gradients.","s":"Twitching or tingling from switching gradients"},{"q":"What does the patient feel from the static field?","a":"Nothing directly","d":"Sensory effect of the main field.","k":"value","u":"The static field produces \u0001no direct sensation\u0002; what patients notice is noise and sometimes phosphenes.","s":"Nothing directly"},{"q":"Is the acoustic noise harmful?","a":"Yes, without hearing protection","d":"Risk from scanner noise.","k":"standard","u":"Acoustic noise can \u0001damage hearing\u0002, which is why protection is provided to everyone in the room.","s":"Yes, without hearing protection"},{"q":"What does the spatial gradient determine?","a":"The strength of translational force","d":"Relationship between gradient and pull.","k":"value","u":"The \u0001spatial gradient\u0002 is how fast field strength changes with distance, and it determines the pull.","s":"The strength of translational force"},{"q":"Why does attraction increase sharply near the bore?","a":"The spatial gradient is steepest there","d":"Reason for sudden projectile acceleration.","k":"value","u":"Because the \u0001spatial gradient is steepest near the bore\u0002, an object accelerates sharply as it approaches.","s":"The spatial gradient is steepest there"},{"q":"What is the projectile effect?","a":"Acceleration of a ferromagnetic object toward the magnet","d":"Core static-field hazard.","k":"term","u":"The \u0001projectile effect\u0002 is the acceleration of a ferromagnetic object toward the magnet.","s":"Acceleration of a ferromagnetic object toward the magnet"},{"q":"Which field is responsible for the magnet being always on?","a":"The static field","d":"Field that cannot be switched off.","k":"value","u":"The \u0001static field\u0002 persists continuously and cannot be switched off except by quenching.","s":"The static field"},{"q":"Does switching off the power remove the field?","a":"No","d":"Effect of the power-off control.","k":"standard","u":"Emergency power-off cuts electrical power but \u0001does not remove the field\u0002.","s":"No, switching"},{"q":"What is the only way to remove the static field?","a":"A quench","d":"Procedure that collapses the field.","k":"value","u":"Only a \u0001quench\u0002 removes the field, by ending superconductivity and boiling off the cryogen.","s":"A quench"},{"q":"Why do gradients make noise?","a":"The coils flex against their mountings","d":"Mechanism of acoustic noise.","k":"value","u":"Gradient coils \u0001flex against their mountings\u0002 as current switches through them in the static field.","s":"The coils flex against their mountings"},{"q":"What does a contrast agent change?","a":"How tissues appear on the image","d":"Purpose of contrast administration.","k":"value","u":"Contrast changes \u0001how tissues appear\u0002, improving the distinction between them.","s":"How tissues appear on the image"},{"q":"Who may independently administer medication?","a":"Not the imaging assistant","d":"Scope limit on medication.","k":"role","u":"The imaging assistant \u0001assists with\u0002 contrast administration but does not prescribe or independently administer.","s":"Not the imaging assistant"},{"q":"Why does an imaging assistant need any physics?","a":"So rules can be reasoned about, not just recalled","d":"Purpose of physics knowledge in the role.","k":"standard","u":"Understanding why a rule exists lets you \u0001apply it in a situation no book described\u0002.","s":"So rules can be reasoned about, not just recalled"},{"q":"Are you expected to select sequences?","a":"No","d":"Scope limit on acquisition decisions.","k":"standard","u":"\u0001Selecting or modifying sequences\u0002 belongs to the technologist, not the imaging assistant.","s":"No, you"},{"q":"Are you expected to interpret images?","a":"No","d":"Scope limit on interpretation.","k":"standard","u":"\u0001Interpreting images\u0002 belongs to the radiologist, and discussing findings is outside the role.","s":"No, expected"},{"q":"What does the gradient field encode?","a":"Position within the body","d":"Function of gradients in imaging.","k":"value","u":"\u0001Gradients encode position\u0002, which is how signal is mapped to a place in the body.","s":"Position within the body"},{"q":"What is thermal injury in MR?","a":"Burn caused by radiofrequency heating","d":"Injury category from the RF field.","k":"term","u":"\u0001Thermal injury\u0002 results from radiofrequency heating of tissue, implants or conductors.","s":"Burn caused by radiofrequency heating"},{"q":"What is current induction?","a":"Current generated in a conductor by changing fields","d":"Mechanism behind loop burns.","k":"term","u":"\u0001Current induction\u0002 in a closed conductive loop is what makes contact burns possible.","s":"Current generated in a conductor by changing fields"}]},{"cat":"emergencies","title":"Emergencies","hue":"rose","cards":[{"q":"What does the emergency table stop do?","a":"Halts table motion","d":"Control stopping the table.","k":"term","u":"The \u0001emergency table stop\u0002 halts table motion and is used for threatened entrapment.","s":"Halts table motion"},{"q":"When is the emergency table stop used?","a":"For threatened entrapment","d":"Indication for the table stop.","k":"procedure","u":"Use the \u0001table stop\u0002 when a patient or limb risks being trapped by table movement.","s":"For threatened entrapment"},{"q":"What does emergency power-off do?","a":"Cuts electrical power","d":"Control cutting power.","k":"term","u":"\u0001Emergency power-off\u0002 cuts electrical power to the system.","s":"Cuts electrical power"},{"q":"Does emergency power-off remove the magnetic field?","a":"No","d":"Critical limit of the power-off control.","k":"standard","u":"Emergency power-off \u0001does not remove the field\u0002, which is the most consequential confusion on this exam.","s":"No, emergency"},{"q":"What does a quench do?","a":"Removes the magnetic field","d":"Control collapsing the field.","k":"term","u":"A \u0001quench\u0002 ends superconductivity and removes the magnetic field.","s":"Removes the magnetic field"},{"q":"When is a quench justified?","a":"Only for a person trapped against the magnet","d":"Sole indication for quenching.","k":"standard","u":"Quench only for \u0001a person trapped against the magnet by a ferromagnetic object\u0002.","s":"Only for a person trapped against the magnet"},{"q":"What does a quench release?","a":"Helium, which expands enormously","d":"Substance released during a quench.","k":"value","u":"A quench releases \u0001helium\u0002, which expands to many times its liquid volume.","s":"Helium, which expands enormously"},{"q":"What is the immediate danger if helium enters the room?","a":"Asphyxiation, not cold","d":"Principal hazard during a quench.","k":"standard","u":"The immediate danger is \u0001asphyxiation\u0002, because helium displaces the air, not the cold.","s":"Asphyxiation, not cold"},{"q":"What is the correct response to a quench?","a":"Evacuate","d":"Action when a quench occurs.","k":"procedure","u":"\u0001Evacuate\u0002 the room: the danger is oxygen displacement and it develops quickly.","s":"Evacuate"},{"q":"What does an oxygen alarm mean?","a":"Evacuate immediately","d":"Meaning of the room oxygen monitor.","k":"standard","u":"An oxygen alarm is \u0001an evacuation trigger\u0002, not something to investigate.","s":"Evacuate immediately"},{"q":"Should you investigate an oxygen alarm?","a":"No, evacuate","d":"Correct response to the alarm.","k":"standard","u":"You \u0001do not investigate\u0002 an oxygen alarm; you leave and raise the alarm.","s":"No, evacuate"},{"q":"What happens when fire responders arrive?","a":"They must be stopped before the door","d":"Fire response control measure.","k":"procedure","u":"Responders arrive with \u0001ferromagnetic equipment\u0002 and must be stopped before the Zone IV door.","s":"They must be stopped before the door"},{"q":"Where is a cardiac arrest managed?","a":"Outside Zone IV","d":"Location for resuscitation.","k":"procedure","u":"Resuscitation happens \u0001outside Zone IV\u0002: the patient comes out to the team.","s":"Outside Zone IV"},{"q":"Does an emergency suspend the zone rules?","a":"No","d":"Zone discipline during emergencies.","k":"standard","u":"\u0001It is an emergency\u0002 is a distractor: resuscitation still happens outside Zone IV.","s":"No, suspend"},{"q":"What is the first action in any hazard?","a":"Stop the immediate hazard","d":"First of the ordering principles.","k":"procedure","u":"\u0001Stop the immediate hazard\u0002 first: secure the door, stop the injection, remove the patient.","s":"Stop the immediate hazard"},{"q":"What is done about a projectile incident?","a":"Secure the room and escalate","d":"Response to a projectile event.","k":"procedure","u":"Secure the room so \u0001nothing else enters\u0002, then escalate; do not attempt retrieval yourself.","s":"Secure the room and escalate"},{"q":"Who removes a ferromagnetic object from the bore?","a":"Trained personnel under the safety officer's direction","d":"Authority for object retrieval.","k":"role","u":"Retrieval is \u0001directed by the MR Safety Officer\u0002, not improvised by whoever is present.","s":"Trained personnel under the safety officer's direction"},{"q":"What happens to the field during a projectile incident?","a":"Nothing: it remains on","d":"Field state during an incident.","k":"standard","u":"\u0001The field remains on\u0002, which is why the room is secured before anything else.","s":"Nothing: it remains on"},{"q":"What is a downtime procedure?","a":"The plan for operating when systems are unavailable","d":"Contingency for system failure.","k":"term","u":"\u0001Downtime procedures\u0002 cover how the department works when information systems are unavailable.","s":"The plan for operating when systems are unavailable"},{"q":"What is done when equipment malfunctions?","a":"Stop, remove from service, report","d":"Response to equipment failure.","k":"procedure","u":"A \u0001malfunction\u0002 means stopping, taking the equipment out of service and reporting it.","s":"Stop, remove from service, report"},{"q":"What is a near miss?","a":"An event that could have caused harm but did not","d":"Definition of a near-miss event.","k":"term","u":"A \u0001near miss\u0002 caused no harm but could have, and it is reported like any other event.","s":"An event that could have caused harm but did not"},{"q":"Why are near misses reported?","a":"They reveal failures before harm occurs","d":"Purpose of near-miss reporting.","k":"standard","u":"Near misses show \u0001where the system failed\u0002 while there is still time to fix it.","s":"They reveal failures before harm occurs"},{"q":"What is the order after controlling a hazard?","a":"Report, then document","d":"Sequence following an incident.","k":"procedure","u":"Once the hazard is controlled: \u0001then report, then document\u0002.","s":"Report, then document"},{"q":"Which emergency control is most often confused?","a":"Power-off with quench","d":"Commonest control confusion.","k":"standard","u":"\u0001Power-off and quench\u0002 are confused constantly, and only one removes the field.","s":"Power-off with quench"},{"q":"What is the cost of an unnecessary quench?","a":"Destruction of the field and great expense","d":"Consequence of misusing quench.","k":"standard","u":"A quench is a \u0001destructive emergency procedure\u0002: the field is lost and the cost is substantial.","s":"Destruction of the field and great expense"},{"q":"Can a patient be removed before a quench?","a":"Usually yes, and that is preferred","d":"Preferred alternative to quenching.","k":"procedure","u":"If the patient can be \u0001freed and removed\u0002, that is done instead of quenching.","s":"Usually yes, and that is preferred"},{"q":"What is the risk of entering during a quench?","a":"Oxygen displacement","d":"Hazard of entering the room.","k":"standard","u":"Entering during a quench risks \u0001asphyxiation\u0002 from displaced air.","s":"Oxygen displacement"},{"q":"What should be done if the magnet room door is open during an incident?","a":"Secure it","d":"Containment action.","k":"procedure","u":"\u0001Securing the door\u0002 stops further ferromagnetic objects entering while the incident is handled.","s":"Secure it"},{"q":"What is the role of the imaging assistant in an emergency?","a":"Act within the role and escalate","d":"Scope during emergencies.","k":"role","u":"Act within your role and \u0001escalate what belongs to others\u0002: that is the most-tested idea on the exam.","s":"Act within the role and escalate"},{"q":"What is done if a patient becomes distressed mid-scan?","a":"Communicate, assess and escalate if needed","d":"Response to patient distress.","k":"procedure","u":"\u0001Periodic contact\u0002 lets distress be detected early, and escalation follows if it continues.","s":"Communicate, assess and escalate if needed"},{"q":"Why is periodic contact with the patient important?","a":"Distress or deterioration is detected early","d":"Purpose of intermittent communication.","k":"value","u":"Periodic contact \u0001detects distress or deterioration\u0002 and reduces the isolation of the bore.","s":"Distress or deterioration is detected early"},{"q":"What is the first step if contrast extravasates?","a":"Stop the injection","d":"First action in extravasation.","k":"procedure","u":"\u0001Stop the injection\u0002 first; everything else is pointless while the agent continues to enter the tissue.","s":"Stop the injection"},{"q":"What follows stopping an extravasated injection?","a":"Assess the site, then report and document","d":"Sequence after stopping injection.","k":"procedure","u":"After stopping: \u0001assess the site\u0002, then report to the appropriate person and document the event.","s":"Assess the site, then report and document"},{"q":"What is the response to a severe contrast reaction?","a":"Summon help first","d":"Priority in a severe reaction.","k":"procedure","u":"In a severe reaction \u0001summon help first\u0002: this is beyond what the assistant manages alone.","s":"Summon help first"},{"q":"What is the sequence for a mild contrast reaction?","a":"Stop, assess, report, document","d":"Standard reaction response.","k":"procedure","u":"\u0001Stop, assess, report, document\u0002 is the sequence for a contrast reaction.","s":"Stop, assess, report, document"},{"q":"What is extravasation?","a":"Leakage of injected contrast into surrounding tissue","d":"Complication of injection.","k":"term","u":"\u0001Extravasation\u0002 is leakage of injected contrast into tissue rather than the vein.","s":"Leakage of injected contrast into surrounding tissue"},{"q":"How does extravasation present?","a":"Swelling in the tissue","d":"Sign of extravasation.","k":"value","u":"Extravasation shows as \u0001swelling\u0002 at the injection site.","s":"Swelling in the tissue"},{"q":"How does phlebitis present?","a":"Redness along the vein","d":"Sign of vein inflammation.","k":"value","u":"Phlebitis shows as \u0001redness along the vein\u0002, distinguishing it from extravasation's swelling.","s":"Redness along the vein"}]},{"cat":"positioning","title":"Positioning and landmarks","hue":"teal","cards":[{"q":"Where do you land for positioning?","a":"On the anatomy, not the patient's midline","d":"Core landmarking principle.","k":"procedure","u":"Land on the \u0001anatomy of interest\u0002, not the patient's midline: lateral structures sit off-center.","s":"On the anatomy, not the patient's midline"},{"q":"Which coil should be chosen?","a":"The smallest that covers the anatomy","d":"Coil selection principle.","k":"value","u":"Choose the \u0001smallest coil that covers the anatomy\u0002, placed close, with the anatomy centered in it.","s":"The smallest that covers the anatomy"},{"q":"Which examination is performed prone?","a":"Breast","d":"Study requiring prone positioning.","k":"value","u":"\u0001Breast MRI\u0002 is prone with the breasts pendant through the coil openings.","s":"Breast, examination"},{"q":"What position is used for most examinations?","a":"Supine","d":"Default patient position.","k":"value","u":"\u0001Supine\u0002 is the position for most MR examinations; breast is the main exception.","s":"Supine"},{"q":"What must a long bone study include?","a":"The joints at both ends","d":"Coverage rule for long bones.","k":"procedure","u":"A long bone study includes \u0001the joints at both ends\u0002 so the whole bone is assessed.","s":"The joints at both ends"},{"q":"Which entry helps an anxious patient for lower body studies?","a":"Feet first","d":"Entry direction reducing anxiety.","k":"procedure","u":"\u0001Feet-first entry\u0002 for lower body studies keeps the head out of the bore and helps anxious patients.","s":"Feet first"},{"q":"What does right and left always mean?","a":"The patient's right and left","d":"Convention for sidedness.","k":"standard","u":"\u0001Right and left always mean the patient's\u0002, never the observer's.","s":"The patient's right and left"},{"q":"What do you do when a patient cannot achieve a standard position?","a":"Adapt and report","d":"Handling of positioning limits.","k":"procedure","u":"\u0001Adapt and report\u0002: never force a position and never abandon the examination.","s":"Adapt and report"},{"q":"What landmark is used for the brain?","a":"Glabella or nasion","d":"Brain landmarking point.","k":"value","u":"The \u0001glabella or nasion\u0002 places the brain at isocenter.","s":"Glabella or nasion"},{"q":"Why not use the external auditory meatus for brain?","a":"It is a reference for other purposes","d":"Distinguishing brain landmarks.","k":"value","u":"The \u0001external auditory meatus\u0002 is a reference for other purposes, not the brain landmark.","s":"It is a reference for other purposes"},{"q":"What landmark is used for the cervical spine?","a":"The thyroid cartilage","d":"Cervical landmarking point.","k":"value","u":"The \u0001thyroid cartilage\u0002 sits mid-cervical and landmarks the cervical spine.","s":"The thyroid cartilage"},{"q":"What landmark is used for the lumbar spine?","a":"The iliac crest","d":"Lumbar landmarking point.","k":"value","u":"The \u0001iliac crest\u0002, at roughly L4, landmarks the lumbar spine.","s":"The iliac crest"},{"q":"What landmark is used for the thoracic spine?","a":"The sternal angle","d":"Thoracic landmarking point.","k":"value","u":"The \u0001sternal angle\u0002, around T4 to T5, corresponds to the thoracic spine.","s":"The sternal angle"},{"q":"Which position reduces lumbar strain?","a":"Flexing the hips and knees","d":"Comfort measure for lumbar studies.","k":"procedure","u":"\u0001Flexing the hips and knees\u0002 flattens the lumbar curve, reducing strain and improving stillness.","s":"Flexing the hips and knees"},{"q":"Why does flexing the knees help a lumbar study?","a":"It reduces strain and improves stillness","d":"Reason for the positioning aid.","k":"value","u":"It \u0001reduces back strain\u0002, which improves the patient's ability to remain still.","s":"It reduces strain and improves stillness"},{"q":"Which coil is used for brain imaging?","a":"A head coil","d":"Coil for neurological studies.","k":"value","u":"Brain imaging uses a \u0001head coil\u0002 with the patient supine.","s":"A head coil"},{"q":"How is the pituitary imaged?","a":"Focused high-resolution imaging of the sellar region","d":"Approach for a small central structure.","k":"procedure","u":"The pituitary is small, needing \u0001focused high-resolution imaging\u0002 of the sellar region.","s":"Focused high-resolution imaging of the sellar region"},{"q":"Does pituitary imaging change the patient position?","a":"No, it remains supine with a head coil","d":"Position for sellar imaging.","k":"standard","u":"Positioning stays \u0001supine with a head coil\u0002, as in routine brain imaging.","s":"No, it remains supine with a head coil"},{"q":"What does MRCP image?","a":"The biliary tree and pancreatic duct","d":"Target of cholangiopancreatography.","k":"term","u":"\u0001MRCP\u0002 images the biliary tree and pancreatic duct.","s":"The biliary tree and pancreatic duct"},{"q":"What does MR urography image?","a":"The urinary tract","d":"Target of urography.","k":"term","u":"\u0001MR urography\u0002 images the urinary collecting systems and tract.","s":"The urinary tract"},{"q":"What does MR enterography image?","a":"The small bowel","d":"Target of enterography.","k":"term","u":"\u0001MR enterography\u0002 images the small bowel.","s":"The small bowel"},{"q":"What does MRA image?","a":"Arteries","d":"Target of angiography.","k":"term","u":"\u0001MRA\u0002, magnetic resonance angiography, images arteries.","s":"Arteries"},{"q":"What does MRV image?","a":"Veins","d":"Target of venography.","k":"term","u":"\u0001MRV\u0002, magnetic resonance venography, images veins.","s":"Veins"},{"q":"What affects pelvic organ position?","a":"Bladder filling","d":"Preparation factor for pelvic imaging.","k":"value","u":"\u0001Bladder filling\u0002 affects the position of adjacent pelvic organs, so protocols specify bladder state.","s":"Bladder filling"},{"q":"Is prolonged fasting standard for pelvic imaging?","a":"No","d":"Common pelvic preparation distractor.","k":"standard","u":"\u0001Prolonged fasting and leg elevation\u0002 are not standard pelvic requirements.","s":"No"},{"q":"Why is the thumb a separate study from the fingers?","a":"It is rotated relative to the other digits","d":"Anatomical reason for separate imaging.","k":"value","u":"The \u0001thumb is rotated\u0002 relative to the other digits, so it is positioned and imaged separately.","s":"It is rotated relative to the other digits"},{"q":"What is landmarking?","a":"Placing the anatomy at isocenter before advancing","d":"Definition of the positioning step.","k":"term","u":"\u0001Landmarking\u0002 positions the anatomy of interest at isocenter before the table advances.","s":"Placing the anatomy at isocenter before advancing"},{"q":"What must be padded during positioning?","a":"Between skin surfaces and between cables and skin","d":"Burn prevention requirement.","k":"procedure","u":"\u0001Pad between skin surfaces and between cables and skin\u0002: no loops, no crossings.","s":"Between skin surfaces and between cables and skin"},{"q":"Why must the legs not be crossed?","a":"Crossed limbs form a conductive loop","d":"Reason for the positioning rule.","k":"value","u":"Crossed limbs create \u0001skin-to-skin contact\u0002, closing a conductive loop that can burn.","s":"Crossed limbs form a conductive loop"},{"q":"What is a positioning aid?","a":"A device reducing motion and supporting comfort","d":"Purpose of positioning devices.","k":"term","u":"A \u0001positioning aid\u0002 reduces motion and supports comfort, and differs from a restraint in purpose.","s":"A device reducing motion and supporting comfort"},{"q":"What distinguishes a positioning aid from a restraint?","a":"Purpose and consent, not the device","d":"Basis of the distinction.","k":"standard","u":"The difference is \u0001purpose and consent\u0002, not the physical device itself.","s":"Purpose and consent, not the device"},{"q":"What is a restraint?","a":"A device restricting freedom of movement","d":"Definition of restraint.","k":"term","u":"A \u0001restraint\u0002 restricts a patient's freedom of movement, which raises consent and legal questions.","s":"A device restricting freedom of movement"},{"q":"Which examination uses a dedicated coil with openings?","a":"Breast","d":"Coil design for breast imaging.","k":"value","u":"Breast MRI uses a \u0001dedicated coil\u0002 with the patient prone and the breasts pendant through its openings.","s":"Breast, uses"},{"q":"Is breast MRI performed supine?","a":"No, prone","d":"Position for breast imaging.","k":"standard","u":"Breast imaging is \u0001prone\u0002; supine and decubitus positions are not used.","s":"No, prone"},{"q":"What is considered for a bariatric patient?","a":"Bore fit, coil fit and positioning in advance","d":"Planning for large body habitus.","k":"procedure","u":"\u0001Bore and coil fit\u0002 are established in advance rather than discovered at the table.","s":"Bore fit, coil fit and positioning in advance"},{"q":"What is considered for a pediatric patient?","a":"Comfort, communication and sometimes sedation","d":"Adaptation for children.","k":"procedure","u":"Children need \u0001age-appropriate communication\u0002, comfort measures, and sometimes sedation.","s":"Comfort, communication and sometimes sedation"},{"q":"What is considered for a geriatric patient?","a":"Comfort, mobility and transfer safety","d":"Adaptation for older patients.","k":"procedure","u":"Older patients may need \u0001transfer assistance\u0002 and extra attention to comfort and positioning.","s":"Comfort, mobility and transfer safety"},{"q":"What is considered for a trauma patient?","a":"Minimal movement and escalation of uncertainty","d":"Adaptation for trauma.","k":"procedure","u":"Trauma patients are moved \u0001as little as possible\u0002, and anything uncertain is escalated.","s":"Minimal movement and escalation of uncertainty"},{"q":"Which plane splits left from right?","a":"Sagittal","d":"Anatomical plane dividing laterally.","k":"term","u":"The \u0001sagittal\u0002 plane splits left from right.","s":"Sagittal"},{"q":"Which plane splits front from back?","a":"Coronal","d":"Anatomical plane dividing anteriorly.","k":"term","u":"The \u0001coronal\u0002 plane splits front from back.","s":"Coronal"},{"q":"Which plane splits top from bottom?","a":"Axial","d":"Anatomical plane dividing superiorly.","k":"term","u":"The \u0001axial\u0002 plane splits top from bottom.","s":"Axial"},{"q":"What is the landmark for the sacrum and coccyx?","a":"Lower than the lumbar landmark","d":"Relative landmarking position.","k":"value","u":"The sacrum and coccyx landmark \u0001lower than the lumbar landmark\u0002, below the iliac crest.","s":"Lower than the lumbar landmark"},{"q":"What is imaged with a brachial plexus study?","a":"The nerve network from neck to axilla","d":"Target of plexus imaging.","k":"value","u":"The \u0001brachial plexus\u0002 runs from the neck to the axilla and needs coverage along that course.","s":"The nerve network from neck to axilla"},{"q":"Which joints are commonly imaged in MSK studies?","a":"Shoulder, elbow, wrist, hip, knee, ankle","d":"Scope of musculoskeletal positioning.","k":"value","u":"\u0001Musculoskeletal\u0002 carries 12 questions, the largest positioning subgroup, covering all major joints.","s":"Shoulder, elbow, wrist, hip, knee, ankle"},{"q":"Which structures are retroperitoneal?","a":"Kidneys, adrenals and pancreas","d":"Location of posterior abdominal organs.","k":"value","u":"\u0001Kidneys, adrenals and pancreas\u0002 lie retroperitoneally, behind the peritoneal cavity.","s":"Kidneys, adrenals and pancreas"},{"q":"Which bone is lateral in the forearm?","a":"The radius","d":"Lateral forearm bone.","k":"value","u":"The \u0001radius\u0002 is lateral, on the thumb side; the ulna is medial.","s":"The radius"},{"q":"Which bone is medial in the forearm?","a":"The ulna","d":"Medial forearm bone.","k":"value","u":"The \u0001ulna\u0002 is medial; the radius is lateral on the thumb side.","s":"The ulna"},{"q":"Which bone carries the medial malleolus?","a":"The tibia","d":"Bone of the inner ankle prominence.","k":"value","u":"The \u0001medial malleolus\u0002 belongs to the tibia; the lateral malleolus belongs to the fibula.","s":"The tibia"},{"q":"Which bone carries the lateral malleolus?","a":"The fibula","d":"Bone of the outer ankle prominence.","k":"value","u":"The \u0001lateral malleolus\u0002 belongs to the fibula, on the outer side of the ankle.","s":"The fibula"},{"q":"What is checked before advancing the table?","a":"Landmarking, padding and patient readiness","d":"Pre-advance verification.","k":"procedure","u":"Before advancing: \u0001landmark set, padding in place, patient briefed and comfortable\u0002.","s":"Landmarking, padding and patient readiness"},{"q":"Where should the anatomy sit within the coil?","a":"Centered in it","d":"Rule for coil placement.","k":"procedure","u":"The anatomy is \u0001centered within the coil\u0002, which is placed as close as comfort allows.","s":"Centered in it"},{"q":"What is imaged for the temporomandibular joints?","a":"The jaw joints, usually bilaterally","d":"Target of TMJ imaging.","k":"value","u":"The \u0001temporomandibular joints\u0002 are imaged with a small coil, usually both sides together.","s":"The jaw joints, usually bilaterally"},{"q":"What is checked about a patient's ability to hold still?","a":"Whether positioning and comfort support it","d":"Link between comfort and motion.","k":"value","u":"Comfort is a \u0001technical requirement\u0002: an uncomfortable patient moves, and motion ruins the study.","s":"Whether positioning and comfort support it"},{"q":"Which study images the internal auditory canals?","a":"A focused brain study of the IAC","d":"Target of IAC imaging.","k":"value","u":"The \u0001internal auditory canals\u0002 need a focused high-resolution study within brain imaging.","s":"A focused brain study of the IAC"},{"q":"Which study images the orbits?","a":"A focused brain study of the orbits","d":"Target of orbital imaging.","k":"value","u":"The \u0001orbits\u0002 are imaged with a small field of view within a neurological study.","s":"A focused brain study of the orbits"},{"q":"What is imaged in a sacroiliac joint study?","a":"The SI joints within the bony pelvis","d":"Target of SI joint imaging.","k":"value","u":"The \u0001sacroiliac joints\u0002 are imaged as part of bony pelvis positioning.","s":"The SI joints within the bony pelvis"},{"q":"Which position is not used for dedicated breast imaging?","a":"Supine or decubitus","d":"Positions excluded for breast.","k":"standard","u":"\u0001Supine and decubitus\u0002 are not used for dedicated breast MRI, which is prone.","s":"Supine or decubitus"},{"q":"What must never be done to achieve a position?","a":"Force the patient","d":"Absolute positioning limit.","k":"standard","u":"\u0001Never force\u0002 and never abandon: adapt the position and report what was done.","s":"Force the patient"}]},{"cat":"anatomy","title":"Anatomy and terminology","hue":"lime","cards":[{"q":"What does sagittal mean?","a":"Splitting left from right","d":"Plane dividing laterally.","k":"term","u":"The \u0001sagittal\u0002 plane splits left from right.","s":"Splitting left from right"},{"q":"What does coronal mean?","a":"Splitting front from back","d":"Plane dividing anteriorly.","k":"term","u":"The \u0001coronal\u0002 plane splits front from back.","s":"Splitting front from back"},{"q":"What does axial mean?","a":"Splitting top from bottom","d":"Plane dividing superiorly.","k":"term","u":"The \u0001axial\u0002 plane splits top from bottom.","s":"Splitting top from bottom"},{"q":"What does anterior mean?","a":"Toward the front","d":"Directional term.","k":"term","u":"\u0001Anterior\u0002 means toward the front of the body.","s":"Toward the front"},{"q":"What does posterior mean?","a":"Toward the back","d":"Directional term.","k":"term","u":"\u0001Posterior\u0002 means toward the back of the body.","s":"Toward the back"},{"q":"What does superior mean?","a":"Toward the head","d":"Directional term.","k":"term","u":"\u0001Superior\u0002 means toward the head.","s":"Toward the head"},{"q":"What does inferior mean?","a":"Toward the feet","d":"Directional term.","k":"term","u":"\u0001Inferior\u0002 means toward the feet.","s":"Toward the feet"},{"q":"What does medial mean?","a":"Toward the midline","d":"Directional term.","k":"term","u":"\u0001Medial\u0002 means toward the midline of the body.","s":"Toward the midline"},{"q":"What does lateral mean?","a":"Away from the midline","d":"Directional term.","k":"term","u":"\u0001Lateral\u0002 means away from the midline.","s":"Away from the midline"},{"q":"What does proximal mean?","a":"Nearer the point of attachment","d":"Directional term for limbs.","k":"term","u":"\u0001Proximal\u0002 means nearer the trunk or point of attachment.","s":"Nearer the point of attachment"},{"q":"What does distal mean?","a":"Further from the point of attachment","d":"Directional term for limbs.","k":"term","u":"\u0001Distal\u0002 means further from the trunk or point of attachment.","s":"Further from the point of attachment"},{"q":"What does supine mean?","a":"Lying face up","d":"Patient position.","k":"term","u":"\u0001Supine\u0002 is lying face up, the position for most MR examinations.","s":"Lying face up"},{"q":"What does prone mean?","a":"Lying face down","d":"Patient position.","k":"term","u":"\u0001Prone\u0002 is lying face down, the position used for dedicated breast MRI.","s":"Lying face down"},{"q":"Which bone is on the thumb side of the forearm?","a":"The radius","d":"Lateral forearm bone.","k":"value","u":"The \u0001radius\u0002 is lateral, on the thumb side.","s":"The radius"},{"q":"Which bone is on the little-finger side?","a":"The ulna","d":"Medial forearm bone.","k":"value","u":"The \u0001ulna\u0002 is medial, on the little-finger side.","s":"The ulna"},{"q":"Which bone forms the medial malleolus?","a":"The tibia","d":"Inner ankle prominence.","k":"value","u":"The \u0001tibia\u0002 forms the medial malleolus at the inner ankle.","s":"The tibia"},{"q":"Which bone forms the lateral malleolus?","a":"The fibula","d":"Outer ankle prominence.","k":"value","u":"The \u0001fibula\u0002 forms the lateral malleolus at the outer ankle.","s":"The fibula"},{"q":"Where does the spinal cord terminate?","a":"Around L1 to L2","d":"End of the cord.","k":"value","u":"The cord ends around \u0001L1 to L2\u0002, below which the canal holds the cauda equina.","s":"Around L1 to L2"},{"q":"What is the cauda equina?","a":"The bundle of nerve roots below the cord","d":"Structure in the lower canal.","k":"term","u":"The \u0001cauda equina\u0002 is the bundle of nerve roots occupying the canal below the cord's end.","s":"The bundle of nerve roots below the cord"},{"q":"Which organs are retroperitoneal?","a":"Kidneys, adrenals and pancreas","d":"Posterior abdominal organs.","k":"value","u":"\u0001Kidneys, adrenals and pancreas\u0002 sit behind the peritoneal cavity.","s":"Kidneys, adrenals and pancreas"},{"q":"How many cervical vertebrae are there?","a":"Seven","d":"Cervical spine count.","k":"value","u":"There are \u0001seven cervical vertebrae\u0002, C1 to C7.","s":"Seven"},{"q":"How many thoracic vertebrae are there?","a":"Twelve","d":"Thoracic spine count.","k":"value","u":"There are \u0001twelve thoracic vertebrae\u0002, each articulating with a rib pair.","s":"Twelve"},{"q":"How many lumbar vertebrae are there?","a":"Five","d":"Lumbar spine count.","k":"value","u":"There are \u0001five lumbar vertebrae\u0002, L1 to L5.","s":"Five"},{"q":"What is the glabella?","a":"The smooth area between the eyebrows","d":"Brain landmark.","k":"term","u":"The \u0001glabella\u0002 is the smooth prominence between the eyebrows, used to landmark the brain.","s":"The smooth area between the eyebrows"},{"q":"What is the nasion?","a":"The depression at the bridge of the nose","d":"Brain landmark.","k":"term","u":"The \u0001nasion\u0002 is the depression where the nose meets the forehead.","s":"The depression at the bridge of the nose"},{"q":"What is the external auditory meatus?","a":"The opening of the ear canal","d":"Head surface landmark.","k":"term","u":"The \u0001external auditory meatus\u0002 is the ear canal opening, a reference for some head positioning.","s":"The opening of the ear canal"},{"q":"What is the suprasternal notch?","a":"The hollow at the top of the sternum","d":"Upper thoracic landmark.","k":"term","u":"The \u0001suprasternal notch\u0002 is the hollow at the top of the breastbone, around T2 to T3.","s":"The hollow at the top of the sternum"},{"q":"What is the sternal angle?","a":"The ridge where the manubrium meets the body","d":"Thoracic landmark.","k":"term","u":"The \u0001sternal angle\u0002 is the ridge where the manubrium meets the sternal body, around T4 to T5.","s":"The ridge where the manubrium meets the body"},{"q":"What is the xiphoid process?","a":"The lower tip of the sternum","d":"Lower sternal landmark.","k":"term","u":"The \u0001xiphoid process\u0002 is the lower tip of the sternum, around T9 to T10.","s":"The lower tip of the sternum"},{"q":"What is the iliac crest?","a":"The upper border of the hip bone","d":"Lumbar landmark.","k":"term","u":"The \u0001iliac crest\u0002 is the upper border of the hip bone, at approximately L4.","s":"The upper border of the hip bone"},{"q":"What is the greater trochanter?","a":"The bony prominence on the upper femur","d":"Hip landmark.","k":"term","u":"The \u0001greater trochanter\u0002 is the prominence on the lateral upper femur, used to landmark the hip.","s":"The bony prominence on the upper femur"},{"q":"What is the thyroid cartilage?","a":"The prominence at the front of the neck","d":"Cervical landmark.","k":"term","u":"The \u0001thyroid cartilage\u0002, the laryngeal prominence, sits at roughly C4 to C5.","s":"The prominence at the front of the neck"},{"q":"What is the brachial plexus?","a":"The nerve network supplying the arm","d":"Neural structure of the shoulder region.","k":"term","u":"The \u0001brachial plexus\u0002 runs from the neck to the axilla, supplying the arm.","s":"The nerve network supplying the arm"},{"q":"Which joint connects the jaw to the skull?","a":"The temporomandibular joint","d":"Jaw articulation.","k":"term","u":"The \u0001temporomandibular joint\u0002 connects the mandible to the skull.","s":"The temporomandibular joint"},{"q":"What are the sacroiliac joints?","a":"The joints between sacrum and ilium","d":"Posterior pelvic joints.","k":"term","u":"The \u0001sacroiliac joints\u0002 join the sacrum to the iliac bones of the pelvis.","s":"The joints between sacrum and ilium"},{"q":"What is the sella?","a":"The bony hollow holding the pituitary","d":"Location of the pituitary.","k":"term","u":"The \u0001sella turcica\u0002 is the bony hollow at the skull base that holds the pituitary gland.","s":"The bony hollow holding the pituitary"},{"q":"Where is the pituitary gland?","a":"At the base of the brain, in the sella","d":"Location of the gland.","k":"value","u":"The \u0001pituitary\u0002 sits at the base of the brain in the sella, and is small enough to need focused imaging.","s":"At the base of the brain, in the sella"},{"q":"What are the internal auditory canals?","a":"The bony channels carrying the nerves to the inner ear","d":"Temporal bone structures.","k":"term","u":"The \u0001internal auditory canals\u0002 carry the nerves to the inner ear.","s":"The bony channels carrying the nerves to the inner ear"},{"q":"What is the thorax?","a":"The chest region","d":"Body region.","k":"term","u":"The \u0001thorax\u0002 is the chest, between the neck and the diaphragm.","s":"The chest region"},{"q":"What is the bony pelvis?","a":"The ring of bone formed by ilium, sacrum and pubis","d":"Pelvic skeleton.","k":"term","u":"The \u0001bony pelvis\u0002 is the ring formed by the iliac bones, sacrum and pubic bones.","s":"The ring of bone formed by ilium, sacrum and pubis"},{"q":"What is the soft tissue pelvis?","a":"The organs and structures within the pelvic ring","d":"Pelvic contents.","k":"term","u":"The \u0001soft tissue pelvis\u0002 is the organs within the ring, differing between male and female studies.","s":"The organs and structures within the pelvic ring"},{"q":"Why is the thumb imaged separately from the fingers?","a":"Its rotation differs from the other digits","d":"Anatomical basis for separate study.","k":"value","u":"The \u0001thumb's rotation\u0002 differs from the other digits, so it is a separate positioning task.","s":"Its rotation differs from the other digits"},{"q":"What are long bones?","a":"Bones longer than they are wide, such as the femur","d":"Bone classification.","k":"term","u":"\u0001Long bones\u0002 such as the femur and humerus are imaged with the joints at both ends.","s":"Bones longer than they are wide, such as the femur"},{"q":"Which joints are at the ends of the femur?","a":"The hip and the knee","d":"Joints bounding the femur.","k":"value","u":"A femur study includes \u0001the hip and the knee\u0002, the joints at either end.","s":"The hip and the knee"},{"q":"Which joints are at the ends of the humerus?","a":"The shoulder and the elbow","d":"Joints bounding the humerus.","k":"value","u":"A humerus study includes \u0001the shoulder and the elbow\u0002.","s":"The shoulder and the elbow"},{"q":"What is the axilla?","a":"The armpit","d":"Region lateral to the chest wall.","k":"term","u":"The \u0001axilla\u0002 is the armpit, through which the brachial plexus passes.","s":"The armpit"},{"q":"What is the abdomen?","a":"The region between diaphragm and pelvis","d":"Body region.","k":"term","u":"The \u0001abdomen\u0002 lies between the diaphragm and the pelvis.","s":"The region between diaphragm and pelvis"}]},{"cat":"patientcare","title":"Patient care, law and ethics","hue":"emerald","cards":[{"q":"What are the three elements of informed consent?","a":"Information, capacity and voluntariness","d":"Components of valid consent.","k":"value","u":"Informed consent is \u0001information plus capacity plus voluntariness\u0002; a signature alone is not consent.","s":"Information, capacity and voluntariness"},{"q":"Is a signature the same as consent?","a":"No","d":"Relationship of signature to consent.","k":"standard","u":"\u0001A signature is not consent\u0002: it records that consent was given, which is a different thing.","s":"No, signature"},{"q":"Can consent be withdrawn?","a":"Yes, at any time and without a reason","d":"Right to withdraw.","k":"standard","u":"Consent may be withdrawn \u0001at any time, without a reason\u0002, and the examination stops.","s":"Yes, at any time and without a reason"},{"q":"What forms can informed consent take?","a":"Written, oral or implied","d":"Valid forms of consent.","k":"value","u":"Consent may be \u0001written, oral or implied\u0002, depending on the procedure and setting.","s":"Written, oral or implied"},{"q":"What is implied consent?","a":"Consent inferred from the patient's conduct","d":"Consent without explicit statement.","k":"term","u":"\u0001Implied consent\u0002 is inferred from conduct, such as a patient presenting an arm for a cannula.","s":"Consent inferred from the patient's conduct"},{"q":"What is battery?","a":"Touching a person without consent","d":"Legal term for unconsented contact.","k":"term","u":"\u0001Battery\u0002 is touching a person without consent, whatever the intention behind it.","s":"Touching a person without consent"},{"q":"What is negligence?","a":"Failure to exercise reasonable care","d":"Legal term for substandard care.","k":"term","u":"\u0001Negligence\u0002 is failing to exercise the care a reasonable person would exercise.","s":"Failure to exercise reasonable care"},{"q":"What is malpractice?","a":"Professional negligence in the course of duties","d":"Negligence by a professional.","k":"term","u":"\u0001Malpractice\u0002 is professional negligence committed in the course of professional duties.","s":"Professional negligence in the course of duties"},{"q":"What is an advance directive?","a":"A document recording wishes about future care","d":"Document on future treatment.","k":"term","u":"An \u0001advance directive\u0002 records a patient's wishes about future care.","s":"A document recording wishes about future care"},{"q":"What is a living will?","a":"A document recording treatment wishes","d":"Specific form of advance directive.","k":"term","u":"A \u0001living will\u0002 records a patient's own treatment wishes.","s":"A document recording treatment wishes"},{"q":"What is a health care proxy?","a":"A person designated to decide if the patient cannot","d":"Substitute decision maker.","k":"term","u":"A \u0001health care proxy\u0002 is designated to make health care decisions when the patient cannot.","s":"A person designated to decide if the patient cannot"},{"q":"What does HIPAA govern?","a":"The privacy of protected health information","d":"Federal privacy framework.","k":"standard","u":"\u0001HIPAA\u0002 is the federal framework governing privacy of protected health information.","s":"The privacy of protected health information"},{"q":"Is confidentiality absolute?","a":"No, it has limitations","d":"Limits on confidentiality.","k":"standard","u":"Confidentiality has \u0001limitations\u0002, and candidates are expected to know they exist.","s":"No, it has limitations"},{"q":"What is the Patient Care Partnership?","a":"The AHA statement of patient rights","d":"Statement of rights in hospital.","k":"term","u":"The \u0001Patient Care Partnership\u0002 is the American Hospital Association statement of patient rights, formerly the Patients' Bill of Rights.","s":"The AHA statement of patient rights"},{"q":"What is beneficence?","a":"Acting for the patient's benefit","d":"Ethical principle of doing good.","k":"term","u":"\u0001Beneficence\u0002 is acting for the patient's benefit.","s":"Acting for the patient's benefit"},{"q":"What are Standard Precautions?","a":"CDC measures applied to all patients","d":"Baseline infection control.","k":"standard","u":"\u0001Standard Precautions\u0002 are CDC infection control measures applied to every patient regardless of diagnosis.","s":"CDC measures applied to all patients"},{"q":"What are transmission-based precautions?","a":"Additional measures for contact, droplet or airborne routes","d":"Enhanced infection control.","k":"standard","u":"\u0001Transmission-based precautions\u0002 add measures for contact, droplet or airborne routes.","s":"Additional measures for contact, droplet or airborne routes"},{"q":"When is hand hygiene performed?","a":"Before and after gloves","d":"Hand hygiene timing.","k":"procedure","u":"Hand hygiene is performed \u0001before and after gloves\u0002, because gloves are not a substitute.","s":"Before and after gloves"},{"q":"Do gloves replace hand hygiene?","a":"No","d":"Relationship of gloves to hygiene.","k":"standard","u":"\u0001Gloves do not replace hand hygiene\u0002: hands are cleaned before putting them on and after taking them off.","s":"No, gloves"},{"q":"What is a time-out?","a":"A formal pause confirming patient, procedure and site","d":"Pre-procedure verification.","k":"procedure","u":"A \u0001time-out\u0002 is a formal pause to confirm correct patient, procedure and site before beginning.","s":"A formal pause confirming patient, procedure and site"},{"q":"What is medical asepsis?","a":"Practice reducing the number of organisms","d":"Clean technique.","k":"term","u":"\u0001Medical asepsis\u0002 reduces the number of organisms present; sterile technique eliminates them.","s":"Practice reducing the number of organisms"},{"q":"What is sterile technique?","a":"Practice eliminating organisms from a field","d":"Aseptic technique.","k":"term","u":"\u0001Sterile technique\u0002 eliminates organisms from a defined field, used for invasive procedures.","s":"Practice eliminating organisms from a field"},{"q":"What is infiltration?","a":"Leakage of a non-vesicant fluid into tissue","d":"Injection complication.","k":"term","u":"\u0001Infiltration\u0002 is leakage of a non-vesicant fluid into surrounding tissue.","s":"Leakage of a non-vesicant fluid into tissue"},{"q":"What is phlebitis?","a":"Inflammation of a vein","d":"Vein complication.","k":"term","u":"\u0001Phlebitis\u0002 is inflammation of a vein, showing as redness along its course.","s":"Inflammation of a vein"},{"q":"How is a transfer performed safely?","a":"Keep the load close and bend the knees","d":"Safe patient handling technique.","k":"procedure","u":"\u0001Keep the load close and bend the knees\u0002: the large leg muscles do the work, not the back.","s":"Keep the load close and bend the knees"},{"q":"What should never be done during a transfer?","a":"Twist under load","d":"Mechanism of handling injury.","k":"standard","u":"\u0001Twisting under load\u0002 is the commonest mechanism of back injury during transfers.","s":"Twist under load"},{"q":"What is a safe patient handling device?","a":"Equipment reducing manual lifting","d":"Aid for transfers.","k":"term","u":"\u0001Handling devices\u0002 reduce manual lifting and are used rather than improvised lifting.","s":"Equipment reducing manual lifting"},{"q":"What governs fall prevention?","a":"Anticipating risk and not leaving patients unattended","d":"Core of fall prevention.","k":"procedure","u":"Fall prevention means \u0001anticipating risk\u0002: unsteady patients are not left unattended on a table.","s":"Anticipating risk and not leaving patients unattended"},{"q":"Which vital sign change matters most under sedation?","a":"Respiratory","d":"Priority monitoring under sedation.","k":"value","u":"\u0001Respiratory change\u0002 matters most in a sedated patient, because sedation depresses breathing.","s":"Respiratory"},{"q":"What is monitored routinely during a procedure?","a":"The patient's condition and comfort","d":"Scope of routine monitoring.","k":"procedure","u":"\u0001Routine monitoring\u0002 covers the patient's condition and comfort, and is documented.","s":"The patient's condition and comfort"},{"q":"What is documented after patient care?","a":"What was done, observed and reported","d":"Documentation scope.","k":"procedure","u":"Documentation records \u0001what was done, what was observed and what was reported\u0002.","s":"What was done, observed and reported"},{"q":"What is a safety data sheet?","a":"A document describing hazards of a substance","d":"Chemical hazard information.","k":"term","u":"A \u0001safety data sheet\u0002 describes the hazards of a substance and how to handle it.","s":"A document describing hazards of a substance"},{"q":"How are contaminated materials disposed of?","a":"By the route their hazard requires","d":"Waste handling principle.","k":"procedure","u":"\u0001Contaminated materials\u0002 are disposed of by the route their category requires, not by convenience.","s":"By the route their hazard requires"},{"q":"What is PPE?","a":"Personal protective equipment","d":"Protective barrier equipment.","k":"term","u":"\u0001PPE\u0002 is personal protective equipment: gloves, gowns, masks and eye protection as required.","s":"Personal protective equipment"},{"q":"What is a power injector?","a":"A device delivering contrast at a controlled rate","d":"Contrast delivery equipment.","k":"term","u":"A \u0001power injector\u0002 delivers contrast at a controlled rate and volume.","s":"A device delivering contrast at a controlled rate"},{"q":"What must be checked about an infusion pump in MR?","a":"Its MR labeling","d":"Equipment safety in the environment.","k":"standard","u":"An \u0001infusion pump\u0002 carries its own MR labeling, which is checked before it goes anywhere near Zone IV.","s":"Its MR labeling"},{"q":"Which patients need a latex allergy check?","a":"All, at screening","d":"Latex allergy screening.","k":"procedure","u":"\u0001Latex allergy\u0002 is established at screening, because gloves and equipment may contain it.","s":"All, at screening"},{"q":"What is checked before contrast administration?","a":"Appropriateness, allergies and history","d":"Pre-contrast verification.","k":"procedure","u":"Before contrast: \u0001appropriateness, allergy history and relevant medical history\u0002 are established.","s":"Appropriateness, allergies and history"},{"q":"Who decides whether contrast is appropriate?","a":"Not the imaging assistant","d":"Scope limit on contrast decisions.","k":"role","u":"\u0001Appropriateness of contrast media\u0002 is a clinical decision made by others and escalated to them.","s":"Not the imaging assistant"},{"q":"What is a nasogastric tube?","a":"A tube passed through the nose into the stomach","d":"Enteral access device.","k":"term","u":"A \u0001nasogastric tube\u0002 passes through the nose to the stomach, and its materials are checked before scanning.","s":"A tube passed through the nose into the stomach"},{"q":"What is a tracheostomy tube?","a":"A tube providing an airway through the neck","d":"Airway device.","k":"term","u":"A \u0001tracheostomy tube\u0002 provides an airway through the neck and is checked for MR compatibility.","s":"A tube providing an airway through the neck"},{"q":"What is a urinary catheter?","a":"A tube draining the bladder","d":"Urinary drainage device.","k":"term","u":"A \u0001urinary catheter\u0002 drains the bladder, and some types contain metal components.","s":"A tube draining the bladder"},{"q":"What is checked about oxygen delivery systems?","a":"Whether the cylinder and equipment are MR safe","d":"Hazard from oxygen equipment.","k":"standard","u":"\u0001Oxygen cylinders\u0002 are a classic projectile hazard and must be MR-conditional or stay outside.","s":"Whether the cylinder and equipment are MR safe"},{"q":"What identifies a patient correctly?","a":"Two identifiers, confirmed with the patient","d":"Patient identification standard.","k":"procedure","u":"\u0001Patient identification\u0002 uses two identifiers confirmed with the patient, not assumed from the list.","s":"Two identifiers, confirmed with the patient"},{"q":"What is reviewed before an examination?","a":"Pertinent medical history","d":"Pre-procedure record review.","k":"procedure","u":"\u0001Pertinent medical history\u0002 is reviewed, because it carries the implant and allergy information.","s":"Pertinent medical history"},{"q":"What does extent of care refer to?","a":"Documented limits such as DNR","d":"Scope of treatment decisions.","k":"term","u":"\u0001Extent of care\u0002, such as a DNR, is documented and respected.","s":"Documented limits such as DNR"},{"q":"What is the first consideration in patient comfort?","a":"It is a technical requirement, not a courtesy","d":"Why comfort matters.","k":"value","u":"Comfort is \u0001a technical requirement\u0002: an uncomfortable patient moves and the study fails.","s":"It is a technical requirement, not a courtesy"},{"q":"What is checked about patient age and weight?","a":"Both affect positioning, coil choice and dosing","d":"Relevance of demographics.","k":"value","u":"\u0001Age and weight\u0002 affect positioning, equipment choice and, where relevant, contrast dosing.","s":"Both affect positioning, coil choice and dosing"},{"q":"What must be respected about patient privacy?","a":"Exposure, conversation and record access","d":"Scope of privacy.","k":"standard","u":"Privacy covers \u0001physical exposure, what is said, and who can see the record\u0002.","s":"Exposure, conversation and record access"},{"q":"Who may access a patient's information?","a":"Only those involved in their care","d":"Rule on record access.","k":"standard","u":"\u0001Access is limited to those involved in care\u0002: curiosity is not a reason.","s":"Only those involved in their care"},{"q":"What is the correct response to a patient refusing to continue?","a":"Stop and escalate","d":"Handling of withdrawal.","k":"procedure","u":"If the patient withdraws consent the examination \u0001stops\u0002, and that is reported, not argued with.","s":"Stop and escalate"},{"q":"What are the signs of a systemic contrast reaction?","a":"Effects beyond the injection site","d":"Distinguishing systemic from local.","k":"value","u":"\u0001Systemic effects\u0002 appear beyond the injection site and are escalated immediately.","s":"Effects beyond the injection site"},{"q":"What are local effects of contrast?","a":"Those confined to the injection site","d":"Local reaction category.","k":"value","u":"\u0001Local effects\u0002 are confined to the injection site, such as swelling from extravasation.","s":"Those confined to the injection site"},{"q":"Which emergency medications may an imaging assistant give?","a":"None independently","d":"Scope limit on emergency drugs.","k":"role","u":"The assistant does not \u0001independently administer\u0002 medication, including in an emergency.","s":"None independently"},{"q":"What is the ARRT Standards of Ethics?","a":"The conduct standard applying to candidates and certificants","d":"Ethical framework for the credential.","k":"standard","u":"The \u0001ARRT Standards of Ethics\u0002 apply to candidates during the application process, not only after certification.","s":"The conduct standard applying to candidates and certificants"},{"q":"When do ethics requirements apply?","a":"From the application, not only after certification","d":"Timing of ethics obligations.","k":"standard","u":"Ethics requirements apply \u0001during the application process\u0002, before any credential is granted.","s":"From the application, not only after certification"}]},{"cat":"communication","title":"Talking to patients","hue":"cyan","cards":[{"q":"What is the most-tested idea on the exam?","a":"The boundary of the role","d":"Central examined concept.","k":"standard","u":"The \u0001boundary of the role\u0002 is the most-tested idea: assisting, never deciding.","s":"The boundary of the role"},{"q":"What does a correct answer usually do?","a":"Act within the role and escalate the rest","d":"Pattern of correct answers.","k":"standard","u":"The correct answer \u0001acts within the role\u0002 and escalates what belongs to someone else.","s":"Act within the role and escalate the rest"},{"q":"May you interpret images for a patient?","a":"No","d":"Scope limit on interpretation.","k":"role","u":"\u0001Interpreting images or discussing findings\u0002 is outside the imaging assistant's role.","s":"No, you"},{"q":"May you tell a patient what a sensation means?","a":"No, the patient reports and you escalate","d":"Scope limit on clinical judgment.","k":"role","u":"The patient \u0001reports what they feel\u0002 and you determine whether to escalate, not what it means clinically.","s":"No, the patient reports and you escalate"},{"q":"What beats reassurance?","a":"Information","d":"Principle of patient communication.","k":"standard","u":"\u0001Information beats reassurance\u0002: telling a patient what will happen works better than telling them not to worry.","s":"Information"},{"q":"How is a procedure explained?","a":"In plain language, covering what will happen","d":"Approach to patient education.","k":"procedure","u":"Explain \u0001what will happen, how long, and what they will hear and feel\u0002, in plain language.","s":"In plain language, covering what will happen"},{"q":"What should a patient be warned about before scanning?","a":"The noise, the duration and staying still","d":"Pre-procedure briefing.","k":"procedure","u":"Warn about \u0001noise, duration and the need to stay still\u0002, which reduces surprise and movement.","s":"The noise, the duration and staying still"},{"q":"How should medical terms be handled?","a":"Explained in everyday language","d":"Use of terminology with patients.","k":"procedure","u":"Medical terms are \u0001explained in everyday language\u0002, since a confused patient cannot consent or cooperate.","s":"Explained in everyday language"},{"q":"What helps a claustrophobic patient?","a":"Explanation, contact and feet-first entry where possible","d":"Measures for claustrophobia.","k":"procedure","u":"\u0001Explanation, periodic contact and feet-first entry\u0002 all help a claustrophobic patient.","s":"Explanation, contact and feet-first entry where possible"},{"q":"What helps a patient with a language barrier?","a":"A qualified interpreter","d":"Handling of language differences.","k":"procedure","u":"A \u0001qualified interpreter\u0002 is used; a family member interpreting is not adequate for screening.","s":"A qualified interpreter"},{"q":"Can a family member interpret for screening?","a":"No","d":"Limit on informal interpreting.","k":"standard","u":"\u0001Screening needs a qualified interpreter\u0002: the stakes are too high for an informal translation.","s":"No, family"},{"q":"How is a patient with hearing impairment addressed?","a":"Face them, speak clearly, use written information","d":"Adaptation for hearing loss.","k":"procedure","u":"\u0001Face the patient and speak clearly\u0002, supplementing with written information where needed.","s":"Face them, speak clearly, use written information"},{"q":"How is a patient with a visual impairment assisted?","a":"Describe the environment and guide physically","d":"Adaptation for visual impairment.","k":"procedure","u":"\u0001Describe the environment\u0002 and offer physical guidance rather than gesturing.","s":"Describe the environment and guide physically"},{"q":"How is a patient with cognitive impairment approached?","a":"Simple language, repetition and a carer where appropriate","d":"Adaptation for cognitive impairment.","k":"procedure","u":"\u0001Simple language and repetition\u0002 help, and a carer may be involved with consent.","s":"Simple language, repetition and a carer where appropriate"},{"q":"How is a pediatric patient addressed?","a":"In age-appropriate terms, with a carer present","d":"Communication with children.","k":"procedure","u":"Children need \u0001age-appropriate explanation\u0002, usually with a parent or carer present.","s":"In age-appropriate terms, with a carer present"},{"q":"What is nonverbal communication?","a":"Posture, expression and tone","d":"Elements beyond words.","k":"term","u":"\u0001Nonverbal communication\u0002 includes posture, facial expression and tone, and patients read it closely.","s":"Posture, expression and tone"},{"q":"What does cultural sensitivity require?","a":"Respecting beliefs affecting care and exposure","d":"Cultural factors in care.","k":"standard","u":"\u0001Cultural and social factors\u0002 affect modesty, physical contact and who may be present.","s":"Respecting beliefs affecting care and exposure"},{"q":"What is the intercom used for?","a":"Comfort checks, instructions and time remaining","d":"Purpose of patient communication during scanning.","k":"procedure","u":"Use the intercom for \u0001comfort checks, instructions and how much longer\u0002, not for discussing images.","s":"Comfort checks, instructions and time remaining"},{"q":"Why is contact maintained during scanning?","a":"To detect distress or deterioration","d":"Purpose of periodic contact.","k":"value","u":"Periodic contact \u0001detects distress or deterioration\u0002 and reduces the isolation of the bore.","s":"To detect distress or deterioration"},{"q":"Does periodic contact shorten the acquisition?","a":"No","d":"Common distractor about communication.","k":"standard","u":"Contact \u0001does not shorten acquisition\u0002, and stillness is assessed by other means.","s":"No, periodic"},{"q":"What is explained about the exam length?","a":"Realistically, before starting","d":"Setting duration expectations.","k":"procedure","u":"\u0001Exam length is explained realistically\u0002 beforehand, because an unexpected delay causes movement.","s":"Realistically, before starting"},{"q":"What are scanning expectations?","a":"What the patient will hear, feel and need to do","d":"Content of the pre-scan brief.","k":"procedure","u":"\u0001Scanning expectations\u0002 cover the noise, the stillness required and how to signal for help.","s":"What the patient will hear, feel and need to do"},{"q":"How does a patient signal distress during scanning?","a":"With the call device, explained beforehand","d":"Patient alarm mechanism.","k":"procedure","u":"The \u0001call device\u0002 is placed in the patient's hand and its use explained before the scan starts.","s":"With the call device, explained beforehand"},{"q":"What are pre-procedure instructions?","a":"What the patient must do before arriving","d":"Preparation guidance.","k":"procedure","u":"\u0001Pre-procedure instructions\u0002 cover fasting, medication and what not to wear or bring.","s":"What the patient must do before arriving"},{"q":"What are post-procedure instructions?","a":"What the patient should do afterwards","d":"Discharge guidance.","k":"procedure","u":"\u0001Post-procedure instructions\u0002 cover fluid intake after contrast and when results will follow.","s":"What the patient should do afterwards"},{"q":"Who tells the patient their results?","a":"The referring clinician or radiologist","d":"Authority for communicating findings.","k":"role","u":"\u0001Results come from the referring clinician or radiologist\u0002, never from the imaging assistant.","s":"The referring clinician or radiologist"},{"q":"What is said when a patient asks what was seen?","a":"Refer the question to the right person","d":"Handling of findings questions.","k":"procedure","u":"The question is \u0001referred\u0002, kindly and without speculation, to the person whose job it is.","s":"Refer the question to the right person"},{"q":"How is a distressed patient managed mid-scan?","a":"Communicate, assess and escalate if it continues","d":"Response to distress.","k":"procedure","u":"\u0001Communicate first\u0002, assess whether the examination can continue, and escalate if it cannot.","s":"Communicate, assess and escalate if it continues"},{"q":"What is emotional status relevant to?","a":"Cooperation, consent and the ability to stay still","d":"Why mood matters clinically.","k":"value","u":"\u0001Emotional status\u0002 affects cooperation and stillness, which makes it a technical matter as well as a human one.","s":"Cooperation, consent and the ability to stay still"},{"q":"What should be avoided when reassuring a patient?","a":"Promising something you cannot control","d":"Limit on reassurance.","k":"standard","u":"Avoid promising \u0001what you cannot control\u0002, such as how long results will take.","s":"Promising something you cannot control"}]},{"cat":"principles","title":"Ordering principles and traps","hue":"amber","cards":[{"q":"What is ordering principle one?","a":"Stop the immediate hazard","d":"First tie-breaking principle.","k":"procedure","u":"\u0001Stop the immediate hazard\u0002: secure the door, stop the injection, remove the patient.","s":"Stop the immediate hazard"},{"q":"What is ordering principle two?","a":"The magnet is always on","d":"Second tie-breaking principle.","k":"standard","u":"\u0001The magnet is always on\u0002: any reasoning depending on the field being absent is wrong.","s":"The magnet is always on, ordering"},{"q":"What is ordering principle three?","a":"Verify before entry, never after","d":"Third tie-breaking principle.","k":"standard","u":"\u0001Verify before entry, never after\u0002: once inside, verification is too late.","s":"Verify before entry, never after"},{"q":"What is ordering principle four?","a":"Escalate what is not yours to decide","d":"Fourth tie-breaking principle.","k":"standard","u":"\u0001Escalate what is not yours to decide\u0002: that boundary is the most-tested idea on the exam.","s":"Escalate what is not yours to decide"},{"q":"What is ordering principle five?","a":"Screening cannot be substituted","d":"Fifth tie-breaking principle.","k":"standard","u":"\u0001Screening cannot be substituted\u0002 by a warning, by removing visible metal, or by professional status.","s":"Screening cannot be substituted"},{"q":"What is ordering principle six?","a":"Information beats reassurance","d":"Sixth tie-breaking principle.","k":"standard","u":"\u0001Information beats reassurance\u0002: tell the patient what will happen rather than not to worry.","s":"Information beats reassurance"},{"q":"What is ordering principle seven?","a":"Then report, then document","d":"Seventh tie-breaking principle.","k":"procedure","u":"Once the hazard is controlled: \u0001then report, then document\u0002, in that order.","s":"Then report, then document"},{"q":"What is ordering principle eight?","a":"Emergencies are managed outside Zone IV","d":"Eighth tie-breaking principle.","k":"standard","u":"\u0001Emergencies are managed outside Zone IV\u0002, because responders carry ferromagnetic equipment.","s":"Emergencies are managed outside Zone IV"},{"q":"What is ordering principle nine?","a":"Uncertainty is a reason to escalate","d":"Ninth tie-breaking principle.","k":"standard","u":"\u0001Uncertainty is a reason to escalate\u0002, not a reason to proceed carefully.","s":"Uncertainty is a reason to escalate"},{"q":"When do the ordering principles apply?","a":"When two options survive elimination","d":"Purpose of the principles.","k":"procedure","u":"The principles decide between \u0001two options that both survived elimination\u0002.","s":"When two options survive elimination"},{"q":"Does additional monitoring fix an unverified hazard?","a":"No","d":"Frequent distractor pattern.","k":"standard","u":"\u0001Additional monitoring never fixes an unverified physical hazard\u0002, however reasonable it sounds.","s":"No, additional"},{"q":"Does the field change when the scan finishes?","a":"No","d":"Trap about scan completion.","k":"standard","u":"The scan has finished but \u0001the field has not changed\u0002.","s":"No, field"},{"q":"Does a previous MRI prove this scan is safe?","a":"No","d":"Trap about scan history.","k":"standard","u":"A previous MRI was a \u0001different scanner under different conditions\u0002.","s":"No, previous"},{"q":"Why is \"it is department equipment\" a wrong answer?","a":"Ownership is not verification","d":"Trap about familiar equipment.","k":"standard","u":"The option is wrong because \u0001ownership is not verification\u0002: familiar equipment still needs its labeling checked.","s":"Ownership is not verification"},{"q":"Does no one being hurt mean no report?","a":"No","d":"Trap about near misses.","k":"standard","u":"\u0001Near misses are still reported\u0002, because they show where the system failed.","s":"No, one"},{"q":"Why is \"the family member can interpret\" a wrong answer?","a":"Screening needs a qualified interpreter","d":"Trap about informal interpreting.","k":"standard","u":"The option is wrong because \u0001screening needs a qualified interpreter\u0002, whatever the family offers.","s":"Screening needs a qualified interpreter"},{"q":"Does an emergency allow resuscitation in Zone IV?","a":"No","d":"Trap about emergencies.","k":"standard","u":"\u0001It is an emergency\u0002 does not change the rule: resuscitation happens outside Zone IV.","s":"No, emergency"},{"q":"Are options containing always or never usually right?","a":"No, with one exception","d":"Pattern in answer wording.","k":"standard","u":"Options with \u0001always or never\u0002 are usually wrong, except one: the magnet is always on.","s":"No, with one exception"},{"q":"Which absolute statement is actually true?","a":"The magnet is always on","d":"The exception to the absolutes rule.","k":"standard","u":"\u0001The magnet is always on\u0002 is the one absolute that holds.","s":"The magnet is always on, absolute"},{"q":"How many times should you read the stem?","a":"Twice","d":"Reading technique.","k":"procedure","u":"\u0001Read the stem twice\u0002: the second reading is where you notice the qualifier.","s":"Twice"},{"q":"What does FIRST mean in a stem?","a":"Before anything else","d":"Qualifier meaning.","k":"value","u":"\u0001FIRST\u0002 means before anything else, usually pointing at stopping the hazard.","s":"Before anything else"},{"q":"What do BEST and MOST mean in a stem?","a":"Choosing among workable options","d":"Qualifier meaning.","k":"value","u":"\u0001BEST and MOST\u0002 mean several options work and you are ranking them.","s":"Choosing among workable options"},{"q":"Which three option types should be eliminated?","a":"Hazard into the magnet room, outside the role, premature","d":"Elimination strategy.","k":"procedure","u":"Eliminate options that bring a \u0001hazard into the magnet room\u0002, fall outside the role, or act prematurely.","s":"Hazard into the magnet room, outside the role, premature"},{"q":"What should you do with a hard question?","a":"Flag it and return","d":"Time management technique.","k":"procedure","u":"\u0001Flag and return\u0002 rather than sitting on one question and losing the easy ones at the end.","s":"Flag it and return"},{"q":"Should any question be left blank?","a":"No","d":"Answering policy.","k":"standard","u":"\u0001Answer everything\u0002: there is no penalty for a wrong answer.","s":"No, any"},{"q":"What does a seemingly impossible question often indicate?","a":"It may be a pilot item","d":"Reading unscored questions.","k":"standard","u":"A question that seems impossible is \u0001often a pilot item\u0002, and 20 of the 120 do not count.","s":"It may be a pilot item"},{"q":"What is the commonest wrong answer pattern?","a":"The helpful-sounding option that crosses the role boundary","d":"Dominant distractor type.","k":"standard","u":"The classic distractor is the \u0001helpful-sounding option\u0002 that quietly crosses from assisting into deciding.","s":"The helpful-sounding option that crosses the role boundary"},{"q":"What is the safest default when two options remain?","a":"Apply the ordering principles in sequence","d":"Use of the principle list.","k":"procedure","u":"\u0001Work the nine principles in order\u0002: the first one that discriminates gives the answer.","s":"Apply the ordering principles in sequence"}]},{"cat":"abbrev","title":"Abbreviations","hue":"slate","cards":[{"q":"ARRT","a":"American Registry of Radiologic Technologists","d":"","k":"abbreviation","u":"The \u0001ARRT\u0002 awards this credential and publishes the content specification.","s":"ARRT"},{"q":"I.A.(MR)","a":"Imaging Assistant, Magnetic Resonance","d":"","k":"abbreviation","u":"\u0001I.A.(MR)\u0002 is the credential this examination awards.","s":"I.A.(MR)"},{"q":"R.T.","a":"Registered Technologist","d":"","k":"abbreviation","u":"An \u0001R.T.\u0002 is a registered technologist, who supervises and verifies the assistant's clinical tasks.","s":"R.T."},{"q":"MRI","a":"Magnetic resonance imaging","d":"","k":"abbreviation","u":"\u0001MRI\u0002 is the imaging modality this credential supports.","s":"MRI"},{"q":"MRA","a":"Magnetic resonance angiography","d":"","k":"abbreviation","u":"\u0001MRA\u0002 images arteries.","s":"MRA"},{"q":"MRV","a":"Magnetic resonance venography","d":"","k":"abbreviation","u":"\u0001MRV\u0002 images veins.","s":"MRV"},{"q":"MRCP","a":"Magnetic resonance cholangiopancreatography","d":"","k":"abbreviation","u":"\u0001MRCP\u0002 images the biliary tree and pancreatic duct.","s":"MRCP"},{"q":"SAR","a":"Specific absorption rate","d":"","k":"abbreviation","u":"\u0001SAR\u0002 is radiofrequency energy deposited per unit mass, and relates directly to heating.","s":"SAR"},{"q":"RF","a":"Radiofrequency","d":"","k":"abbreviation","u":"The \u0001RF\u0002 field excites tissue and is the source of heating and burns.","s":"RF"},{"q":"T","a":"Tesla","d":"","k":"abbreviation","u":"\u0001T\u0002 is the tesla, the unit of magnetic field strength.","s":"T"},{"q":"PACS","a":"Picture archiving and communication system","d":"","k":"abbreviation","u":"\u0001PACS\u0002 stores and distributes images.","s":"PACS"},{"q":"RIS","a":"Radiology information system","d":"","k":"abbreviation","u":"The \u0001RIS\u0002 manages departmental scheduling and reporting.","s":"RIS"},{"q":"HIS","a":"Hospital information system","d":"","k":"abbreviation","u":"The \u0001HIS\u0002 is the hospital-wide information system.","s":"HIS"},{"q":"EMR","a":"Electronic medical record","d":"","k":"abbreviation","u":"The \u0001EMR\u0002 is the electronic record of the patient's care.","s":"EMR"},{"q":"HIPAA","a":"Health Insurance Portability and Accountability Act","d":"","k":"abbreviation","u":"\u0001HIPAA\u0002 is the federal framework governing privacy of protected health information.","s":"HIPAA"},{"q":"PPE","a":"Personal protective equipment","d":"","k":"abbreviation","u":"\u0001PPE\u0002 covers gloves, gowns, masks and eye protection.","s":"PPE"},{"q":"CDC","a":"Centers for Disease Control and Prevention","d":"","k":"abbreviation","u":"The \u0001CDC\u0002 publishes the Standard Precautions applied to all patients.","s":"CDC"},{"q":"AHA","a":"American Hospital Association","d":"","k":"abbreviation","u":"The \u0001AHA\u0002 publishes the Patient Care Partnership statement of patient rights.","s":"AHA"},{"q":"DNR","a":"Do not resuscitate","d":"","k":"abbreviation","u":"A \u0001DNR\u0002 order documents a limit on the extent of care.","s":"DNR"},{"q":"IAC","a":"Internal auditory canal","d":"","k":"abbreviation","u":"The \u0001IAC\u0002 carries the nerves to the inner ear and needs focused imaging.","s":"IAC"},{"q":"TMJ","a":"Temporomandibular joint","d":"","k":"abbreviation","u":"The \u0001TMJ\u0002 connects the mandible to the skull.","s":"TMJ"},{"q":"SI","a":"Sacroiliac","d":"","k":"abbreviation","u":"The \u0001SI\u0002 joints join the sacrum to the iliac bones.","s":"SI"},{"q":"MSK","a":"Musculoskeletal","d":"","k":"abbreviation","u":"\u0001MSK\u0002 carries 12 of the 32 positioning questions, the largest subgroup.","s":"MSK"},{"q":"CT","a":"Computed tomography","d":"","k":"abbreviation","u":"\u0001CT\u0002 is a separate modality using ionizing radiation and iodinated contrast.","s":"CT"},{"q":"GED","a":"General Educational Development","d":"","k":"abbreviation","u":"A high school diploma or \u0001GED\u0002 is required to apply.","s":"GED"}]}];
+  var HUES = {"brand":{"deep":"#123f55","mid":"#1b5f80","pale":"#eef3f6","ink":"#0e3346"}};
+  var KEY = "ia-mr-recall-v1";
+  var OLDKEY = "ia-mr-recall-v0";
+  // A card may only be mastered after it has survived a gap. Twelve hours
+  // lets an evening session and a morning session count, which is how
+  // someone preparing over two weeks actually studies, while making it
+  // impossible to reach "Mastered" by answering the same card twice in a
+  // minute. Without the gap the word means nothing, and in exam prep a
+  // false sense of mastery is the actual harm.
+  var MASTER_GAP_MS = 12 * 60 * 60 * 1000;
+  var TOTAL = 439;
+  var DECK_FP = "B1338DA";
+  var M0 = "\u0001", M1 = "\u0002";
+
+  // Per card: {s: 1 learning | 2 reviewing | 3 mastered, t: when it
+  // reached that state}. Absent means new.
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (raw) return raw;
+    // Carry over the older format, which stored a bare state number with no
+    // timestamp. t:0 reads as "long ago", so a card already at reviewing is
+    // eligible to master straight away rather than being set back.
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(OLDKEY)); } catch (e) {}
+    if (!old) return {};
+    var out = {};
+    for (var k in old) {
+      if (Object.prototype.hasOwnProperty.call(old, k)) {
+        out[k] = { s: Number(old[k]) || 0, t: 0 };
+      }
+    }
+    return out;
+  }
+  function save(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var st = load(), storageWorks = false;
+  try {
+    localStorage.setItem(KEY + "-t", "1");
+    localStorage.removeItem(KEY + "-t");
+    storageWorks = true;
+  } catch (e) {}
+
+  function el(id) { return document.getElementById(id); }
+  var home = el("home"), study = el("study"), finished = el("finished");
+  var queue = [], missed = [], current = null, gi = 0, flipped = false;
+  var roundSize = 0;
+
+  if (storageWorks) el("reset-wrap").className = "";
+  // Someone opening this for the first time should meet the instructions
+  // rather than have to go looking for them; someone returning wants the
+  // group list, so it folds away once there is progress.
+  var started = false;
+  for (var _k in st) {
+    if (Object.prototype.hasOwnProperty.call(st, _k)) { started = true; break; }
+  }
+  if (!started) el("howto").setAttribute("open", "");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+  }
+  // Escape first, then swap the build-time markers for tags, so no term can
+  // inject markup through the usage sentence.
+  function useHtml(s) {
+    return esc(s).split(M0).join("<b>").split(M1).join("</b>");
+  }
+  function hue(g) { return HUES.brand; }
+
+
+  function key(g, c) { return g.cat + "|" + c.s; }
+  function recOf(g, c) {
+    var r = st[key(g, c)];
+    if (!r) return { s: 0, t: 0 };
+    if (typeof r === "number") return { s: r, t: 0 };   // defensive
+    return r;
+  }
+  function stateOf(g, c) { return recOf(g, c).s; }
+  // A reviewing card is "ripe" once the gap has passed.
+  function ripe(g, c) {
+    var r = recOf(g, c);
+    return r.s === 2 && (Date.now() - r.t) >= MASTER_GAP_MS;
+  }
+  function waiting(g) {
+    var n = 0;
+    g.cards.forEach(function (c) {
+      var r = recOf(g, c);
+      if (r.s === 2 && (Date.now() - r.t) < MASTER_GAP_MS) n++;
+    });
+    return n;
+  }
+
+  function tally(gs) {
+    var t = { 1: 0, 2: 0, 3: 0, n: 0 };
+    gs.forEach(function (g) {
+      g.cards.forEach(function (c) {
+        var s = stateOf(g, c);
+        t.n++;
+        if (s) t[s]++;
+      });
+    });
+    return t;
+  }
+
+  var METERS = [
+    ["m-master", 3, "You have mastered"],
+    ["m-review", 2, "You are reviewing"],
+    ["m-learn", 1, "You are learning"]
+  ];
+  function meterHtml(t) {
+    return METERS.map(function (m) {
+      var v = t[m[1]], pct = t.n ? Math.round(v / t.n * 100) : 0;
+      var w = v > 0 ? Math.max(pct, 2) : 0;
+      return '<div class="meter ' + m[0] + '">'
+        + '<div class="lab">' + m[2] + ' <b>&nbsp;' + v.toLocaleString() + '</b> of ' + t.n.toLocaleString()
+        + ' <span>' + pct + '%</span></div>'
+        + '<div class="track"><i style="width:' + w + '%"></i></div></div>';
+    }).join("");
+  }
+
+  function renderGroups() {
+    el("meters").innerHTML = meterHtml(tally(GROUPS));
+    var out = "";
+    for (var i = 0; i < GROUPS.length; i++) {
+      var g = GROUPS[i], h = hue(g), t = tally([g]);
+      var dots = "";
+      [[3, "var(--master)"], [2, "var(--review)"], [1, "var(--learn)"]]
+        .forEach(function (d) {
+          if (t[d[0]]) dots += '<i style="background:' + d[1] + '"></i>';
+        });
+      out += '<button class="grp" data-i="' + i + '" style="--g:' + h.mid + '">'
+           + '<span class="t">' + esc(g.title) + '</span>'
+           + '<span class="dots">' + dots + '</span>'
+           + '<span class="n">' + g.cards.length + '</span></button>';
+    }
+    el("groups").innerHTML = out;
+    var btns = el("groups").getElementsByClassName("grp");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = (function (n) {
+        return function () { start(n); };
+      })(Number(btns[j].getAttribute("data-i")));
+    }
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function start(n) {
+    gi = n;
+    var g = GROUPS[n];
+    // Anything not yet mastered comes round again; if the group is finished,
+    // run the whole thing as revision.
+    queue = shuffle(g.cards.filter(function (c) { return stateOf(g, c) < 3; }));
+    if (!queue.length) queue = shuffle(g.cards.slice());
+    missed = [];
+    // Cards still to clear in this round. A group part-way through has
+    // fewer than its full card count, because mastered cards are not
+    // re-queued, so the denominator is the round rather than the group.
+    roundSize = queue.length;
+    home.className = "hide";
+    finished.className = "hide";
+    study.className = "";
+    el("keys").className = "keys";
+    next();
+  }
+
+  var BADGE = { 0: "New card", 1: "Learning", 2: "Reviewing", 3: "Mastered" };
+
+  function next() {
+    if (!queue.length) {
+      if (missed.length) { queue = shuffle(missed); missed = []; }
+      else return finish();
+    }
+    current = queue.shift();
+    flipped = false;
+    var g = GROUPS[gi];
+    el("card").className = "face front";
+    el("inner").innerHTML =
+      '<div class="top"><span class="tag">' + esc(g.title) + '</span>'
+      + '<span class="badge">' + BADGE[stateOf(g, current)] + '</span></div>'
+      + '<div class="q">' + esc(current.q) + '</div>'
+      + '<div class="tap">Tap to see meaning &rarr;</div>';
+    el("acts").className = "acts hide";
+    // Count cards CLEARED, not cards shown. A card answered "I didn't know
+    // this" goes back into the round, so counting appearances runs past the
+    // group size -- 13 / 9 on a nine-card group.
+    var left = queue.length + missed.length + 1;
+    // Say what the number counts. Unlabeled, it sits still while the
+    // reader works through missed cards and reads as broken.
+    el("count").textContent = (roundSize - left) + " of " + roundSize
+      + " cleared";
+  }
+
+  function flip() {
+    if (flipped) return;
+    flipped = true;
+    el("card").className = "face back-face";
+    var def = current.d
+      ? '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.d) + '</p>'
+      : '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.a) + '</p>';
+    var answer = current.d
+      ? '<div class="head"><span class="a">' + esc(current.a) + '</span>'
+        + speakBtn() + '</div>'
+      : '<div class="head"><span class="a">' + esc(current.s) + '</span>'
+        + speakBtn() + '</div>';
+    el("inner").innerHTML = answer + def
+      + '<p class="use">' + useHtml(current.u) + '</p>';
+    var sb = el("inner").querySelector(".speak");
+    if (sb) sb.onclick = function (e) { e.stopPropagation(); say(current.s); };
+    el("acts").className = "acts";
+  }
+
+  // The browser's own speech synthesis: local, no network, and absent in
+  // some browsers, so the control only appears where it will work.
+  var canSpeak = typeof window.speechSynthesis !== "undefined"
+    && typeof window.SpeechSynthesisUtterance !== "undefined";
+  function speakBtn() {
+    return canSpeak ? '<button class="speak" title="Pronounce" '
+      + 'aria-label="Pronounce"><svg width="19" height="19" '
+      + 'viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+      + '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8'
+      + 'c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 '
+      + '6.7v2.1c4-1 7-4.6 7-8.8s-3-7.8-7-8.8z"/></svg></button>' : '';
+  }
+  function say(text) {
+    if (!canSpeak) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function mark(knew) {
+    var g = GROUPS[gi], k = key(g, current), r = recOf(g, current);
+    if (knew) {
+      if (r.s >= 2) {
+        // Reviewing. Master it only if the gap has passed; otherwise leave
+        // it reviewing AND keep the original timestamp, so answering it
+        // again today does not restart the clock.
+        st[k] = ripe(g, current)
+          ? { s: 3, t: Date.now() }
+          : { s: 2, t: r.t };
+      } else {
+        st[k] = { s: 2, t: Date.now() };   // new or learning -> reviewing
+      }
+    } else {
+      st[k] = { s: 1, t: Date.now() };     // back to learning, from any state
+      missed.push(current);
+    }
+    save(st);
+    next();
+  }
+
+  function finish() {
+    var g = GROUPS[gi];
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "";
+    var t = tally([g]);
+    el("done-h").textContent = g.title + " complete";
+    // Say why nothing mastered, when nothing did. A reader who answers
+    // every card correctly and is told "0 of 9 mastered" with no
+    // explanation concludes the deck is broken.
+    var w = waiting(g);
+    el("done-p").textContent = t[3] + " of " + t.n + " mastered."
+      + (w ? " " + w + (w === 1 ? " card is" : " cards are")
+             + " ready to master tomorrow — a card has to survive a gap "
+             + "before it counts as known, so come back and run the group "
+             + "again."
+           : " What survives a gap is what you actually know, so run the "
+             + "group again tomorrow.");
+    el("done-meters").innerHTML = meterHtml(t);
+    renderGroups();
+  }
+
+  function goHome() {
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "hide";
+    home.className = "";
+    renderGroups();
+  }
+
+  // ---- moving progress between devices -------------------------------
+  // There is no server here. The page is a single file that can sit on any
+  // static host, which is what keeps it free of accounts and installs, and
+  // it is also why nothing syncs by itself. A transfer code is the honest
+  // way to cross devices without any of that: two bits per card, packed
+  // positionally in deck order, base64, with the deck fingerprint on the
+  // front so a code from a different deck is refused rather than applied
+  // to the wrong cards.
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function allCards() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.cards.forEach(function (c) { out.push([g, c]); });
+    });
+    return out;
+  }
+
+  function exportCode() {
+    var cards = allCards(), bits = [], i;
+    for (i = 0; i < cards.length; i++) {
+      bits.push(stateOf(cards[i][0], cards[i][1]) & 3);
+    }
+    var out = "";
+    for (i = 0; i < bits.length; i += 3) {
+      // three cards (6 bits) per base64 character
+      var v = (bits[i] << 4) | ((bits[i + 1] || 0) << 2) | (bits[i + 2] || 0);
+      out += B64.charAt(v);
+    }
+    return "IAMR1." + DECK_FP + "." + out + "." + checksum(out);
+  }
+
+  // A code gets copied, pasted and sometimes sent through an app that
+  // wraps or truncates it. Without a checksum a damaged body applies
+  // silently and writes the wrong stage onto the wrong cards, which is
+  // worse than refusing it.
+  function checksum(body) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < body.length; i++) {
+      h ^= body.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return B64.charAt((h >>> 18) & 63) + B64.charAt((h >>> 12) & 63)
+      + B64.charAt((h >>> 6) & 63) + B64.charAt(h & 63);
+  }
+
+  function importCode(text) {
+    var raw = String(text || "").replace(/s+/g, "");
+    var parts = raw.split(".");
+    if (parts.length !== 4 || parts[0] !== "IAMR1") {
+      return { ok: false, msg: "That does not look like a transfer code." };
+    }
+    if (parts[1] !== DECK_FP) {
+      return { ok: false, msg: "That code is from a different version of "
+        + "this deck, so it cannot be applied safely." };
+    }
+    var body = parts[2], cards = allCards(), i, n = 0;
+    if (body.length < Math.ceil(cards.length / 3)) {
+      return { ok: false, msg: "That code is incomplete — copy the "
+        + "whole of it, including the end." };
+    }
+    if (checksum(body) !== parts[3]) {
+      return { ok: false, msg: "That code is damaged — some of it was "
+        + "changed or lost in transit. Copy it again and paste the whole "
+        + "thing." };
+    }
+    var next = {};
+    for (i = 0; i < cards.length; i++) {
+      var v = B64.indexOf(body.charAt(Math.floor(i / 3)));
+      if (v < 0) {
+        return { ok: false, msg: "That code contains characters that are "
+          + "not part of it." };
+      }
+      var sh = 4 - (i % 3) * 2;
+      var st2 = (v >> sh) & 3;
+      if (st2) {
+        // t of 0 reads as long ago, so a Reviewing card is eligible to
+        // master at the next correct answer on this device.
+        next[key(cards[i][0], cards[i][1])] = { s: st2, t: 0 };
+        n++;
+      }
+    }
+    st = next;
+    save(st);
+    renderGroups();
+    return { ok: true, msg: n + " card" + (n === 1 ? "" : "s")
+      + " brought across. Your progress on this device has been replaced." };
+  }
+
+  function xferMsg(ok, text) {
+    var e = el("xfer-msg");
+    e.className = "xfer-msg " + (ok ? "ok" : "bad");
+    e.textContent = text;
+  }
+
+  el("xfer-open").onclick = function () {
+    var box = el("xfer");
+    var opening = box.className === "hide";
+    box.className = opening ? "" : "hide";
+    el("xfer-open").textContent = opening
+      ? "Hide transfer options" : "Move progress to another device";
+    if (opening) el("xfer-out").value = exportCode();
+  };
+  el("xfer-copy").onclick = function () {
+    var ta = el("xfer-out");
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    if (!done && navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        xferMsg(true, "Code copied.");
+      }, function () {
+        xferMsg(false, "Could not copy — select the code and copy it "
+          + "by hand.");
+      });
+      return;
+    }
+    xferMsg(done, done ? "Code copied."
+      : "Could not copy — select the code and copy it by hand.");
+  };
+  el("xfer-apply").onclick = function () {
+    var r = importCode(el("xfer-in").value);
+    xferMsg(r.ok, r.msg);
+    if (r.ok) el("xfer-in").value = "";
+  };
+
+  // ---- light and dark ------------------------------------------------
+  // Starts from whatever the device is set to, then remembers the reader's
+  // own choice. Kept separate from the progress key so that resetting
+  // progress does not also throw away the theme.
+  var TKEY = "ia-mr-theme";
+  function systemDark() {
+    try {
+      return window.matchMedia
+        && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { return false; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    // The label used to read just "Light" or "Dark", which says neither
+    // which mode you are in nor which one the button gives you. It now
+    // names the mode you will get, which is the usual convention, and the
+    // accessible name and tooltip say so in words.
+    var target = t === "dark" ? "light" : "dark";
+    var btn = el("theme");
+    btn.textContent = target === "dark" ? "Dark mode" : "Light mode";
+    btn.setAttribute("title", "Switch to " + target + " mode");
+    btn.setAttribute("aria-label", "Switch to " + target + " mode");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#141a1f" : "#123f55");
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(TKEY); } catch (e) {}
+  applyTheme(saved || (systemDark() ? "dark" : "light"));
+  el("theme").onclick = function () {
+    var now = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "light" : "dark";
+    applyTheme(now);
+    try { localStorage.setItem(TKEY, now); } catch (e) {}
+  };
+
+  el("card").onclick = flip;
+  el("again").onclick = function (e) { e.stopPropagation(); mark(false); };
+  el("got").onclick = function (e) { e.stopPropagation(); mark(true); };
+  el("back").onclick = goHome;
+  el("done-back").onclick = goHome;
+  el("reset").onclick = function (e) {
+    e.preventDefault();
+    st = {};
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    renderGroups();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (study.className === "hide") return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+    else if (flipped && e.key === "1") mark(false);
+    else if (flipped && e.key === "2") mark(true);
+  });
+
+  renderGroups();
+})();
+</script>
+</body>
+</html>
