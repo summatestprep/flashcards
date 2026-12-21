@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3a7a">
+<title>Med-Surg Certification Rapid Recall &mdash; Summa Test Prep</title>
+<style>
+  :root {
+    /* Cool neutrals, not warm cream. One brand color. Three state
+       colors that mean something, in the order anyone already reads
+       them: red, amber, green. */
+    --ink:#101418; --mute:#5f6b75; --line:#ccd5dc; --bg:#e9edf0;
+    --card:#ffffff; --deep:#123f55; --mid:#1b5f80; --pale:#eef3f6;
+    --hueink:#0e3346;
+    --learn:#b3261e; --review:#9a6410; --master:#15663c;
+  }
+  /* Dark is a second set of chosen values, not an inversion of the light
+     one. Flipping a palette gives muddy mid-tones and loses the contrast
+     the state colors depend on, so each step here was picked against the
+     dark surface. */
+  html[data-theme="dark"] {
+    --ink:#e7edf2; --mute:#9aa8b4; --line:#2d3942; --bg:#141a1f;
+    --card:#1c242b; --deep:#4a9ec7; --mid:#6bb4d8; --pale:#1c242b;
+    --hueink:#8fc9e6;
+    --learn:#f08a84; --review:#e0ab54; --master:#6fcB94;
+  }
+  html[data-theme="dark"] .front { background:#17323f; border-color:#255064; }
+  html[data-theme="dark"] .meter .track { background:#2b353d; }
+  html[data-theme="dark"] .grp:active { background:#242e36; }
+  html[data-theme="dark"] .acts button { background:var(--card); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--ink);
+    font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+         "Helvetica Neue", Arial, sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap { max-width:660px; margin:0 auto; padding:22px 18px 44px; }
+
+  .masthead { display:flex; align-items:baseline; gap:9px;
+              border-bottom:2px solid var(--deep); padding-bottom:11px; }
+  .theme { margin-left:auto; font:inherit; font-size:12px; font-weight:650;
+           cursor:pointer; background:none; border:1px solid var(--line);
+           color:var(--mute); padding:5px 10px; border-radius:4px;
+           align-self:center; }
+  .theme:active { color:var(--ink); }
+  h1 { font-size:20px; margin:0; letter-spacing:-.01em; color:var(--deep); }
+  .pub { font-size:12.5px; color:var(--mute); margin:0; }
+  .sub { color:var(--mute); font-size:14px; margin:14px 0 18px; }
+  .sub b { color:var(--ink); font-weight:650; }
+
+  /* three-state progress, as on the home screen and after each group */
+  .meters { margin:0 0 22px; }
+  .meter { margin-bottom:11px; }
+  .meter .lab { font-size:13px; color:var(--mute); margin-bottom:4px;
+                display:flex; }
+  .meter .lab b { color:var(--ink); font-weight:650; margin-right:4px; }
+  .meter .lab span { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .meter .track { height:8px; background:#d7dee3; border-radius:2px;
+                  overflow:hidden; }
+  .meter .track i { display:block; height:100%; width:0;
+                    transition:width .35s ease; }
+  .m-master .track i { background:var(--master); }
+  .m-review .track i { background:var(--review); }
+  .m-learn  .track i { background:var(--learn); }
+
+  .legend { margin:-8px 0 18px; font-size:13.5px; color:var(--mute); }
+  .legend summary { cursor:pointer; color:var(--deep); font-weight:650;
+                    font-size:13px; padding:4px 0; }
+  .legend p { margin:9px 0 0; line-height:1.5; }
+  .legend .steps { margin:10px 0 0; padding-left:20px; }
+  .legend .steps li { margin-bottom:8px; line-height:1.5; }
+  .legend .steps b { color:var(--ink); }
+  .legend .stages-h { margin-top:14px; padding-top:11px;
+                      border-top:1px solid var(--line);
+                      font-weight:650; color:var(--ink); }
+  .legend b { font-weight:700; }
+  .legend .k-learn { color:var(--learn); }
+  .legend .k-review { color:var(--review); }
+  .legend .k-master { color:var(--master); }
+  .legend .why { margin-top:11px; padding-top:9px;
+                 border-top:1px solid var(--line); }
+
+  .groups { display:grid; gap:9px; }
+  .grp { display:flex; align-items:center; gap:10px; width:100%;
+         background:var(--card); border:1px solid var(--line);
+         border-radius:5px; padding:13px 14px; font:inherit; color:inherit;
+         text-align:left; cursor:pointer; }
+  .grp:active { background:#e4eaee; }
+  .grp .t { font-weight:650; flex:1; }
+  .grp .n { color:var(--mute); font-size:13px; min-width:30px;
+            text-align:right; font-variant-numeric:tabular-nums; }
+  .dots { display:flex; gap:3px; }
+  .dots i { width:7px; height:7px; border-radius:50%; display:block; }
+
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .back { background:none; border:0; font:inherit; color:var(--deep);
+          cursor:pointer; padding:6px 0; font-weight:650; }
+  .count { color:var(--mute); font-size:13px; margin-left:auto;
+           font-variant-numeric:tabular-nums; }
+
+  .face { border-radius:6px; min-height:250px; display:flex;
+          flex-direction:column; justify-content:center; padding:24px 22px;
+          user-select:none; }
+
+  /* front: solid group color, white type */
+  .front { background:var(--deep); color:#fff; cursor:pointer;
+           border:1px solid var(--deep); }
+  .front .top { display:flex; align-items:center; margin-bottom:16px; }
+  .front .tag { font-size:12.5px; opacity:.8; }
+  .badge { margin-left:auto; font-size:11.5px; font-weight:650;
+           padding:3px 9px; border-radius:4px;
+           background:rgba(255,255,255,.17); color:#fff; }
+  .front .q { font-size:26px; font-weight:650; line-height:1.24; }
+  .front .tap { margin-top:18px; font-size:13px; opacity:.72; }
+
+  /* back: pale tint of the same hue, dark type. Accent on the left edge,
+     as on the group rows -- along the top the corner radius bends it. */
+  .back-face { background:var(--card); border:1px solid var(--line);
+               border-top:3px solid var(--deep); }
+  .back-face .head { display:flex; align-items:baseline; gap:8px;
+                     margin-bottom:10px; }
+  .back-face .a { font-size:24px; font-weight:700; line-height:1.25;
+                  color:var(--hueink); }
+  .speak { background:none; border:0; cursor:pointer; padding:3px 2px;
+           color:var(--hueink); opacity:.5; line-height:0;
+           flex:0 0 auto; align-self:center; }
+  .speak:active { opacity:1; }
+  .kind { font-weight:700; color:var(--hueink); }
+  .def { font-size:16px; line-height:1.5; color:var(--ink); margin:0 0 14px; }
+  .use { font-size:15.5px; line-height:1.6; color:var(--mute);
+         font-style:italic; border-top:1px solid var(--line);
+         padding-top:13px; margin:0; }
+  .use b { font-style:normal; font-weight:700; color:var(--hueink); }
+
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px;
+          margin-top:12px; }
+  .acts button { font:inherit; font-weight:650; padding:15px 8px;
+                 border-radius:5px; cursor:pointer; font-size:16px;
+                 border:1px solid; background:var(--card); }
+  .acts .again { color:var(--learn); border-color:var(--learn); }
+  .acts .got { color:var(--master); border-color:var(--master); }
+  .acts button:active { filter:brightness(.95); }
+  .keys { text-align:center; color:var(--mute); font-size:12px;
+          margin-top:10px; }
+
+  .done { padding:24px 22px; background:var(--card);
+          border:1px solid var(--line); border-top:3px solid var(--deep);
+          border-radius:6px; }
+  .done h2 { font-size:19px; margin:0 0 6px; color:var(--hueink); }
+  .done p { color:var(--mute); margin:0 0 18px; font-size:15px; }
+  .done button { font:inherit; font-weight:650; padding:13px 22px;
+                 border-radius:5px; border:0; background:var(--deep);
+                 color:#fff; cursor:pointer; width:100%; }
+
+  .transfer { margin-top:22px; }
+  .xfer-btn { font:inherit; font-size:13px; font-weight:650; cursor:pointer;
+              background:none; border:0; color:var(--mid); padding:4px 0; }
+  .transfer p { font-size:13.5px; line-height:1.5; color:var(--mute);
+                margin:10px 0; }
+  .transfer label { display:block; font-size:12px; font-weight:650;
+                    color:var(--ink); margin:14px 0 5px; }
+  .transfer textarea { width:100%; font:12px/1.45 ui-monospace, Menlo,
+                       Consolas, monospace; padding:9px; border-radius:4px;
+                       border:1px solid var(--line); background:var(--card);
+                       color:var(--ink); resize:vertical;
+                       word-break:break-all; }
+  .xfer-copy { font:inherit; font-size:13px; font-weight:650; margin-top:7px;
+               padding:9px 14px; border-radius:4px; cursor:pointer;
+               border:1px solid var(--deep); background:var(--card);
+               color:var(--deep); }
+  .xfer-msg { min-height:18px; font-weight:650; }
+  .xfer-msg.ok { color:var(--master); }
+  .xfer-msg.bad { color:var(--learn); }
+  .xfer-note { font-size:12.5px; padding-top:10px;
+               border-top:1px solid var(--line); }
+
+  .foot { margin-top:26px; color:var(--mute); font-size:12px;
+          border-top:1px solid var(--line); padding-top:14px; }
+  .foot a { color:var(--mid); }
+  .hide { display:none; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <div class="masthead">
+      <h1>Med-Surg Certification Rapid Recall</h1>
+      <p class="pub">Summa Test Prep</p>
+      <button class="theme" id="theme" type="button"
+              title="Switch to dark mode"
+              aria-label="Switch to dark mode">Dark mode</button>
+    </div>
+    <p class="sub"><b>310</b> cards, grouped by what each is worth on the
+      examination. Tap a group to start. No app, no account.</p>
+    <div class="meters" id="meters"></div>
+    <details class="legend" id="howto">
+      <summary>How to use this deck</summary>
+      <ol class="steps">
+        <li>Start with <b>The decision rules</b>. The groups are ordered by what
+          each is worth on the examination, so the top of the list is where
+          your time pays back most.</li>
+        <li>Read the front and <b>answer it in your head before you tap</b>.
+          The attempt is the practice. Flipping straight to the back feels
+          like studying and teaches almost nothing.</li>
+        <li>Tap to reveal, then mark yourself <b>honestly</b>. Marking a
+          card you half-knew as known is the one way to make this deck
+          useless.</li>
+        <li>Finish the group, then come back <b>tomorrow</b>. What you can
+          still recall after a night is what you actually know.</li>
+      </ol>
+      <p class="stages-h">The three stages</p>
+      <p><b class="k-learn">Learning</b> &mdash; you have missed this card.
+        It comes straight back in the same session.</p>
+      <p><b class="k-review">Reviewing</b> &mdash; you got it right once.
+        It still comes back every session.</p>
+      <p><b class="k-master">Mastered</b> &mdash; you got it right again
+        <i>after a gap of at least half a day</i>. Mastered cards stop
+        coming round.</p>
+      <p class="why">The gap is the point. Answering the same card right
+        twice in a minute proves nothing, so the deck will not call that
+        mastered. Miss a card at any stage and it goes back to Learning.</p>
+      <p class="why">Works offline once this page has loaded, and your
+        progress stays on this device. On a keyboard: <b>space</b> to flip,
+        <b>1</b> for didn&rsquo;t know, <b>2</b> for knew it.</p>
+    </details>
+    <div class="groups" id="groups"></div>
+    <div class="transfer">
+      <button class="xfer-btn" id="xfer-open">Move progress to another device</button>
+      <div id="xfer" class="hide">
+        <p>Your progress is stored in this browser on this device. There is
+          no account, so nothing syncs by itself. To carry it to a phone,
+          tablet or another computer, copy the code below and paste it into
+          the same box there.</p>
+        <label for="xfer-out">Your code</label>
+        <textarea id="xfer-out" readonly rows="3"></textarea>
+        <button class="xfer-copy" id="xfer-copy">Copy code</button>
+        <label for="xfer-in">Paste a code from another device</label>
+        <textarea id="xfer-in" rows="3"
+          placeholder="Paste here, then press Apply"></textarea>
+        <button class="xfer-copy" id="xfer-apply">Apply code</button>
+        <p class="xfer-msg" id="xfer-msg"></p>
+        <p class="xfer-note">A code carries which stage each card is in. It
+          does not carry the half-day clock, so a card that was Reviewing can
+          be mastered on the new device at the next correct answer.</p>
+      </div>
+    </div>
+    <p class="foot">Companion to the Med-Surg Certification Exam Study Guide. Works offline once
+      this page has loaded.
+      <span id="reset-wrap" class="hide">&middot;
+      <a href="#" id="reset">reset progress</a></span>
+    </p>
+  </div>
+
+  <div id="study" class="hide">
+    <div class="bar">
+      <button class="back" id="back">&larr; Groups</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="face front" id="card"><div id="inner"></div></div>
+    <div class="acts hide" id="acts">
+      <button class="again" id="again">&times;&nbsp; I didn't know this</button>
+      <button class="got" id="got">&check;&nbsp; I knew this</button>
+    </div>
+    <p class="keys hide" id="keys">space to flip &middot; 1 didn't know &middot; 2 knew it</p>
+  </div>
+
+  <div id="finished" class="hide">
+    <div class="done">
+      <h2 id="done-h">Group complete</h2>
+      <p id="done-p"></p>
+      <div class="meters" id="done-meters"></div>
+      <button id="done-back">Back to groups</button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  "use strict";
+  var GROUPS = [{"cat":"rules","title":"The decision rules","hue":"gold","cards":[{"q":"Rank competing patients by what?","a":"How fast harm follows inaction","d":"The sorting rule for every prioritization question.","k":"rule","u":"Severity of diagnosis loses to \u0001how fast harm follows inaction\u0002, which is why a new oxygen requirement outranks a worse underlying condition.","s":"rank-by"},{"q":"In delegation, what transfers and what does not?","a":"Tasks transfer; judgment does not","d":"The single distinction behind every delegation question.","k":"rule","u":"You can hand over the measuring, but \u0001judgment does not transfer\u0002, so the nurse keeps the decision about what the measurement means.","s":"tasks-not-judgment"},{"q":"Which observation changes earliest in deterioration?","a":"Respiratory rate","d":"The most sensitive early indicator across almost every form of deterioration.","k":"rule","u":"A rise from 16 to 24 with everything else unchanged is the signal, because \u0001respiratory rate\u0002 moves before pulse, pressure or conscious level.","s":"resp-rate-first"},{"q":"What does a value that looks normal while the patient works to hold it there mean?","a":"Compensation, which fails suddenly","d":"Why a reassuring number can be the most dangerous one on the chart.","k":"rule","u":"A normal systolic in a tachycardic young adult is \u0001compensation\u0002, and compensation does not decline gradually.","s":"compensation"},{"q":"When a question concerns preference, dignity, culture or goals, what is the answer?","a":"Ask the patient","d":"The pattern across the whole holistic domain.","k":"rule","u":"Every distractor in these items decides on the patient's behalf, so the answer is to \u0001ask the patient\u0002 what they want.","s":"ask-the-patient"},{"q":"What does an unanswered escalation require?","a":"Going higher, not louder","d":"The response when a reported concern produces no review.","k":"rule","u":"Two unanswered calls mean the route is the problem, so you go \u0001higher\u0002 rather than repeating the same request with more emphasis.","s":"higher-not-louder"},{"q":"What is a fluid balance figure?","a":"A claim about a patient, interpreted against them","d":"Why a balance number is never acted on by itself.","k":"rule","u":"A negative balance is \u0001a claim about a patient\u0002, checked against perfusion and weight rather than corrected directly.","s":"balance-claim"},{"q":"What does a reference range describe?","a":"A population and an assay, not your patient","d":"Why just outside the range means little on its own.","k":"rule","u":"Two laboratories can print different intervals for the same sample, because \u0001a reference range\u0002 describes their reference population rather than this person.","s":"reference-range"},{"q":"In a prioritization question, what is severe pain usually?","a":"The distractor","d":"Urgent, demanding prompt treatment, and rarely the first priority.","k":"rule","u":"Pain presses hardest on a nurse's conscience, which is why \u0001severe pain\u0002 is almost never first over airway, breathing or circulation.","s":"pain-distractor"},{"q":"What does a history of dementia explain about new confusion?","a":"Nothing; it raises delirium risk","d":"A pre-existing diagnosis never accounts for an acute change.","k":"rule","u":"Dementia is a \u0001risk factor for delirium\u0002, so finding it in the notes makes an acute change more concerning rather than less.","s":"dementia-explains-nothing"},{"q":"What does an agitated patient becoming quiet and drowsy suggest?","a":"Possible deterioration, not settling","d":"Exhaustion and improvement look identical from the end of the bed.","k":"rule","u":"Agitation is often driven by hypoxia, so \u0001becoming quiet\u0002 can mean the cause has progressed rather than resolved.","s":"quiet-is-not-better"},{"q":"Two patients deteriorate at once and there is one nurse. First action?","a":"Call for help","d":"One nurse cannot manage two deteriorating patients.","k":"rule","u":"The minutes spent deciding which is sicker are minutes without a second pair of hands, so \u0001call for help\u0002 comes first.","s":"call-for-help"},{"q":"A patient is found on the floor. What comes before moving them?","a":"Assessment for injury and consciousness","d":"The prioritization exception where acting first is the error.","k":"rule","u":"An unwitnessed fall may involve a fracture or an ongoing collapse, so \u0001assess before moving\u0002 rather than helping them up.","s":"found-on-floor"},{"q":"The monitor shows a flat line and the patient is talking. What first?","a":"Check the patient, then the leads","d":"A talking patient has a cardiac output.","k":"rule","u":"The person is the most reliable monitor available, so you \u0001check the patient\u0002 before troubleshooting the equipment.","s":"patient-before-monitor"},{"q":"What makes a medication high-alert?","a":"The consequence of an error, not its frequency","d":"Why a rarely mis-dosed anticoagulant qualifies and a commonly mis-timed vitamin does not.","k":"rule","u":"The designation turns on \u0001how bad the error is\u0002 rather than on how often it happens.","s":"high-alert-basis"},{"q":"What is consent?","a":"A continuing state, not a signature","d":"Why it is confirmed before a procedure rather than assumed from a form.","k":"rule","u":"A form records a past decision, but \u0001consent\u0002 can be withdrawn at any moment and is checked rather than assumed.","s":"consent-is-a-state"},{"q":"When is a best interests determination the right process?","a":"Only when the patient's wishes are not known","d":"Which is why a valid advance directive removes the question.","k":"rule","u":"A valid directive means the wishes are known, so the \u0001best interests process\u0002 does not get to run.","s":"best-interests-when"},{"q":"What does sepsis require beyond infection?","a":"Signs of organ dysfunction","d":"New confusion, hypotension, tachypnea or reduced output.","k":"rule","u":"Infection alone is not sepsis; it needs \u0001organ dysfunction\u0002, and in an older patient that is often new confusion.","s":"sepsis-definition"},{"q":"What precedes respiratory depression after an opioid?","a":"Increasing sedation","d":"Why sedation scoring rather than respiratory rate is the recommended monitoring.","k":"rule","u":"The rate falls after \u0001sedation\u0002 has already increased, which is why a sedation score detects the problem earlier.","s":"sedation-precedes"},{"q":"What is the most reliable indicator of a patient's pain?","a":"Their own report","d":"Whatever the vital signs or appearance suggest.","k":"rule","u":"Physiological signs adapt within hours and vanish in persistent pain, so \u0001the patient's own report\u0002 remains the standard.","s":"pain-self-report"},{"q":"What triggers palliative care involvement?","a":"Difficult symptoms, not prognosis","d":"It runs alongside active treatment.","k":"rule","u":"Tying referral to a short prognosis is the error that keeps symptom expertise away longest, because the trigger is \u0001difficult symptoms\u0002.","s":"palliative-trigger"},{"q":"What governs any measure restricting a patient's movement?","a":"The least restrictive option, for the shortest time","d":"Including sedation and bed rails.","k":"rule","u":"Every restriction is tested against whether something lesser would do, because the principle is \u0001least restrictive\u0002.","s":"least-restrictive"},{"q":"What does your signature on a medication record assert?","a":"That you gave this drug to this patient at this time","d":"Having made the required checks.","k":"rule","u":"It is \u0001a personal assertion about an act you performed\u0002, which is why it is never entered in advance or for another nurse.","s":"mar-signature"},{"q":"A trend across three consecutive observation sets means what?","a":"A signal, not a measurement error","d":"Repeating the observations spends the lead time it bought you.","k":"rule","u":"One abnormal reading can be an error; \u0001three sets moving the same way\u0002 is the thing the scoring system exists to detect.","s":"three-sets"}]},{"cat":"priority","title":"Who do you see first","hue":"crimson","cards":[{"q":"Order the priority tiers.","a":"Airway, breathing, circulation, disability, everything else","d":"The sequence exists because the earlier tiers kill faster.","k":"sequence","u":"Work down \u0001airway, breathing, circulation, disability\u0002 before considering pain, hygiene or paperwork.","s":"abcd-order"},{"q":"Two patients are in the same priority tier. What breaks the tie?","a":"Which one is changing","d":"A trend outranks a static abnormal value.","k":"rule","u":"A saturation falling from 96 to 90 outranks one sitting steadily at 90, because \u0001the changing patient\u0002 is the one heading somewhere.","s":"tie-break"},{"q":"What is a priority assessment question asking for?","a":"What you look at, not what you do","d":"An intervention offered in answer is there to catch people who stopped reading.","k":"technique","u":"When the stem says \u0001priority assessment\u0002, an option that intervenes is wrong however correct the intervention is.","s":"priority-assessment"},{"q":"A task has a booked time attached. Does that make it urgent?","a":"No; it has hours of margin","d":"Discharge paperwork and a fluid bag both feel urgent and are not.","k":"trap","u":"\u0001A time attached to a task\u0002 is not a clock on a patient, and a deteriorating patient has minutes.","s":"deadline-trap"},{"q":"Stridor in a postoperative patient. First action?","a":"Summon emergency help","d":"The margin between audible stridor and complete obstruction is small.","k":"emergency","u":"\u0001Stridor\u0002 means the upper airway is already narrowed, so help comes before positioning, oxygen or nebulized treatment.","s":"stridor-first"},{"q":"A suction catheter will not pass a tracheostomy in a breathless patient. What is this?","a":"Tube obstruction or displacement","d":"An immediate airway emergency.","k":"emergency","u":"Secretions, infection and bronchospasm all cause breathlessness, and none explains \u0001a catheter that will not pass\u0002.","s":"trache-block"},{"q":"Which four tasks outrank severe pain?","a":"Anything threatening airway, breathing, circulation or consciousness","d":"Pain is urgent and almost never first.","k":"rule","u":"Treat pain second and treat it quickly, but \u0001airway, breathing, circulation and consciousness\u0002 come before it.","s":"pain-rank"},{"q":"What does 'what should the nurse do next' imply?","a":"Something has already happened","d":"The answer follows from the event in the stem.","k":"technique","u":"\u0001Next\u0002 means the first action is already done, so re-offering it is the trap.","s":"do-next"},{"q":"An unwitnessed fall. Why not help them up first?","a":"Moving can worsen a fracture or an ongoing collapse","d":"The one prioritization exception where acting first is the error.","k":"exception","u":"\u0001Assess for injury before moving\u0002, because the kind instinct is what converts a fracture into a worse one.","s":"fall-no-move"},{"q":"A wound gives way and leaks serosanguineous fluid. Position?","a":"Supine with knees flexed","d":"Reduces tension across the wound.","k":"action","u":"For dehiscence, lie them \u0001supine with knees flexed\u0002 and cover the wound with saline-soaked gauze.","s":"dehiscence-position"},{"q":"What covers a dehisced wound?","a":"Saline-soaked gauze","d":"A dry dressing adheres to exposed tissue.","k":"action","u":"\u0001Saline-soaked gauze\u0002 keeps the tissue moist while surgical review is summoned.","s":"dehiscence-cover"},{"q":"Why not fully inspect a dehiscing wound?","a":"Handling can convert it to evisceration","d":"One of the few places assessment does not come first.","k":"trap","u":"\u0001Extensive handling\u0002 of a separating wound makes it worse, usually while the patient is sitting up.","s":"dehiscence-inspect"},{"q":"Pain out of proportion in a pale cool limb. Action?","a":"Escalate immediately","d":"The earliest sign of compromised perfusion or compartment syndrome.","k":"emergency","u":"\u0001Pain out of proportion\u0002 is the sign that buys the limb, and pulses stay present until far too late.","s":"limb-pain"},{"q":"Why is elevating an ischemic limb harmful?","a":"It reduces perfusion further","d":"Standard for ordinary swelling, wrong here.","k":"trap","u":"\u0001Elevation\u0002 helps post-injury swelling and actively worsens a limb whose arterial supply is already compromised.","s":"no-elevate"},{"q":"Why not give analgesia and wait in suspected compartment syndrome?","a":"It masks the only early warning sign","d":"If it worked you would be reassured by the wrong thing.","k":"trap","u":"Medicating the pain removes \u0001the sign the diagnosis depends on\u0002, so the limb is lost quietly.","s":"analgesia-masks"},{"q":"Three dressing changes in two hours. What is this?","a":"A measurable volume of blood loss","d":"Quantify, apply pressure, assess, escalate.","k":"rule","u":"Re-dressing a fourth time manages the linen while \u0001the patient continues to bleed\u0002.","s":"dressing-changes"},{"q":"Why reinforce rather than remove a bleeding dressing?","a":"To avoid disturbing any clot that has formed","d":"Correct technique, and not a substitute for escalating.","k":"technique","u":"\u0001Reinforcing\u0002 preserves clot, but doing only that treats the dressing as the problem.","s":"reinforce"},{"q":"New severe headache on therapeutic anticoagulation. Action?","a":"Escalate urgently for suspected intracranial bleed","d":"A therapeutic result does not exclude bleeding.","k":"emergency","u":"\u0001A new severe headache\u0002 in an anticoagulated patient is a bleed until imaging says otherwise.","s":"anticoag-headache"},{"q":"Which observation is a late sign in airway obstruction?","a":"Oxygen saturation","d":"It falls once the airway is nearly closed.","k":"trap","u":"Waiting for \u0001saturation\u0002 to fall means waiting until there is almost no airway left.","s":"sat-late"},{"q":"Which cardiovascular sign appears late in raised intracranial pressure?","a":"Rising pressure with falling pulse","d":"Conscious level falls first, then pupils.","k":"sequence","u":"\u0001The cardiovascular changes\u0002 are last, which is why a falling conscious level is what you act on.","s":"icp-late"},{"q":"What is the first thing established at a deteriorating patient's bedside?","a":"Airway patency and adequate breathing","d":"Before history, observations or orientation.","k":"sequence","u":"A patient can be alert and oriented with \u0001an airway that is about to close\u0002.","s":"bedside-first"},{"q":"An arrhythmia at 150 with light-headedness. Priority?","a":"Twelve-lead electrocardiogram and urgent escalation","d":"Symptoms make an arrhythmia urgent rather than routine.","k":"action","u":"The tracing accompanies \u0001the escalation\u0002 rather than delaying it.","s":"symptomatic-arrhythmia"},{"q":"A patient has no urine for three hours with suprapubic discomfort. First?","a":"Check the catheter and tubing for obstruction","d":"The commonest cause is mechanical and immediately correctable.","k":"action","u":"\u0001A blocked or kinked catheter\u0002 looks identical to anuria at the bedside and is far commoner.","s":"no-urine"},{"q":"Why not give fluids to a patient with a blocked catheter?","a":"It raises pressure behind the obstruction","d":"And worsens the discomfort.","k":"trap","u":"Pushing fluid into \u0001an obstructed system\u0002 treats low output as a volume problem when it is mechanical.","s":"no-fluid-block"},{"q":"A board-like rigid abdomen with severe pain. What is it?","a":"Peritonitis, a surgical emergency","d":"Involuntary guarding from peritoneal irritation.","k":"emergency","u":"\u0001Board-like rigidity\u0002 is one of the few abdominal findings that is an emergency on its own.","s":"rigid-abdomen"},{"q":"Distension with absent bowel sounds and no flatus. First action?","a":"Withhold oral intake","d":"Then assess for pain and vomiting and report.","k":"action","u":"Nothing goes into \u0001a bowel that is not moving\u0002, which is why offering sips to test tolerance is the error.","s":"ileus-npo"},{"q":"Fever with rigors and back pain fifteen minutes into a transfusion. First?","a":"Stop the transfusion","d":"Keep the line open with saline through new tubing.","k":"emergency","u":"\u0001Stopping\u0002 ends the exposure, while slowing only reduces it and an antipyretic treats a symptom.","s":"transfusion-stop"},{"q":"Neutropenic patient with a temperature of 38.3 C. What is this?","a":"A medical emergency needing urgent antimicrobials","d":"Fever may be the only sign of overwhelming infection.","k":"emergency","u":"There are too few neutrophils to localize infection, so \u0001the fever\u0002 may be all there is.","s":"neutropenic-fever"},{"q":"Why is an antipyretic dangerous in neutropenic fever?","a":"It removes the only sign of infection","d":"The most harmful option offered in that question.","k":"trap","u":"Lowering \u0001the temperature\u0002 hides a life-threatening infection in a patient who can produce no other signs.","s":"antipyretic-trap"},{"q":"Rising potassium with falling output soon after cancer treatment. What is it?","a":"Tumour lysis syndrome","d":"Dying cells release potassium, phosphate and uric acid.","k":"pattern","u":"Nephrotoxicity, sepsis and dehydration all reduce output and none of them raises potassium like \u0001tumour lysis\u0002.","s":"tumour-lysis"}]},{"cat":"escalation","title":"Recognizing and reporting deterioration","hue":"amber","cards":[{"q":"Name the four parts of a structured escalation call.","a":"Situation, background, assessment, recommendation","d":"The order that lets a listener know what decision they are being asked for.","k":"structure","u":"Leading with \u0001the situation\u0002 tells the listener what they are being asked before any detail arrives.","s":"sbar-parts"},{"q":"Which element of an escalation call is most often left out?","a":"The recommendation","d":"What you want, and by when.","k":"trap","u":"\u0001The recommendation\u0002 turns a recitation of findings into an ask the listener can act on.","s":"missing-r"},{"q":"What does a recommendation convey that findings alone do not?","a":"A judgment about urgency","d":"Review within the hour is a clinical judgment, not a number.","k":"rule","u":"Numbers describe the patient; \u0001an explicit ask with a timeframe\u0002 describes how fast someone must come.","s":"urgency-judgment"},{"q":"What should come first in an escalation call?","a":"Who you are and which patient","d":"Then the concern in one sentence.","k":"structure","u":"Opening with \u0001identity and the patient\u0002 saves the listener assembling the question themselves.","s":"call-open"},{"q":"A nurse is worried but all observations are normal. What should they do?","a":"Escalate the concern as a concern","d":"Clinical intuition is a recognized early warning.","k":"rule","u":"Escalation systems accept \u0001worry\u0002 as a trigger in its own right, without a number to justify it.","s":"worry-trigger"},{"q":"Assistive personnel say a patient 'just doesn't look right'. Action?","a":"Go and assess the patient","d":"They spend more time at the bedside than anyone.","k":"action","u":"An unspecific concern from \u0001someone who knows the patient's usual state\u0002 is a recognized early signal.","s":"uap-concern"},{"q":"A spouse says the patient is 'not themselves today'. Observations are normal. Action?","a":"Assess the patient","d":"They know the baseline better than the unit does.","k":"action","u":"\u0001Normal observations\u0002 do not exclude early deterioration, and the family is reporting a change from baseline.","s":"family-concern"},{"q":"Why not ask a worried colleague to describe the problem clinically first?","a":"It demands a skill they were not taught","d":"And it delays going to look.","k":"trap","u":"Requiring \u0001clinical articulation\u0002 before acting puts the burden of description on someone not trained to give it.","s":"describe-first"},{"q":"A provider reviewed the patient and found nothing. The nurse is still worried. Action?","a":"Say so and use the escalation route","d":"A review does not discharge the nurse's own accountability.","k":"rule","u":"\u0001A completed review\u0002 does not end a concern that the reviewing clinician did not resolve.","s":"still-worried"},{"q":"What is the risk of increasing observations instead of escalating?","a":"It substitutes surveillance for an unresolved concern","d":"Watching more closely is not getting an answer.","k":"trap","u":"\u0001Closer monitoring\u0002 waits for the numbers to catch up with a worry that already exists.","s":"surveillance-trap"},{"q":"In a resuscitation, what check works under pressure?","a":"Repeating the drug and dose aloud","d":"Closed-loop communication.","k":"technique","u":"Saying it aloud lets anyone present correct it, which \u0001a silent administration\u0002 does not allow.","s":"closed-loop"},{"q":"Why not do a formal two-nurse check during an arrest?","a":"It is not achievable in the time available","d":"The closed loop replaces it.","k":"rule","u":"\u0001A formal independent check\u0002 is the standard in ordinary circumstances and cannot be run mid-resuscitation.","s":"no-two-nurse-arrest"},{"q":"What does an outstanding urgent result need at handover?","a":"Both a spoken handover and a written place","d":"Either alone fails at a shift boundary.","k":"rule","u":"A note relies on someone reading that entry and \u0001spoken information\u0002 decays across twelve hours.","s":"outstanding-both"},{"q":"A laboratory telephones a critical result. What must happen?","a":"Write it down, read it back, escalate at once","d":"Transcription risk plus a time-critical finding.","k":"sequence","u":"\u0001Reading it back\u0002 catches mishearing at the moment it happens, and the escalation treats it as the urgency it is.","s":"phoned-critical"},{"q":"Why does documenting a critical result not suffice?","a":"It leaves the value unacted on in the notes","d":"The laboratory telephoned because it was urgent.","k":"trap","u":"\u0001Filing the result\u0002 records the call without producing the response it was made to trigger.","s":"document-only"},{"q":"What is the hazard of relying on a printed handover sheet?","a":"It records a past state","d":"Accurate when printed, and the patient may have changed.","k":"trap","u":"The gap between printing and reading is exactly where \u0001an acute change\u0002 goes unrecorded.","s":"handover-sheet"},{"q":"What does a good shift handover carry that the record cannot?","a":"What changed and what is outstanding","d":"Plus what the patient has said in their own words.","k":"rule","u":"The history and the plan are documented; \u0001the changes and the outstanding items\u0002 are what get dropped at a boundary.","s":"handover-carries"},{"q":"A handover is interrupted by an emergency. What prevents harm?","a":"Confirming which patients were covered","d":"The hazard is a silently skipped patient.","k":"action","u":"Resuming from \u0001a known stopping point\u0002 is what stops one patient being missed entirely.","s":"handover-interrupt"},{"q":"An incoming nurse did not follow part of a handover. Action?","a":"Say so before the outgoing nurse leaves","d":"They hold what was never written down.","k":"action","u":"\u0001The outgoing nurse\u0002 is the only source for what they knew and did not record.","s":"unclear-handover"},{"q":"What is the characteristic error when a patient moves between units?","a":"Information held by the sending unit never arrives","d":"Medication reconciliation is the most important instance of it.","k":"trap","u":"Transfer is a discontinuity, and \u0001context held informally\u0002 is what fails to cross it.","s":"transfer-error"},{"q":"What is most important when receiving a patient from intensive care?","a":"The trajectory and what would mean returning","d":"Not a full account of the stay.","k":"rule","u":"A step-down patient is defined by \u0001the direction of travel\u0002 and the specific triggers for escalation.","s":"stepdown"},{"q":"A colleague is about to make an error affecting a patient. Action?","a":"State the concern directly, before the action","d":"However senior they are.","k":"action","u":"\u0001Speaking before the action\u0002 is the only thing that prevents the harm, and seniority does not change that.","s":"speak-up"},{"q":"Why is phrasing an urgent concern as a question risky?","a":"It can obscure the urgency","d":"A concern not heard as a concern may not register.","k":"trap","u":"\u0001Softening\u0002 is often good practice and can leave the listener unaware that anything was raised.","s":"question-softening"},{"q":"You see a colleague omit hand hygiene before a procedure. When do you speak?","a":"At the time, before the procedure","d":"Briefly and without accusation.","k":"action","u":"\u0001The moment before the procedure\u0002 is the only one that protects this patient.","s":"hand-hygiene-timing"},{"q":"A missed step is noticed mid-procedure. Action?","a":"Say so and have it completed before continuing","d":"A checklist only works if all of it is done.","k":"action","u":"Completing it quietly leaves \u0001the team believing the checklist ran correctly\u0002.","s":"checklist-step"},{"q":"What does a high near-miss reporting rate usually indicate?","a":"Staff feel able to report","d":"A sign of a functioning safety culture, not a dangerous unit.","k":"rule","u":"The units with \u0001the fewest reports\u0002 are frequently the ones where reporting feels unsafe.","s":"near-miss-rate"},{"q":"What is the purpose of incident reporting?","a":"To identify how systems allow errors","d":"So conditions rather than individuals can change.","k":"rule","u":"Under-reporting follows wherever \u0001the reporting system\u0002 is used to attribute blame.","s":"incident-purpose"},{"q":"A colleague smells of alcohol at the start of a shift. Action?","a":"Report it immediately to the nurse in charge","d":"So they can be removed from patient care now.","k":"action","u":"Only \u0001the person with authority over the roster\u0002 can take them off the assignment straight away.","s":"impaired-colleague"},{"q":"What is the risk of being reluctant to raise concerns with an abrupt colleague?","a":"A concern about a patient goes unraised","d":"One of the best-evidenced contributors to harm.","k":"rule","u":"\u0001Reluctance to speak up\u0002 is a patient safety problem before it is a working relationship problem.","s":"reluctance"},{"q":"A nurse is allocated more patients than they can safely care for. Response?","a":"Raise it in writing, name what cannot be delivered, continue caring","d":"Refusing leaves patients with no nurse at all.","k":"rule","u":"Naming \u0001the specific care that will be missed\u0002 gives the nurse in charge something they can act on.","s":"unsafe-load"}]},{"cat":"delegation","title":"Delegation and supervision","hue":"teal","cards":[{"q":"Name the five rights of delegation.","a":"Task, circumstances, person, direction and communication, supervision","d":"The framework both exams apply.","k":"framework","u":"Of \u0001the five rights\u0002, the fourth is the one that disappears when a nurse is rushed.","s":"five-rights"},{"q":"Which of the five rights fails most often under pressure?","a":"Direction and communication","d":"Specifically the reporting threshold.","k":"trap","u":"A busy nurse picks a sensible task and a competent person, then omits \u0001the value at which to report\u0002.","s":"which-right-fails"},{"q":"What happens when no reporting threshold is given?","a":"Assistive personnel decide what is significant","d":"Which is the judgment that cannot be delegated.","k":"rule","u":"Without a number, \u0001the judgment\u0002 has been delegated by omission rather than by decision.","s":"no-threshold"},{"q":"Does having performed a task before mean someone is competent in it?","a":"No; competence is assessed","d":"The closest and most tempting wrong answer.","k":"rule","u":"\u0001Assessed competence\u0002 is the standard, and experience of doing something is not the same thing.","s":"assessed-not-done"},{"q":"Assistive personnel say they have not done a task before. Response?","a":"Accept it, do it yourself, arrange teaching later","d":"They are giving accurate information about their competence.","k":"action","u":"\u0001A stated lack of experience\u0002 is reliable information, and a first attempt on a patient is not supervision.","s":"never-done-it"},{"q":"Why not talk someone through a task they have never done?","a":"A first attempt is not supervision of a competent person","d":"Coaching builds skill; it does not confer assessed competence.","k":"trap","u":"Being \u0001talked through it\u0002 still places an unassessed first attempt on a patient.","s":"coaching-trap"},{"q":"If a delegated task goes wrong, who is accountable?","a":"Both, each for their own part","d":"The performer for performance, the nurse for the decision and supervision.","k":"rule","u":"\u0001Accountability is divided\u0002 rather than moved, so neither party is written out of it.","s":"divided-accountability"},{"q":"A supervised student's error reaches the patient. Who answers?","a":"The supervising registered nurse","d":"A student holds no registration of their own.","k":"rule","u":"Shared accountability is right between two registrants and wrong for \u0001a student\u0002, who has no register to answer under.","s":"student-accountability"},{"q":"What can be delegated to another registered nurse that cannot be delegated to assistive personnel?","a":"Assessment and clinical judgment","d":"They carry their own accountability.","k":"rule","u":"You can ask a colleague to \u0001assess a patient\u0002, not merely to record observations.","s":"nurse-to-nurse"},{"q":"You delegate repositioning for a new pressure injury. What do you keep?","a":"Skin assessment and evaluation of the plan","d":"The physical task transfers.","k":"rule","u":"Whether the tissue is improving and whether two-hourly is enough are \u0001judgments that change the plan\u0002.","s":"repositioning-keep"},{"q":"Can deciding whether to give a prescribed analgesic be delegated?","a":"It cannot; that decision is nursing judgment","d":"The measuring transfers, the deciding does not.","k":"rule","u":"Assistive personnel may record a pain score, and \u0001whether to give the drug\u0002 stays with the nurse.","s":"may-delegate"},{"q":"Can patient teaching be delegated?","a":"No; it needs assessment of understanding","d":"However routine the content seems.","k":"rule","u":"\u0001Teaching\u0002 requires adjusting to what the patient grasps, which is assessment.","s":"teaching-delegate"},{"q":"A nurse in charge tells you to delegate something you believe is non-delegable. Action?","a":"Decline, explain why, do it yourself or find another route","d":"Accountability sits with the nurse who delegates.","k":"action","u":"\u0001An instruction\u0002 from someone else does not make an unsafe delegation safe.","s":"instructed-to-delegate"},{"q":"Does close supervision make a task that cannot be delegated acceptable to delegate?","a":"It does not; supervision never converts the category","d":"It reduces risk without changing what may be handed over.","k":"trap","u":"\u0001Watching closely\u0002 is not the same as the task having become delegable.","s":"supervision-no-convert"},{"q":"How do you confirm a delegated task was done as intended?","a":"Ask what was done and check the patient","d":"Rather than reading that it was charted.","k":"action","u":"A task can be \u0001charted as complete\u0002 and performed differently from how it was delegated.","s":"closing-loop"},{"q":"You delegated tasks and then became occupied with a deteriorating patient. What happens to supervision?","a":"It still belongs to you, so hand it over deliberately","d":"It does not lapse or transfer automatically.","k":"rule","u":"\u0001Supervision\u0002 is part of the delegation, so it is either done or explicitly passed to someone who can do it.","s":"supervision-busy"},{"q":"Does an assistive practitioner's long experience widen what may be delegated?","a":"No; the task defines it","d":"Not the person.","k":"rule","u":"\u0001What may be delegated\u0002 is set by the nature of the task, whatever the individual's experience.","s":"experience-no-widen"},{"q":"A low blood pressure was recorded two hours ago and not reported. Likeliest explanation?","a":"No reporting threshold was given","d":"They record accurately and are not trained to interpret.","k":"pattern","u":"An unreported value usually means nobody said \u0001which values to report\u0002.","s":"unreported-value"},{"q":"Assistive personnel report a blood pressure of 86/52. Action?","a":"Assess the patient yourself","d":"Delegated measurement, retained interpretation.","k":"action","u":"They supplied \u0001the number\u0002 and the nurse supplies what it means for this patient.","s":"low-bp-reported"},{"q":"Assistive personnel report a patient 'ate about half'. How is that used?","a":"As an observation to act on","d":"They observe; the nurse assesses.","k":"rule","u":"\u0001What they saw\u0002 is reliable information, and turning it into an assessment of intake is nursing work.","s":"ate-half"},{"q":"You find assistive personnel routinely interpreting glucose results. Action?","a":"Stop it, cover the task, report the pattern","d":"Routine practice means the gap is systemic.","k":"action","u":"\u0001A practice described as routine\u0002 has been running with tacit permission a single conversation will not undo.","s":"routine-overstep"},{"q":"Would training fix assistive personnel withholding meals on a glucose result?","a":"No; the task cannot be delegated at all","d":"Training would formalize the error.","k":"trap","u":"\u0001Training\u0002 answers a skills gap, and this is a scope problem rather than a skills one.","s":"training-trap"},{"q":"A nurse from another specialty is floated to the unit. How is the assignment made?","a":"By competence with this patient group","d":"Not by acuity and not by registration status.","k":"rule","u":"\u0001Low acuity\u0002 confuses stability with familiarity, and a stable patient can still need unfamiliar care.","s":"float-nurse"},{"q":"A newly qualified nurse is asked to take charge. What do they consider?","a":"Whether they can safely discharge the role","d":"Charge is a competence, not a rank.","k":"rule","u":"Registration permits it formally; \u0001the competence to hold the shift\u0002 is a separate question.","s":"new-nurse-charge"},{"q":"A new nurse is hesitant to ask questions. Most useful response?","a":"Check in proactively at predictable points","d":"So asking is not something they must initiate.","k":"action","u":"A hesitant nurse will not ask however often they are invited, so \u0001the check-ins are scheduled\u0002 into the shift.","s":"hesitant-new-nurse"},{"q":"A student reports something they think was unsafe. Response?","a":"Take it seriously and look into it","d":"They see practice before they have normalized it.","k":"action","u":"\u0001A student's observation\u0002 is unusually valuable, and dismissing one teaches them not to speak again.","s":"student-concern"},{"q":"You must delegate but are unfamiliar with a device on the patient. Action?","a":"Say so and get someone competent","d":"Before touching it.","k":"action","u":"\u0001An unfamiliar device\u0002 operated on a guess risks the patient, and a live patient is not where to learn it.","s":"unfamiliar-device"},{"q":"What is the most useful task to give a colleague who offers help with a deteriorating patient?","a":"Make the escalation call and bring equipment","d":"The bedside nurse should not leave.","k":"action","u":"\u0001The call and the equipment\u0002 are the two things that genuinely need a second pair of hands.","s":"helper-task"},{"q":"Two clinicians ask for two urgent things at once. Response?","a":"Say both cannot be done at once and name the order","d":"With the reason.","k":"action","u":"\u0001An unspoken choice\u0002 leaves both clinicians believing theirs is in hand.","s":"two-urgent"},{"q":"What must a nurse establish before covering a colleague's patients?","a":"What is outstanding and what could change","d":"Accepting cover means accepting accountability for that period.","k":"rule","u":"A brief cover period needs \u0001the foreseeable\u0002 rather than the historical.","s":"covering-break"}]},{"cat":"meds","title":"Medication safety","hue":"violet","cards":[{"q":"Name four high-alert medication classes.","a":"Insulin, anticoagulants, concentrated electrolytes, opioids","d":"Neuromuscular blocking agents belong on the list too.","k":"list","u":"\u0001Insulin and anticoagulants\u0002 sit on every high-alert list because of what an error does, not how often one happens.","s":"high-alert-classes"},{"q":"What catches a look-alike sound-alike substitution?","a":"Checking the drug against the indication","d":"Similar names almost always treat different conditions.","k":"technique","u":"\u0001The indication\u0002 exposes a substitution that reading the label again would not, because you reread the same wrong name.","s":"lasa-check"},{"q":"Why does reading a label three times not catch a name confusion?","a":"You read the same wrong name carefully three times","d":"The three-check habit catches other errors.","k":"trap","u":"\u0001Repetition\u0002 confirms what you already believe the drug to be.","s":"three-reads"},{"q":"What most reduces medication error on a busy unit?","a":"Protecting the round from interruption","d":"One of the best-evidenced interventions.","k":"rule","u":"\u0001Interruption\u0002 during preparation and administration is a leading contributor to error.","s":"protect-round"},{"q":"Why is universal second-checking not the answer?","a":"It dilutes into ritual and consumes nursing time","d":"It is valuable for high-alert drugs specifically.","k":"trap","u":"Applied to everything, \u0001the second check\u0002 becomes perfunctory and stops catching anything.","s":"universal-check"},{"q":"You are interrupted mid-check. What do you do?","a":"Start the check again from the beginning","d":"A partial check cannot be resumed from memory.","k":"action","u":"What the interruption destroyed is \u0001the memory of which steps were done\u0002.","s":"restart-check"},{"q":"What makes a second check independent?","a":"The second nurse reaches their own conclusion","d":"Checking alongside the first nurse is not independent.","k":"rule","u":"\u0001A joint check\u0002 reproduces the first nurse's reasoning rather than testing it.","s":"independent-check"},{"q":"What are the four steps for a telephone order?","a":"Write down, read back, confirm, get it signed","d":"Each guards a different failure.","k":"sequence","u":"Reading back \u0001from memory\u0002 drops the writing, which is the protection against mishearing.","s":"telephone-order"},{"q":"Does a second listener on a phoned order replace the read-back?","a":"No; two people can mishear the same thing","d":"It adds a listener without adding verification.","k":"trap","u":"\u0001A second pair of ears\u0002 is not a check unless someone says the order back.","s":"second-listener"},{"q":"A time-critical dose was missed on the previous shift. Action?","a":"Establish how late it is and seek advice","d":"No default rule applies.","k":"action","u":"\u0001The interval\u0002 decides whether giving it now is safe, which is a prescribing question.","s":"missed-dose"},{"q":"Why not simply give a late time-critical dose?","a":"It risks stacking doses dangerously close together","d":"And why simply skipping it can also cause harm.","k":"trap","u":"Both blanket rules are right for some drugs, which is the signal that \u0001a specific fact\u0002 is needed first.","s":"late-dose-trap"},{"q":"A patient has been taking their own tablets from home. First action?","a":"Establish exactly what has been taken and when","d":"Then secure the medication, then get the overlap reviewed.","k":"sequence","u":"Removing the tablets first loses \u0001the history of what has already been swallowed\u0002.","s":"own-tablets"},{"q":"Why ask pharmacy before crushing a tablet?","a":"Altering a modified-release form changes the dose delivered","d":"Sometimes releasing a day's dose at once.","k":"rule","u":"\u0001Crushing with yoghurt\u0002 is the common workaround and the reason this appears on exams.","s":"crushing"},{"q":"A colleague asks you to document an observation they took. Response?","a":"Decline; ask them to make a late entry","d":"An entry asserts who took the reading.","k":"action","u":"Documenting another nurse's observation is \u0001a false record\u0002 however accurate the value is.","s":"document-for-colleague"},{"q":"How is a documentation error corrected?","a":"Leave the original visible, note the reason and time","d":"In the correct record too, where relevant.","k":"action","u":"\u0001Deleting an entry\u0002 removes the evidence that the error occurred.","s":"correcting-notes"},{"q":"A patient refuses a drug saying it makes them feel unwell. What is that?","a":"A report of a possible adverse effect","d":"Clinical information that may change the prescription.","k":"rule","u":"Recording the refusal without \u0001the reason\u0002 loses what would have fixed it.","s":"refusal-reason"},{"q":"A patient on a beta blocker, ACE inhibitor and diuretic is dizzy standing. Action?","a":"Measure lying and standing pressures and report them","d":"Withholding any of the three is a prescribing decision.","k":"action","u":"\u0001The postural measurements\u0002 are what let a prescriber decide which drug to adjust.","s":"postural-measure"},{"q":"Insulin with dextrose is given for hyperkalemia. What do you monitor?","a":"The blood glucose","d":"Insulin takes glucose into cells along with potassium.","k":"rule","u":"Hypoglycemia is \u0001the predictable adverse effect\u0002 of the treatment, which is why the dextrose is there.","s":"insulin-dextrose"},{"q":"Does insulin remove potassium from the body?","a":"No; it shifts it into cells","d":"Which is why urine output does not reflect this treatment.","k":"trap","u":"\u0001Shifting\u0002 lowers the serum level temporarily without removing the potassium load.","s":"insulin-shift"},{"q":"Which patient needs closest watching after a first opioid dose?","a":"Opioid-naive, older, with respiratory compromise","d":"Three independent risk factors stacked.","k":"rule","u":"\u0001Risk stacks\u0002, so the largest dose in a healthy young patient is not the highest-risk case.","s":"opioid-risk-stack"},{"q":"Does a non-steroidal added to an opioid raise respiratory risk?","a":"No; it raises bleeding and kidney risk","d":"A different concern entirely.","k":"trap","u":"\u0001Combining analgesics\u0002 matters for other reasons and not for respiratory depression.","s":"nsaid-opioid"},{"q":"Which opioid monitoring sign is masked by supplemental oxygen?","a":"Oxygen saturation","d":"Maintained longest in a patient receiving oxygen.","k":"trap","u":"\u0001Saturation\u0002 is the most reassuring and least useful number at an opioid bedside.","s":"sat-masked"},{"q":"What do you reassess thirty minutes after intravenous opioid analgesia?","a":"The pain and the sedation","d":"An intervention is incomplete until evaluated.","k":"action","u":"Documenting what was given records the act; \u0001reassessing\u0002 establishes what it did.","s":"reassess-opioid"},{"q":"A patient needs frequent breakthrough doses. What does it mean?","a":"The background regimen is inadequate","d":"Review the regular dose, not the rescue dose.","k":"rule","u":"Reaching for dependence when a patient reports \u0001uncontrolled pain\u0002 is how pain gets under-treated.","s":"breakthrough-frequent"},{"q":"Does a history of opioid dependence mean giving less?","a":"No; tolerance usually means more is needed","d":"Under-treatment is the characteristic failure.","k":"trap","u":"\u0001A standard regimen\u0002 is predictably inadequate in a tolerant patient.","s":"dependence-more"},{"q":"What accompanies an opioid prescription to prevent constipation?","a":"A laxative, prescribed alongside","d":"Opioid constipation does not resolve with tolerance.","k":"rule","u":"It is \u0001predictable, persistent and preventable\u0002, so it is managed before it appears.","s":"laxative-alongside"},{"q":"Is reducing an effective opioid the way to manage its constipation?","a":"No; it trades one problem for another","d":"Constipation occurs at therapeutic doses.","k":"trap","u":"\u0001Sacrificing analgesia\u0002 to manage a treatable side effect is the wrong exchange.","s":"reduce-opioid-trap"},{"q":"You catch your own error with no harm and no witness. Action?","a":"Report it","d":"It carries the same system information as one that reached a patient.","k":"action","u":"\u0001A near miss\u0002 is free information about a weakness, and only a report makes it available.","s":"unwitnessed-near-miss"},{"q":"Why is a personal learning log not enough for a near miss?","a":"It keeps the information where it cannot help anyone else","d":"Reflection is valuable and private.","k":"trap","u":"\u0001A private record\u0002 serves revalidation and never reaches whoever could change the system.","s":"learning-log"},{"q":"Why check identifiers for a patient you have cared for all shift?","a":"Recognition fails when patients are moved","d":"Wrong-patient errors cluster among confident staff.","k":"rule","u":"\u0001A bed move\u0002 is how certainty about who someone is becomes wrong.","s":"identifiers-always"},{"q":"A monitor alarm keeps sounding for a non-urgent reason. Action?","a":"Address the cause and set limits for this patient","d":"Rather than silencing it repeatedly.","k":"action","u":"\u0001Repeated silencing\u0002 produces the alarm fatigue that causes a genuine alarm to be missed.","s":"alarm-limits"}]},{"cat":"confusion","title":"The confused patient","hue":"indigo","cards":[{"q":"What is new confusion in an older inpatient until proved otherwise?","a":"Delirium with a physical cause","d":"Usually identifiable and often reversible.","k":"rule","u":"\u0001Acute confusion\u0002 is treated as a physical sign rather than as a change in the person.","s":"delirium-default"},{"q":"Name six reversible causes of delirium.","a":"Hypoxia, hypoglycemia, infection, pain, medication, retention","d":"Constipation and electrolyte disturbance belong on the list too.","k":"list","u":"\u0001Urinary retention and constipation\u0002 are the two most frequently overlooked of them.","s":"delirium-causes"},{"q":"Does a dementia diagnosis explain an acute change?","a":"Never; it raises delirium risk","d":"A risk factor, not an explanation.","k":"trap","u":"Finding \u0001dementia in the notes\u0002 should make an overnight change more concerning rather than less.","s":"dementia-risk"},{"q":"Why is measuring orientation not the first step in new confusion?","a":"It describes the deficit without searching for the cause","d":"The score will still be recorded.","k":"trap","u":"\u0001An orientation score\u0002 quantifies the problem and finds nothing that can be treated.","s":"orientation-first"},{"q":"What often drives agitation in an unwell patient?","a":"Hypoxia or poor perfusion","d":"Which is why settling can mean progression.","k":"rule","u":"Treating \u0001agitation\u0002 as behavior rather than as a sign is how hypoxia gets sedated.","s":"agitation-hypoxia"},{"q":"A confused patient keeps climbing out of bed. First consideration?","a":"What they are trying to achieve","d":"Most often the toilet.","k":"action","u":"\u0001The behavior usually has a purpose\u0002, and meeting it resolves the problem without restricting anyone.","s":"climbing-out"},{"q":"Why are bed rails not the answer for a determined patient?","a":"They raise the height of the fall","d":"Rather than preventing it.","k":"trap","u":"\u0001Bed rails\u0002 feel like the obvious safety measure and change the geometry rather than the risk.","s":"bed-rails"},{"q":"What does moving a confused patient into view of the station achieve?","a":"Faster detection, not a reason addressed","d":"Useful and not a solution.","k":"trap","u":"\u0001Relocating for visibility\u0002 improves how quickly you notice rather than why they get up.","s":"relocate"},{"q":"Why is sedation a last resort in delirium?","a":"It worsens the confusion and the unsteadiness","d":"Occasionally necessary.","k":"trap","u":"\u0001Sedating\u0002 a delirious patient treats the staff's problem and deepens the patient's.","s":"sedation-last"},{"q":"Capacity is specific to what?","a":"This decision, at this time","d":"Never established or excluded by a diagnosis.","k":"rule","u":"\u0001Capacity\u0002 is assessed for the decision in question, timed to the patient's clearest period.","s":"capacity-specific"},{"q":"A patient with fluctuating confusion needs to consent. When do you assess capacity?","a":"When they are at their clearest","d":"For that specific decision.","k":"action","u":"Presuming incapacity from \u0001fluctuating confusion\u0002 skips an assessment that might find it present.","s":"fluctuating-capacity"},{"q":"A patient lacks capacity and has no family or representative. What is arranged?","a":"An independent advocate","d":"So someone argues solely for the patient.","k":"action","u":"\u0001An unrepresented patient\u0002 is entitled to representation in a significant decision.","s":"advocate"},{"q":"When self-report of pain is unavailable, what is the assessment?","a":"A validated observational tool","d":"Behavior is the assessment, scored rather than interpreted.","k":"action","u":"\u0001Grimacing and resistance to care\u0002 are scored rather than read as agitation.","s":"observational-pain"},{"q":"A patient with dementia answers 'no' to a pain question. Does that exclude pain?","a":"It does not; the answer may be a false negative","d":"Closed questions are worth attempting and are not conclusive.","k":"trap","u":"\u0001A negative or absent answer\u0002 is not the absence of pain in a patient who cannot self-report reliably.","s":"closed-question-pain"},{"q":"What does family knowledge of a patient's baseline add?","a":"It distinguishes change from character","d":"Supplements a structured assessment.","k":"rule","u":"\u0001The family's account of what is usual\u0002 is one input to the assessment rather than the assessment.","s":"family-baseline"},{"q":"An irritable patient is short with staff. What should you consider?","a":"That irritability may be a symptom","d":"Pain, hypoxia, delirium, fear or lost control.","k":"rule","u":"\u0001Irritability\u0002 in an inpatient is more often produced by something physiological than by temperament.","s":"irritability"},{"q":"An engaged patient begins declining therapy and eating little. First step?","a":"Talk with them while considering physical causes","d":"Hold both possibilities open.","k":"action","u":"\u0001Disengagement\u0002 can be low mood, lost hope, unmanaged symptoms or physical deterioration.","s":"withdrawing"},{"q":"What is wrong with describing a patient as non-compliant?","a":"It characterizes the person rather than the situation","d":"And directs the team towards persuasion.","k":"trap","u":"\u0001The label\u0002 turns a clinical change into a character judgment.","s":"non-compliant"},{"q":"What principle governs restricting a patient's movement?","a":"Least restrictive, shortest time","d":"Including sedation and bed rails.","k":"rule","u":"Every measure is tested against whether \u0001something lesser\u0002 would achieve the purpose.","s":"restraint-principle"},{"q":"Does authorization by a senior clinician make a restriction necessary?","a":"No; it can still be more than needed","d":"Authorization provides the audit trail.","k":"trap","u":"\u0001An authorized measure\u0002 can still be more restrictive than the purpose requires.","s":"authorized-restraint"},{"q":"Which presentations of infection are typical in older patients?","a":"New confusion, a fall, or hypothermia","d":"Rather than fever and rigors.","k":"pattern","u":"\u0001Hypothermia\u0002 is a recognized septic presentation and carries a worse outcome than fever.","s":"older-infection"},{"q":"What is a fall in an older patient?","a":"A presenting complaint","d":"Not an accident.","k":"rule","u":"\u0001A fall\u0002 is a reason to look for infection, arrhythmia, hypotension, medication effect or retention.","s":"fall-presenting"},{"q":"How does hypothyroidism often present in an older patient?","a":"Slowed cognition mistaken for dementia","d":"Rather than cold intolerance and weight gain.","k":"pattern","u":"\u0001Slowed thinking\u0002 in an older patient is worth a thyroid thought before it is attributed to age.","s":"hypothyroid-older"},{"q":"How can hyperthyroidism present in an older patient?","a":"Atrial fibrillation, or apathy","d":"Rather than agitation and tremor.","k":"pattern","u":"\u0001A new atrial fibrillation\u0002 is a reason to think about thyroid function.","s":"hyperthyroid-older"},{"q":"Which drug classes most often cause confusion in older patients?","a":"Opioids, sedatives and anticholinergics","d":"Plus withdrawal from anything taken regularly.","k":"list","u":"\u0001Withdrawal\u0002, alcohol included, belongs on the list alongside the drugs being given.","s":"confusion-drugs"},{"q":"What links a new symptom to a drug in an older patient?","a":"The timing, which only the ward sees","d":"A prescriber can see the list.","k":"rule","u":"\u0001The sequence\u0002 of dizziness after a new antihypertensive is the nursing contribution.","s":"drug-timing"},{"q":"Why does the same dose do more in an older patient?","a":"Reduced clearance and altered distribution","d":"Less lean mass, lower plasma protein.","k":"rule","u":"Expect \u0001a stronger and longer effect\u0002, particularly for drugs cleared by the kidney.","s":"older-pharmacokinetics"},{"q":"Why is thirst an unreliable guide in older people?","a":"The sensation is blunted","d":"Dehydration presents as confusion or hypotension instead.","k":"rule","u":"\u0001Dehydration\u0002 in an older patient often shows as confusion rather than as a request for water.","s":"thirst-unreliable"},{"q":"A patient has been in a gown for a week and is stable. Action?","a":"Support them into their own clothes","d":"Being dressed is part of identity and recovery.","k":"action","u":"\u0001A gown\u0002 for a stable patient treats them as a patient rather than as someone getting better.","s":"own-clothes"},{"q":"The team discusses a patient in the third person at the bedside. Action?","a":"Address the patient directly","d":"One of the commonest inpatient complaints.","k":"action","u":"The correction is simply \u0001to turn and speak to them\u0002.","s":"spoken-about"}]},{"cat":"fluids","title":"Fluids, electrolytes and gases","hue":"ocean","cards":[{"q":"In what order is an arterial blood gas read?","a":"pH, then carbon dioxide, then bicarbonate","d":"Oxygenation is a separate axis.","k":"sequence","u":"\u0001The pH\u0002 establishes the direction, without which the other two cannot be sorted into cause and compensation.","s":"gas-order"},{"q":"Low pH with high carbon dioxide and a normal bicarbonate. What is it?","a":"Acute respiratory acidosis","d":"Renal compensation takes a day or more.","k":"pattern","u":"\u0001A normal bicarbonate\u0002 dates the disturbance as acute rather than chronic.","s":"acute-resp-acidosis"},{"q":"What would chronic carbon dioxide retention look like?","a":"A raised bicarbonate and a near-normal pH","d":"Adaptation over weeks.","k":"pattern","u":"\u0001Adaptation\u0002 shows as retained base, which is why the pH sits closer to normal.","s":"chronic-retention"},{"q":"What does a raised lactate mean?","a":"Oxygen delivery is not meeting demand","d":"After surgery: bleeding, sepsis or ischemia.","k":"rule","u":"\u0001A lactic acidosis\u0002 points at perfusion rather than at the kidney.","s":"lactate-meaning"},{"q":"Lactate rises from 2.4 to 4.1 during resuscitation. What does that say?","a":"The response so far is inadequate","d":"Not a sampling artefact to assume.","k":"rule","u":"\u0001A rising lactate\u0002 during treatment means oxygen delivery is still failing.","s":"rising-lactate"},{"q":"Which acidosis comes with a normal lactate?","a":"Acute kidney injury, or chloride-rich fluids","d":"Both produce a metabolic acidosis without raising lactate.","k":"pattern","u":"\u0001A normal lactate\u0002 alongside an acidosis points away from a perfusion problem.","s":"normal-lactate-acidosis"},{"q":"A potassium of 6.8 mEq/L in a well patient. Action?","a":"Escalate urgently while querying the sample","d":"Both at once.","k":"action","u":"The cost of treating \u0001a spurious result\u0002 is small, and the cost of waiting on a real one is an arrest.","s":"high-potassium"},{"q":"What is the commonest explanation for an isolated high potassium in a well patient?","a":"A hemolyzed sample","d":"True, and not a reason to wait.","k":"rule","u":"\u0001Hemolysis\u0002 is the likeliest cause and the wrong basis for delaying action.","s":"hemolysis-common"},{"q":"Hypoglycemia in a conscious patient. Give the full sequence.","a":"Fast carbohydrate, recheck at fifteen minutes, then longer-acting","d":"Each part does something the others do not.","k":"sequence","u":"\u0001The fifteen-minute recheck\u0002 is the element most often dropped, and it is what confirms it worked.","s":"hypo-sequence"},{"q":"Why follow fast carbohydrate with something longer-acting?","a":"To prevent the rebound fall","d":"Fast sugar alone sets one up.","k":"rule","u":"\u0001Longer-acting carbohydrate\u0002 holds the glucose once the fast sugar has been used.","s":"rebound"},{"q":"Why not treat an active hypoglycemic episode with toast?","a":"It raises the glucose too slowly","d":"Correct food, wrong moment.","k":"trap","u":"\u0001Complex carbohydrate\u0002 is the second half of the treatment rather than the first.","s":"toast-trap"},{"q":"What is the earliest reliable sign of decompensation in heart failure?","a":"Rapid weight gain","d":"Tissue cannot be laid down at that rate.","k":"rule","u":"A gain of 2.3 kg over three days is \u0001retained fluid\u0002, which is why daily weights beat the intake column.","s":"weight-gain"},{"q":"A patient is 2 liters negative over 24 hours. What do you do?","a":"Assess the patient against the figure","d":"Perfusion, mucous membranes, postural pressure, weight.","k":"action","u":"\u0001A balance figure\u0002 is a claim about a patient, interpreted against them rather than acted on.","s":"negative-balance"},{"q":"Why not check the fluid chart's accuracy first?","a":"It puts the record before the person","d":"Charting error is genuinely common.","k":"trap","u":"\u0001Reviewing the paperwork\u0002 is sensible and still leaves a possibly depleted patient unexamined.","s":"chart-first-trap"},{"q":"What are the three causes of low urine output?","a":"Not enough in, not enough through, not enough out","d":"The bedside assessment separates them.","k":"framework","u":"On a surgical ward \u0001the mechanical cause\u0002 is commonest and immediately correctable.","s":"output-three"},{"q":"60 mL over four hours after major surgery. What do you check alongside volume status?","a":"That the catheter is patent","d":"Before giving a fluid challenge.","k":"action","u":"Giving fluid before excluding \u0001an obstruction\u0002 treats a problem that may be mechanical.","s":"post-op-output"},{"q":"Does the surgical stress response explain 15 mL of urine an hour?","a":"No; that is below what it accounts for","d":"Output does fall after surgery.","k":"trap","u":"\u0001The stress response\u0002 reduces output modestly and not to this degree.","s":"stress-response-output"},{"q":"What does a reference range actually describe?","a":"A population and that laboratory's assay","d":"Not your patient.","k":"rule","u":"Two laboratories can run \u0001the same sample\u0002, print different intervals, and both be correct.","s":"range-describes"},{"q":"A value sits just outside the reference range. Useful next step?","a":"Check the patient's own previous results","d":"Whether it represents a change for them.","k":"action","u":"\u0001The trend for this person\u0002 is what makes a marginal value meaningful.","s":"marginal-value"},{"q":"Where are critical thresholds set?","a":"Locally","d":"Which is why this book prints no table of them.","k":"rule","u":"\u0001Critical values\u0002 are defined by the institution, so follow the ones in force where you work.","s":"critical-local"},{"q":"Which lab unit does a US exam use for glucose?","a":"Milligrams per deciliter","d":"Potassium and sodium are in milliequivalents per liter.","k":"convention","u":"A glucose of \u000156 mg/dL\u0002 is hypoglycemia; the same value in other units looks nothing like it.","s":"us-units"},{"q":"A patient on dialysis gains weight between sessions. What is it?","a":"Fluid","d":"The gain matters, not the absolute weight.","k":"rule","u":"\u0001Interdialytic gain\u0002 is measured against a target weight rather than a population norm.","s":"dialysis-gain"},{"q":"Where does a fluid restriction most often fail on a ward?","a":"Medication rounds and the bedside jug","d":"Intake recorded accurately while uncounted drinks continue.","k":"trap","u":"\u0001The drinks nobody counted\u0002 are what break an otherwise well-kept restriction.","s":"restriction-fails"},{"q":"What does suctioning remove besides secretions?","a":"Air","d":"Which is why a pass is time-limited.","k":"rule","u":"A prolonged pass produces \u0001the hypoxia\u0002 it was meant to relieve.","s":"suction-air"},{"q":"Is vagal bradycardia what limits a suction pass?","a":"No; hypoxia is","d":"Bradycardia is a real complication.","k":"trap","u":"\u0001Mucosal trauma and vagal stimulation\u0002 are genuine risks and neither sets the duration.","s":"suction-limit"},{"q":"A patient is breathless with a saturation of 99 percent on air. What does that mean?","a":"Normal saturation does not exclude a respiratory problem","d":"Saturation measures oxygenation, not ventilation or work.","k":"rule","u":"A patient can be fully saturated while \u0001tiring, hypercapnic or metabolically distressed\u0002.","s":"normal-sat-breathless"},{"q":"A COPD patient with a target of 88 to 92 reads 97 on 4 liters. Action?","a":"Titrate the oxygen down","d":"A target range is a prescription in both directions.","k":"action","u":"\u0001A ceiling\u0002 exists as well as a floor, and titrating within range is a nursing action.","s":"oxygen-ceiling"},{"q":"What does new continuous bubbling in a chest drain mean?","a":"An air leak, traced from the patient outwards","d":"Intermittent bubbling during evacuation is expected.","k":"action","u":"\u0001Continuous bubbling\u0002 that is new means air is entering where it should not.","s":"chest-drain-bubbling"},{"q":"What does an obstruction in a chest drain do to the bubbling?","a":"It reduces or stops drainage","d":"Rather than increasing bubbling.","k":"trap","u":"\u0001A blocked drain\u0002 shows as lost tidal movement rather than as more air.","s":"drain-obstruction"},{"q":"What is the danger when nutrition is reintroduced after prolonged poor intake?","a":"Refeeding, particularly phosphate shifts","d":"The danger is in the reintroduction.","k":"rule","u":"\u0001Refeeding\u0002 is anticipated, started cautiously and monitored rather than avoided.","s":"refeeding"}]},{"cat":"consent","title":"Consent, capacity and accountability","hue":"forest","cards":[{"q":"What does witnessing a consent signature attest?","a":"Identity and voluntariness","d":"Not understanding, capacity, or the adequacy of the discussion.","k":"rule","u":"Believing you attest to \u0001understanding\u0002 is what makes a nurse sign when they should be raising a concern.","s":"witness-scope"},{"q":"A patient consented at a clinic three weeks ago. What happens before the procedure?","a":"Consent is confirmed as still valid","d":"It can be withdrawn and circumstances change.","k":"action","u":"\u0001A completed form\u0002 records a past decision rather than a present one.","s":"confirm-consent"},{"q":"Does a valid consent expire because it was taken in another setting?","a":"It does not","d":"Re-consenting is sometimes done and is not required by the setting.","k":"trap","u":"\u0001A valid consent\u0002 travels with the patient rather than with the clinic.","s":"consent-setting"},{"q":"A capacitous patient consents to surgery but refuses blood products. Action?","a":"Record it, tell the whole team, plan around it","d":"The refusal is a constraint, not an obstacle.","k":"action","u":"Framing it as whether the procedure can proceed positions \u0001the patient's choice\u0002 as the problem.","s":"refuse-component"},{"q":"A capacitous patient wants to leave against advice. Role?","a":"Inform, explore the reason, support a safe departure","d":"Preventing them is unlawful restraint.","k":"action","u":"\u0001A capacitous choice\u0002 is not provisional, so asking them to wait for persuasion misreads it.","s":"leaving-ama"},{"q":"A patient declines observations. Response?","a":"Find out why, explain the purpose, record what was agreed","d":"Repeating the request gets the same answer.","k":"action","u":"\u0001A repeated refusal\u0002 is nearly always about something specific and solvable.","s":"declines-obs"},{"q":"What governs when an advance directive conflicts with the family's wishes?","a":"The directive","d":"It is the patient's decision, not evidence about it.","k":"rule","u":"\u0001A valid advance directive\u0002 expresses the patient's own decision rather than anyone's view of their interests.","s":"directive-governs"},{"q":"When does a best interests process apply?","a":"Only when the patient's wishes are not known","d":"A valid directive removes the question.","k":"rule","u":"\u0001Best interests\u0002 is the right route precisely where there is no directive.","s":"best-interests-scope"},{"q":"An adult sibling telephones asking how a patient is. Response?","a":"Decline until the patient's wishes are established","d":"Confirming admission is itself a disclosure.","k":"action","u":"\u0001Family relationship\u0002 confers no right to information.","s":"phone-enquiry"},{"q":"Does verifying a caller's identity establish they may be told?","a":"No; it establishes who is calling","d":"A sensible safeguard answering a different question.","k":"trap","u":"\u0001Identity verification\u0002 does not establish that the patient wants them told.","s":"identity-vs-permission"},{"q":"Does confidentiality end at death?","a":"No; it survives","d":"Disclosure follows what the patient would have wanted and facility process.","k":"rule","u":"Relatives are usually given a full account \u0001by compassion and process\u0002 rather than by entitlement.","s":"confidentiality-death"},{"q":"Does recognizing a patient as someone from your own neighborhood change the duty?","a":"It does not; if anything the risk rises","d":"Inadvertent disclosure within a shared community.","k":"rule","u":"\u0001Knowing someone socially\u0002 does not weaken confidentiality and makes a slip more likely.","s":"neighbor"},{"q":"Why does omitting a name not make a social media post safe?","a":"A condition, timeframe and location identify a patient","d":"To those around them, and often to themselves.","k":"rule","u":"\u0001Identifiability\u0002 is produced by a combination of details rather than by the name.","s":"social-media"},{"q":"Are privacy settings confidentiality?","a":"No","d":"Content can be copied, shared, or exposed by a setting change.","k":"trap","u":"\u0001A private account\u0002 limits reach rather than guaranteeing control.","s":"privacy-settings"},{"q":"What does a clinical photograph require?","a":"Consent and a facility-approved device and record","d":"Never a personal phone.","k":"rule","u":"\u0001A de-identified image\u0002 on a personal phone is still a breach.","s":"clinical-photo"},{"q":"To whom is the duty of candor owed?","a":"The patient","d":"Discharged by telling them, promptly and understandably.","k":"rule","u":"\u0001An incident report\u0002 serves the organization's learning rather than the duty owed to the person harmed.","s":"candor-owed"},{"q":"Does waiting for the investigation satisfy candor?","a":"No; acknowledgement is owed at the outset","d":"The full account takes time.","k":"trap","u":"\u0001Waiting for the facts\u0002 delays something owed from the moment harm is recognized.","s":"candor-timing"},{"q":"Against what standard is a nurse's practice judged?","a":"What a reasonable similarly trained nurse would have done","d":"In the same circumstances.","k":"rule","u":"\u0001The circumstances of the shift\u0002 form part of the standard rather than being excluded from it.","s":"standard-of-care"},{"q":"Can a policy itself fall short of the standard?","a":"Yes","d":"Policies are strong evidence of the expected standard.","k":"rule","u":"\u0001A written policy\u0002 is examined as evidence and does not settle the question by existing.","s":"policy-shortfall"},{"q":"Following a policy would harm this patient. Action?","a":"Act in their interest, record the reasoning, report the mismatch","d":"A policy is written for the general case.","k":"action","u":"\u0001Documenting an objection while complying\u0002 delivers the harm and records that you saw it coming.","s":"policy-harm"},{"q":"You carry out an instruction you believed was wrong. Your position?","a":"You remain accountable for your own action","d":"Following an instruction does not transfer it.","k":"rule","u":"\u0001A professional register\u0002 has no seniority exemption.","s":"followed-instruction"},{"q":"A provider asks you to perform a procedure you have not been assessed in. Action?","a":"Decline, say why, and find another route for the patient","d":"The need does not disappear.","k":"action","u":"\u0001Supervision\u0002 is not the same as training and assessment, so it does not rescue the request.","s":"outside-scope"},{"q":"A new guideline changes a technique you have used for years. Obligation?","a":"Change your practice to the current guideline","d":"Accountability is to present evidence, not habit.","k":"rule","u":"\u0001A lagging local policy\u0002 does not license superseded practice once you know the guideline changed.","s":"guideline-change"},{"q":"Can personal experience outweigh guideline evidence?","a":"No; a case series is not that kind of evidence","d":"Experience feels compelling.","k":"trap","u":"\u0001What has worked for you\u0002 is not evidence of the kind a guideline is built on.","s":"personal-experience"},{"q":"A patient asks you not to tell their family the diagnosis. Response?","a":"Respect it and make sure the team knows","d":"So nobody discloses in good faith.","k":"action","u":"\u0001Telling the family that something is withheld\u0002 is itself a partial disclosure.","s":"dont-tell-family"},{"q":"A patient offers you a significant sum of money. Response?","a":"Decline warmly, explain, suggest an acceptable alternative","d":"Honors the gratitude without accepting the gift.","k":"action","u":"\u0001Accepting and declaring afterwards\u0002 puts avoiding awkwardness ahead of the boundary.","s":"gift"},{"q":"You are offered paid work by a supplier used on your unit. Action?","a":"Declare it before accepting","d":"Conflicts are managed by being declared.","k":"action","u":"\u0001Declaring only when challenged\u0002 defeats the purpose of transparency.","s":"conflict-interest"},{"q":"A patient asks whether they should join a clinical trial. Role?","a":"Surface their questions and route them to the research team","d":"Without steering the decision.","k":"action","u":"\u0001Encouraging participation\u0002 introduces pressure into a decision that must be voluntary.","s":"trial-question"},{"q":"What makes reflective practice useful rather than a requirement?","a":"That it changes something in practice","d":"Honesty and timeliness improve the account.","k":"rule","u":"\u0001An account that changes nothing\u0002 is a record of thinking rather than learning.","s":"reflection-useful"},{"q":"A colleague is distressed after a serious error. What does the evidence support?","a":"Supporting them while examining the system","d":"Errors usually reflect the conditions people work in.","k":"rule","u":"\u0001Removing someone automatically\u0002 treats distress as evidence of unfitness.","s":"second-victim"}]},{"cat":"cardio","title":"Cardiovascular","hue":"crimson","cards":[{"q":"Chest pain worse lying flat and eased sitting forward. What is it?","a":"Pericarditis","d":"One of the few chest pains with a reliable postural pattern.","k":"pattern","u":"Reflux is also worse flat, and it is not \u0001relieved by leaning forward\u0002.","s":"pericarditic"},{"q":"Which chest pain is not relieved by changing position?","a":"Ischemic pain","d":"The absence of positional change is the useful part.","k":"pattern","u":"\u0001Position-independence\u0002 is what separates ischemic pain from the common mimics.","s":"ischemic-pattern"},{"q":"What does a raised troponin indicate?","a":"Myocardial injury, not its cause","d":"It rises in sepsis, kidney disease, arrhythmia and embolism too.","k":"rule","u":"Equating any elevation with infarction is the specific misreading, because \u0001troponin\u0002 marks injury rather than mechanism.","s":"troponin-meaning"},{"q":"Does resolved chest pain exclude myocardial injury?","a":"No","d":"Troponin reflects injury that has already happened.","k":"trap","u":"\u0001Pain settling\u0002 is reassuring to everyone and says nothing about damage already done.","s":"resolved-pain"},{"q":"What does a narrowing pulse pressure with tachycardia indicate?","a":"Compensated shock","d":"The systolic is being held by vasoconstriction.","k":"pattern","u":"\u0001The gap between systolic and diastolic\u0002 closes before the pressure falls.","s":"pulse-pressure"},{"q":"Why is a normal systolic reassuring and wrong in a young trauma patient?","a":"The pressure falls late and abruptly","d":"Compensation holds it until it fails.","k":"trap","u":"\u0001A young patient\u0002 maintains their pressure right up to the point they do not.","s":"young-compensation"},{"q":"A patient with heart failure gains 2.3 kg in three days. What is it?","a":"Retained fluid","d":"Tissue cannot be laid down at that rate.","k":"rule","u":"\u0001Rapid weight change\u0002 is the earliest dependable sign of decompensation.","s":"hf-weight"},{"q":"An irregular pulse at 150 with light-headedness. Priority?","a":"Twelve-lead electrocardiogram and urgent escalation","d":"Symptoms make it urgent.","k":"action","u":"\u0001An arrhythmia with symptoms of compromise\u0002 is escalated rather than monitored at intervals.","s":"af-symptomatic"},{"q":"A patient asks why they need an anticoagulant when they feel well. Answer?","a":"It treats a stroke risk independent of symptoms","d":"The question reveals the assumption that treatment tracks symptoms.","k":"teaching","u":"Explaining \u0001how clots form\u0002 is accurate and answers a different question.","s":"af-anticoag"},{"q":"Flat line on the monitor, patient sitting up talking. First?","a":"Check the patient, then the leads","d":"A talking patient has a cardiac output.","k":"action","u":"Calling a resuscitation team treats \u0001the screen\u0002 as the patient.","s":"flat-line"},{"q":"Priority assessment after radial artery access?","a":"The puncture site and perfusion of the hand","d":"Color, warmth, sensation.","k":"action","u":"\u0001Bleeding and distal ischemia\u0002 are the two access-specific risks.","s":"radial-access"},{"q":"Priority assessment after femoral arterial access?","a":"The site plus distal pulses and limb perfusion","d":"Same two risks, different limb.","k":"action","u":"\u0001Blood pressure\u0002 changes only after the site has been bleeding for some time.","s":"femoral-access"},{"q":"When does contrast nephropathy appear?","a":"Over hours to days","d":"Not in the first hour after a procedure.","k":"rule","u":"\u0001Contrast-related injury\u0002 unfolds too slowly to be the priority immediately post-procedure.","s":"contrast-timing"},{"q":"A newly started antihypertensive and dizziness on standing. Action?","a":"Measure lying and standing pressures, add falls precautions, report","d":"The measurement produces the evidence.","k":"action","u":"Advice to rise slowly is correct and leaves \u0001the drop unquantified\u0002.","s":"new-antihypertensive"},{"q":"Pain out of proportion in a pale cool limb after surgery. What is it?","a":"Compromised perfusion or compartment syndrome","d":"Escalate immediately.","k":"emergency","u":"\u0001Pain out of proportion\u0002 is the characteristic early sign, before pulses change.","s":"limb-ischemia"},{"q":"When do pedal pulses disappear in limb ischemia?","a":"Late","d":"Which is why they are a poor gate on escalating.","k":"trap","u":"\u0001Present pulses\u0002 do not reassure in a limb with disproportionate pain.","s":"pulses-late"},{"q":"A patient asks when they can return to normal activity after an infarction. Response?","a":"Find out what normal activity means to them","d":"Work, driving, sex and stairs differ by person.","k":"teaching","u":"\u0001General timescales\u0002 are accurate and leave the patient translating them alone.","s":"post-mi-activity"},{"q":"What does symptom-guided pacing advice miss on its own?","a":"It hands the judgment back to the person who asked","d":"Sound advice, incomplete as an answer.","k":"trap","u":"\u0001Being guided by symptoms\u0002 is good general advice and not the guidance they requested.","s":"symptom-guided"},{"q":"Three days after hip replacement: sudden breathlessness with pleuritic pain. What?","a":"Pulmonary embolism","d":"Recent lower limb surgery is a major risk factor.","k":"pattern","u":"\u0001Suddenness with pleuritic pain\u0002 separates it from pneumonia and atelectasis, which build gradually.","s":"pe-pattern"},{"q":"Which postoperative respiratory problems build gradually?","a":"Pneumonia and atelectasis","d":"With fever and sputum, or reduced expansion.","k":"pattern","u":"\u0001A gradual build\u0002 is what distinguishes them from an embolism.","s":"gradual-resp"},{"q":"Where do most inpatient falls happen?","a":"On the way to the toilet","d":"Or under sedating medication.","k":"rule","u":"\u0001Toileting and medication\u0002 are where falls prevention actually works.","s":"falls-toilet"},{"q":"Does a falls risk identifier reduce falls?","a":"It raises awareness without changing the cause","d":"Widely used.","k":"trap","u":"\u0001Marking a patient as at risk\u0002 changes nothing about why they get up.","s":"falls-identifier"},{"q":"A patient on multiple antihypertensives is hypotensive. Can the nurse withhold one?","a":"No; selecting which is a prescribing decision","d":"Withholding may well be the outcome.","k":"rule","u":"\u0001Choosing which of three drugs to omit\u0002 is exactly what the review exists to decide.","s":"withhold-which"},{"q":"Which cardiac complication does a nurse monitor for after coronary instrumentation?","a":"Arrhythmia","d":"Real, and less frequent than access-site problems.","k":"rule","u":"\u0001Continuous monitoring\u0002 is in place and does not displace inspecting the site.","s":"post-cath-arrhythmia"},{"q":"What is the fingerprint of hypovolemia in a young adult?","a":"Tachycardia with a narrowed pulse pressure","d":"Before any fall in systolic.","k":"pattern","u":"\u0001Reading the pulse pressure first\u0002 is what catches it in time.","s":"hypovolemia-young"},{"q":"What raises the heart rate postoperatively besides bleeding?","a":"Pain and the stress response","d":"Both explain a smaller rise.","k":"trap","u":"\u0001Attributing a marked tachycardia to pain\u0002 is how postoperative bleeding gets missed overnight.","s":"postop-tachycardia"}]},{"cat":"resp","title":"Respiratory","hue":"sky","cards":[{"q":"A hyperventilating asthmatic now has a normal carbon dioxide. What is it?","a":"Exhaustion and impending respiratory failure","d":"The value passes through normal on its way up.","k":"pattern","u":"A patient working that hard should be \u0001blowing the carbon dioxide down\u0002, so normal means the work is failing.","s":"normalizing-co2"},{"q":"Why does effective asthma treatment not look like a normalizing gas alone?","a":"It comes with visible improvement in the patient","d":"The stem gives you a number and no improvement.","k":"trap","u":"\u0001Treatment working\u0002 shows in the patient as well as in the gas.","s":"treatment-vs-number"},{"q":"Stridor two hours after the operating room. First action?","a":"Summon emergency help","d":"The airway is already narrowed.","k":"emergency","u":"\u0001Positioning, oxygen and nebulized treatment\u0002 all have a place alongside and none of them comes first.","s":"post-op-stridor"},{"q":"A breathless tracheostomy patient; suction catheter will not pass. What?","a":"Obstruction or displacement of the tube","d":"An immediate airway emergency.","k":"emergency","u":"\u0001The catheter not passing\u0002 is the finding that localizes the problem to the tube.","s":"trache-emergency"},{"q":"Which respiratory observation moves before all others?","a":"Respiratory rate","d":"Before pulse, pressure and conscious level.","k":"rule","u":"\u0001A rate rising from 16 to 24\u0002 with everything else unchanged is the signal, not a reason to watch.","s":"rate-first"},{"q":"Why is saturation maintained while a patient tires?","a":"The increased work of breathing holds it up","d":"Until compensation fails.","k":"rule","u":"Waiting for \u0001saturation\u0002 to fall means waiting for that failure.","s":"sat-maintained"},{"q":"A COPD target of 88 to 92 percent and a reading of 97. Action?","a":"Titrate the oxygen down and reassess promptly","d":"A target range has a ceiling.","k":"action","u":"\u0001Leaving it\u0002 because more oxygen feels safer is the error this tests.","s":"copd-target"},{"q":"Is 'lowest flow the patient tolerates' the oxygen rule?","a":"No; the prescribed target range is","d":"Both directions matter.","k":"trap","u":"\u0001The target range\u0002 is the instruction rather than the patient's tolerance.","s":"lowest-flow-trap"},{"q":"Why can a breathless patient have a saturation of 99 percent?","a":"Saturation measures oxygenation, not ventilation or work","d":"They may be tiring or metabolically distressed.","k":"rule","u":"\u0001A normal saturation\u0002 does not exclude a respiratory problem.","s":"sat-not-ventilation"},{"q":"A breathless patient leans forward with arms supported. Action?","a":"Support that position","d":"It fixes the shoulder girdle for the accessory muscles.","k":"action","u":"\u0001The position they found themselves\u0002 is better evidence than the unit's default.","s":"tripod"},{"q":"What is the first response to breathlessness at the end of life?","a":"Sit them upright and stay with them","d":"Fear and breathlessness drive each other.","k":"action","u":"\u0001Presence\u0002 is the part a frightened patient cannot get from a drug.","s":"eol-breathless"},{"q":"Does oxygen relieve breathlessness in a patient who is not hypoxemic?","a":"It does not; oxygen treats a low saturation","d":"Breathlessness and hypoxia are different problems.","k":"trap","u":"\u0001Oxygen\u0002 treats a low saturation rather than the sensation of breathlessness.","s":"oxygen-not-dyspnea"},{"q":"New continuous bubbling in a water seal. What is it?","a":"An air leak","d":"Trace it from the insertion site along the tubing.","k":"action","u":"\u0001Intermittent bubbling\u0002 during evacuation is expected; newly continuous bubbling is not.","s":"water-seal"},{"q":"Which aspiration risk combination is highest?","a":"Reduced consciousness, being fed, lying flat","d":"Three risks at once.","k":"rule","u":"\u0001Risk stacks\u0002, so one factor with compensating protection is not the highest-risk patient.","s":"aspiration-stack"},{"q":"A patient coughs during meals. What does that show?","a":"The protective reflex is working","d":"A sign warranting swallow assessment, not a failure.","k":"rule","u":"\u0001Coughing\u0002 is the defense operating rather than evidence it has failed.","s":"cough-protective"},{"q":"A patient awaits a swallow assessment and asks for a drink. Action?","a":"Keep them nil by mouth, explain, and chase the assessment","d":"The nursing part is the explanation and the chasing.","k":"action","u":"\u0001Shortening the wait\u0002 is as much the nurse's job as enforcing the restriction.","s":"awaiting-swallow"},{"q":"Are small sips of water the safe option before a swallow assessment?","a":"No; thin liquids are hardest to control","d":"The intuitive answer and the wrong one.","k":"trap","u":"\u0001Thin fluids\u0002 are the most difficult consistency for an unsafe swallow.","s":"water-not-safe"},{"q":"Are thickened fluids a precaution to choose before assessment?","a":"No; the consistency is prescribed after it","d":"Safer for many dysphagic patients.","k":"trap","u":"\u0001A prescribed consistency\u0002 follows assessment rather than substituting for it.","s":"thickened-after"},{"q":"What limits the duration of a suction pass?","a":"It removes air as well as secretions","d":"Causing hypoxia while it continues.","k":"rule","u":"\u0001A prolonged pass\u0002 produces the hypoxia it was meant to relieve.","s":"suction-duration"},{"q":"A respiratory therapist reports poor inhaler technique. Nursing contribution?","a":"Reinforce at each dose and report unaided technique","d":"They teach once; you are there for every dose.","k":"action","u":"\u0001Reinforcement between sessions\u0002 is where the teaching holds or does not.","s":"inhaler-technique"},{"q":"A patient refuses a nebulized bronchodilator saying it makes them shaky. Response?","a":"Acknowledge the tremor as real and report it for review","d":"Tremor is a recognized beta agonist effect.","k":"action","u":"\u0001Naming the effect accurately\u0002 is what lets the patient weigh it and the prescriber adjust.","s":"nebulizer-refusal"},{"q":"A COPD patient's nurse is asked to titrate within the prescribed range. Who decides?","a":"The nurse; it is a nursing action","d":"Within the prescription.","k":"rule","u":"\u0001Titrating within a prescribed range\u0002 does not need a prescriber each time.","s":"titrate-nursing"},{"q":"What does an obstruction in a chest drain show as?","a":"Reduced drainage and lost tidal movement","d":"Rather than more bubbling.","k":"pattern","u":"\u0001A blocked drain\u0002 goes quiet rather than noisy.","s":"drain-blocked"},{"q":"What explains breathlessness and confusion after a femoral fracture?","a":"Fat embolism","d":"The neurological component separates it from thromboembolism.","k":"pattern","u":"\u0001Confusion with breathlessness\u0002 a day or two after a long bone fracture is the recognized picture.","s":"fat-embolism"},{"q":"Does opioid toxicity cause breathlessness?","a":"No; it slows the respiratory rate","d":"A different presentation entirely.","k":"trap","u":"\u0001A falling rate with sedation\u0002 is opioid toxicity, not a breathless patient.","s":"opioid-vs-breathless"}]},{"cat":"abbrev","title":"Abbreviations","hue":"slate","cards":[{"q":"ABG","a":"Arterial blood gas","d":"A sample taken from an artery to measure pH, carbon dioxide, oxygen and bicarbonate.","k":"abbreviation","u":"The \u0001ABG\u0002 is read in order: pH first, then carbon dioxide, then bicarbonate.","s":"abg"},{"q":"AKI","a":"Acute kidney injury","d":"A sudden reduction in kidney function, recognized by a rising creatinine and falling output.","k":"abbreviation","u":"Hypoperfusion, nephrotoxins and obstruction are the three causes of \u0001AKI\u0002 to think about on a ward.","s":"aki"},{"q":"ANCC","a":"American Nurses Credentialing Center","d":"The body that awards the MEDSURG-BC credential.","k":"abbreviation","u":"The \u0001ANCC\u0002 blueprint has three domains, weighted 39, 40 and 21 percent.","s":"ancc"},{"q":"BUN","a":"Blood urea nitrogen","d":"A nitrogen measure that rises in kidney impairment and in dehydration.","k":"abbreviation","u":"A rising \u0001BUN\u0002 alongside creatinine supports kidney injury rather than dehydration alone.","s":"bun"},{"q":"CAUTI","a":"Catheter-associated urinary tract infection","d":"Infection related to an indwelling urinary catheter; risk rises with duration.","k":"abbreviation","u":"Removing the catheter as soon as it is no longer needed is the single most effective step against \u0001CAUTI\u0002.","s":"cauti"},{"q":"CLABSI","a":"Central line-associated bloodstream infection","d":"Bloodstream infection related to a central venous catheter.","k":"abbreviation","u":"An unexplained fever in a patient with a central line raises \u0001CLABSI\u0002 and calls for paired cultures.","s":"clabsi"},{"q":"CMSRN","a":"Certified Medical-Surgical Registered Nurse","d":"The credential awarded by MSNCB, with five blueprint domains.","k":"abbreviation","u":"The \u0001CMSRN\u0002 paper puts 21 percent of its weight on teamwork and collaboration.","s":"cmsrn"},{"q":"COPD","a":"Chronic obstructive pulmonary disease","d":"Chronic airflow limitation; some patients have a reduced oxygen saturation target.","k":"abbreviation","u":"A prescribed target of 88 to 92 percent in \u0001COPD\u0002 is a ceiling as well as a floor.","s":"copd"},{"q":"DKA","a":"Diabetic ketoacidosis","d":"A metabolic emergency from insufficient insulin, with hyperglycemia and ketosis.","k":"abbreviation","u":"A patient who stops their insulin because they cannot face food is the one who presents in \u0001DKA\u0002.","s":"dka"},{"q":"DVT","a":"Deep vein thrombosis","d":"A clot in a deep vein, usually of the leg, which may embolize.","k":"abbreviation","u":"Recent lower limb surgery is a major risk factor for \u0001DVT\u0002 and for pulmonary embolism.","s":"dvt"},{"q":"EWS","a":"Early warning score","d":"A composite of observations used to detect deterioration before it becomes obvious.","k":"abbreviation","u":"A rising \u0001EWS\u0002 across three consecutive sets is the signal rather than a measurement error.","s":"ews"},{"q":"INR","a":"International normalized ratio","d":"A standardized measure of clotting time, used to monitor some anticoagulants.","k":"abbreviation","u":"A therapeutic \u0001INR\u0002 does not exclude bleeding in a patient with a new severe headache.","s":"inr"},{"q":"MAR","a":"Medication administration record","d":"The record signed to assert that a dose was given.","k":"abbreviation","u":"Signing the \u0001MAR\u0002 asserts that you personally gave this drug at this time.","s":"mar"},{"q":"MSNCB","a":"Medical-Surgical Nursing Certification Board","d":"The body that awards the CMSRN credential.","k":"abbreviation","u":"\u0001MSNCB\u0002 publishes five domain percentages but no item count per domain.","s":"msncb"},{"q":"NPO","a":"Nil per os, nothing by mouth","d":"A status prohibiting oral intake, usually before a procedure.","k":"abbreviation","u":"Four days \u0001NPO\u0002 through repeated postponement is an accumulating nutritional deficit.","s":"npo"},{"q":"NSAID","a":"Non-steroidal anti-inflammatory drug","d":"An analgesic class carrying bleeding and kidney risks.","k":"abbreviation","u":"An \u0001NSAID\u0002 is among the nephrotoxins worth reviewing when kidney function falls.","s":"nsaid"},{"q":"PCA","a":"Patient-controlled analgesia","d":"A pump allowing the patient to self-administer bolus doses within set limits.","k":"abbreviation","u":"Sedation scoring matters as much on \u0001PCA\u0002 as on any other opioid route.","s":"pca"},{"q":"PE","a":"Pulmonary embolism","d":"Obstruction of pulmonary arterial flow, usually by an embolized clot.","k":"abbreviation","u":"Sudden breathlessness with pleuritic pain after lower limb surgery suggests \u0001PE\u0002.","s":"pe"},{"q":"PPE","a":"Personal protective equipment","d":"Gloves, aprons, gowns, masks and eye protection.","k":"abbreviation","u":"Cytotoxic excreta need facility protocol and \u0001PPE\u0002 for days after the infusion finishes.","s":"ppe"},{"q":"PRN","a":"Pro re nata, as required","d":"A medication given when needed rather than on a schedule.","k":"abbreviation","u":"Frequent \u0001PRN\u0002 analgesia requests mean the regular dose needs reviewing.","s":"prn"},{"q":"SBAR","a":"Situation, Background, Assessment, Recommendation","d":"A structure for escalation calls.","k":"abbreviation","u":"The recommendation is the part of \u0001SBAR\u0002 most often left out, and it is what the listener acts on.","s":"sbar"},{"q":"TPN","a":"Total parenteral nutrition","d":"Nutrition delivered intravenously when the gut cannot be used.","k":"abbreviation","u":"Starting \u0001TPN\u0002 after prolonged poor intake carries a refeeding risk, particularly phosphate.","s":"tpn"},{"q":"UAP","a":"Unlicensed assistive personnel","d":"Staff to whom tasks, but never judgment, may be delegated.","k":"abbreviation","u":"Delegating observations to \u0001UAP\u0002 requires giving the value at which to report immediately.","s":"uap"},{"q":"VTE","a":"Venous thromboembolism","d":"Deep vein thrombosis and pulmonary embolism together.","k":"abbreviation","u":"Mechanical and pharmacological prophylaxis both reduce \u0001VTE\u0002, and stockings only work if worn.","s":"vte"}]}];
+  var HUES = {"brand":{"deep":"#123f55","mid":"#1b5f80","pale":"#eef3f6","ink":"#0e3346"}};
+  var KEY = "medsurg-cmsrn-recall-v1";
+  var OLDKEY = "medsurg-cmsrn-recall-v0";
+  // A card may only be mastered after it has survived a gap. Twelve hours
+  // lets an evening session and a morning session count, which is how
+  // someone preparing over two weeks actually studies, while making it
+  // impossible to reach "Mastered" by answering the same card twice in a
+  // minute. Without the gap the word means nothing, and in exam prep a
+  // false sense of mastery is the actual harm.
+  var MASTER_GAP_MS = 12 * 60 * 60 * 1000;
+  var TOTAL = 310;
+  var DECK_FP = "CB2C287";
+  var M0 = "\u0001", M1 = "\u0002";
+
+  // Per card: {s: 1 learning | 2 reviewing | 3 mastered, t: when it
+  // reached that state}. Absent means new.
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (raw) return raw;
+    // Carry over the older format, which stored a bare state number with no
+    // timestamp. t:0 reads as "long ago", so a card already at reviewing is
+    // eligible to master straight away rather than being set back.
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(OLDKEY)); } catch (e) {}
+    if (!old) return {};
+    var out = {};
+    for (var k in old) {
+      if (Object.prototype.hasOwnProperty.call(old, k)) {
+        out[k] = { s: Number(old[k]) || 0, t: 0 };
+      }
+    }
+    return out;
+  }
+  function save(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var st = load(), storageWorks = false;
+  try {
+    localStorage.setItem(KEY + "-t", "1");
+    localStorage.removeItem(KEY + "-t");
+    storageWorks = true;
+  } catch (e) {}
+
+  function el(id) { return document.getElementById(id); }
+  var home = el("home"), study = el("study"), finished = el("finished");
+  var queue = [], missed = [], current = null, gi = 0, flipped = false;
+  var roundSize = 0;
+
+  if (storageWorks) el("reset-wrap").className = "";
+  // Someone opening this for the first time should meet the instructions
+  // rather than have to go looking for them; someone returning wants the
+  // group list, so it folds away once there is progress.
+  var started = false;
+  for (var _k in st) {
+    if (Object.prototype.hasOwnProperty.call(st, _k)) { started = true; break; }
+  }
+  if (!started) el("howto").setAttribute("open", "");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+  }
+  // Escape first, then swap the build-time markers for tags, so no term can
+  // inject markup through the usage sentence.
+  function useHtml(s) {
+    return esc(s).split(M0).join("<b>").split(M1).join("</b>");
+  }
+  function hue(g) { return HUES.brand; }
+
+
+  function key(g, c) { return g.cat + "|" + c.s; }
+  function recOf(g, c) {
+    var r = st[key(g, c)];
+    if (!r) return { s: 0, t: 0 };
+    if (typeof r === "number") return { s: r, t: 0 };   // defensive
+    return r;
+  }
+  function stateOf(g, c) { return recOf(g, c).s; }
+  // A reviewing card is "ripe" once the gap has passed.
+  function ripe(g, c) {
+    var r = recOf(g, c);
+    return r.s === 2 && (Date.now() - r.t) >= MASTER_GAP_MS;
+  }
+  function waiting(g) {
+    var n = 0;
+    g.cards.forEach(function (c) {
+      var r = recOf(g, c);
+      if (r.s === 2 && (Date.now() - r.t) < MASTER_GAP_MS) n++;
+    });
+    return n;
+  }
+
+  function tally(gs) {
+    var t = { 1: 0, 2: 0, 3: 0, n: 0 };
+    gs.forEach(function (g) {
+      g.cards.forEach(function (c) {
+        var s = stateOf(g, c);
+        t.n++;
+        if (s) t[s]++;
+      });
+    });
+    return t;
+  }
+
+  var METERS = [
+    ["m-master", 3, "You have mastered"],
+    ["m-review", 2, "You are reviewing"],
+    ["m-learn", 1, "You are learning"]
+  ];
+  function meterHtml(t) {
+    return METERS.map(function (m) {
+      var v = t[m[1]], pct = t.n ? Math.round(v / t.n * 100) : 0;
+      var w = v > 0 ? Math.max(pct, 2) : 0;
+      return '<div class="meter ' + m[0] + '">'
+        + '<div class="lab">' + m[2] + ' <b>&nbsp;' + v.toLocaleString() + '</b> of ' + t.n.toLocaleString()
+        + ' <span>' + pct + '%</span></div>'
+        + '<div class="track"><i style="width:' + w + '%"></i></div></div>';
+    }).join("");
+  }
+
+  function renderGroups() {
+    el("meters").innerHTML = meterHtml(tally(GROUPS));
+    var out = "";
+    for (var i = 0; i < GROUPS.length; i++) {
+      var g = GROUPS[i], h = hue(g), t = tally([g]);
+      var dots = "";
+      [[3, "var(--master)"], [2, "var(--review)"], [1, "var(--learn)"]]
+        .forEach(function (d) {
+          if (t[d[0]]) dots += '<i style="background:' + d[1] + '"></i>';
+        });
+      out += '<button class="grp" data-i="' + i + '" style="--g:' + h.mid + '">'
+           + '<span class="t">' + esc(g.title) + '</span>'
+           + '<span class="dots">' + dots + '</span>'
+           + '<span class="n">' + g.cards.length + '</span></button>';
+    }
+    el("groups").innerHTML = out;
+    var btns = el("groups").getElementsByClassName("grp");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = (function (n) {
+        return function () { start(n); };
+      })(Number(btns[j].getAttribute("data-i")));
+    }
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function start(n) {
+    gi = n;
+    var g = GROUPS[n];
+    // Anything not yet mastered comes round again; if the group is finished,
+    // run the whole thing as revision.
+    queue = shuffle(g.cards.filter(function (c) { return stateOf(g, c) < 3; }));
+    if (!queue.length) queue = shuffle(g.cards.slice());
+    missed = [];
+    // Cards still to clear in this round. A group part-way through has
+    // fewer than its full card count, because mastered cards are not
+    // re-queued, so the denominator is the round rather than the group.
+    roundSize = queue.length;
+    home.className = "hide";
+    finished.className = "hide";
+    study.className = "";
+    el("keys").className = "keys";
+    next();
+  }
+
+  var BADGE = { 0: "New card", 1: "Learning", 2: "Reviewing", 3: "Mastered" };
+
+  function next() {
+    if (!queue.length) {
+      if (missed.length) { queue = shuffle(missed); missed = []; }
+      else return finish();
+    }
+    current = queue.shift();
+    flipped = false;
+    var g = GROUPS[gi];
+    el("card").className = "face front";
+    el("inner").innerHTML =
+      '<div class="top"><span class="tag">' + esc(g.title) + '</span>'
+      + '<span class="badge">' + BADGE[stateOf(g, current)] + '</span></div>'
+      + '<div class="q">' + esc(current.q) + '</div>'
+      + '<div class="tap">Tap to see meaning &rarr;</div>';
+    el("acts").className = "acts hide";
+    // Count cards CLEARED, not cards shown. A card answered "I didn't know
+    // this" goes back into the round, so counting appearances runs past the
+    // group size -- 13 / 9 on a nine-card group.
+    var left = queue.length + missed.length + 1;
+    // Say what the number counts. Unlabeled, it sits still while the
+    // reader works through missed cards and reads as broken.
+    el("count").textContent = (roundSize - left) + " of " + roundSize
+      + " cleared";
+  }
+
+  function flip() {
+    if (flipped) return;
+    flipped = true;
+    el("card").className = "face back-face";
+    var def = current.d
+      ? '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.d) + '</p>'
+      : '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.a) + '</p>';
+    var answer = current.d
+      ? '<div class="head"><span class="a">' + esc(current.a) + '</span>'
+        + speakBtn() + '</div>'
+      : '<div class="head"><span class="a">' + esc(current.s) + '</span>'
+        + speakBtn() + '</div>';
+    el("inner").innerHTML = answer + def
+      + '<p class="use">' + useHtml(current.u) + '</p>';
+    var sb = el("inner").querySelector(".speak");
+    if (sb) sb.onclick = function (e) {
+      e.stopPropagation();
+      // Say what the headline shows, never the stored id. The id is a
+      // progress key: where two cards in a group share an answer the
+      // deduper appends a word from the prompt, so "No" is stored as
+      // "No, device" and was being read aloud that way.
+      say(current.d ? current.a : current.s);
+    };
+    el("acts").className = "acts";
+  }
+
+  // The browser's own speech synthesis: local, no network, and absent in
+  // some browsers, so the control only appears where it will work.
+  var canSpeak = typeof window.speechSynthesis !== "undefined"
+    && typeof window.SpeechSynthesisUtterance !== "undefined";
+  function speakBtn() {
+    return canSpeak ? '<button class="speak" title="Pronounce" '
+      + 'aria-label="Pronounce"><svg width="19" height="19" '
+      + 'viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+      + '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8'
+      + 'c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 '
+      + '6.7v2.1c4-1 7-4.6 7-8.8s-3-7.8-7-8.8z"/></svg></button>' : '';
+  }
+  function say(text) {
+    if (!canSpeak) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function mark(knew) {
+    var g = GROUPS[gi], k = key(g, current), r = recOf(g, current);
+    if (knew) {
+      if (r.s >= 2) {
+        // Reviewing. Master it only if the gap has passed; otherwise leave
+        // it reviewing AND keep the original timestamp, so answering it
+        // again today does not restart the clock.
+        st[k] = ripe(g, current)
+          ? { s: 3, t: Date.now() }
+          : { s: 2, t: r.t };
+      } else {
+        st[k] = { s: 2, t: Date.now() };   // new or learning -> reviewing
+      }
+    } else {
+      st[k] = { s: 1, t: Date.now() };     // back to learning, from any state
+      missed.push(current);
+    }
+    save(st);
+    next();
+  }
+
+  function finish() {
+    var g = GROUPS[gi];
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "";
+    var t = tally([g]);
+    el("done-h").textContent = g.title + " complete";
+    // Say why nothing mastered, when nothing did. A reader who answers
+    // every card correctly and is told "0 of 9 mastered" with no
+    // explanation concludes the deck is broken.
+    var w = waiting(g);
+    el("done-p").textContent = t[3] + " of " + t.n + " mastered."
+      + (w ? " " + w + (w === 1 ? " card is" : " cards are")
+             + " ready to master tomorrow — a card has to survive a gap "
+             + "before it counts as known, so come back and run the group "
+             + "again."
+           : " What survives a gap is what you actually know, so run the "
+             + "group again tomorrow.");
+    el("done-meters").innerHTML = meterHtml(t);
+    renderGroups();
+  }
+
+  function goHome() {
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "hide";
+    home.className = "";
+    renderGroups();
+  }
+
+  // ---- moving progress between devices -------------------------------
+  // There is no server here. The page is a single file that can sit on any
+  // static host, which is what keeps it free of accounts and installs, and
+  // it is also why nothing syncs by itself. A transfer code is the honest
+  // way to cross devices without any of that: two bits per card, packed
+  // positionally in deck order, base64, with the deck fingerprint on the
+  // front so a code from a different deck is refused rather than applied
+  // to the wrong cards.
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function allCards() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.cards.forEach(function (c) { out.push([g, c]); });
+    });
+    return out;
+  }
+
+  function exportCode() {
+    var cards = allCards(), bits = [], i;
+    for (i = 0; i < cards.length; i++) {
+      bits.push(stateOf(cards[i][0], cards[i][1]) & 3);
+    }
+    var out = "";
+    for (i = 0; i < bits.length; i += 3) {
+      // three cards (6 bits) per base64 character
+      var v = (bits[i] << 4) | ((bits[i + 1] || 0) << 2) | (bits[i + 2] || 0);
+      out += B64.charAt(v);
+    }
+    return "MEDSURGCERTIFICATION1." + DECK_FP + "." + out + "." + checksum(out);
+  }
+
+  // A code gets copied, pasted and sometimes sent through an app that
+  // wraps or truncates it. Without a checksum a damaged body applies
+  // silently and writes the wrong stage onto the wrong cards, which is
+  // worse than refusing it.
+  function checksum(body) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < body.length; i++) {
+      h ^= body.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return B64.charAt((h >>> 18) & 63) + B64.charAt((h >>> 12) & 63)
+      + B64.charAt((h >>> 6) & 63) + B64.charAt(h & 63);
+  }
+
+  function importCode(text) {
+    var raw = String(text || "").replace(/s+/g, "");
+    var parts = raw.split(".");
+    if (parts.length !== 4 || parts[0] !== "MEDSURGCERTIFICATION1") {
+      return { ok: false, msg: "That does not look like a transfer code." };
+    }
+    if (parts[1] !== DECK_FP) {
+      return { ok: false, msg: "That code is from a different version of "
+        + "this deck, so it cannot be applied safely." };
+    }
+    var body = parts[2], cards = allCards(), i, n = 0;
+    if (body.length < Math.ceil(cards.length / 3)) {
+      return { ok: false, msg: "That code is incomplete — copy the "
+        + "whole of it, including the end." };
+    }
+    if (checksum(body) !== parts[3]) {
+      return { ok: false, msg: "That code is damaged — some of it was "
+        + "changed or lost in transit. Copy it again and paste the whole "
+        + "thing." };
+    }
+    var next = {};
+    for (i = 0; i < cards.length; i++) {
+      var v = B64.indexOf(body.charAt(Math.floor(i / 3)));
+      if (v < 0) {
+        return { ok: false, msg: "That code contains characters that are "
+          + "not part of it." };
+      }
+      var sh = 4 - (i % 3) * 2;
+      var st2 = (v >> sh) & 3;
+      if (st2) {
+        // t of 0 reads as long ago, so a Reviewing card is eligible to
+        // master at the next correct answer on this device.
+        next[key(cards[i][0], cards[i][1])] = { s: st2, t: 0 };
+        n++;
+      }
+    }
+    st = next;
+    save(st);
+    renderGroups();
+    return { ok: true, msg: n + " card" + (n === 1 ? "" : "s")
+      + " brought across. Your progress on this device has been replaced." };
+  }
+
+  function xferMsg(ok, text) {
+    var e = el("xfer-msg");
+    e.className = "xfer-msg " + (ok ? "ok" : "bad");
+    e.textContent = text;
+  }
+
+  el("xfer-open").onclick = function () {
+    var box = el("xfer");
+    var opening = box.className === "hide";
+    box.className = opening ? "" : "hide";
+    el("xfer-open").textContent = opening
+      ? "Hide transfer options" : "Move progress to another device";
+    if (opening) el("xfer-out").value = exportCode();
+  };
+  el("xfer-copy").onclick = function () {
+    var ta = el("xfer-out");
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    if (!done && navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        xferMsg(true, "Code copied.");
+      }, function () {
+        xferMsg(false, "Could not copy — select the code and copy it "
+          + "by hand.");
+      });
+      return;
+    }
+    xferMsg(done, done ? "Code copied."
+      : "Could not copy — select the code and copy it by hand.");
+  };
+  el("xfer-apply").onclick = function () {
+    var r = importCode(el("xfer-in").value);
+    xferMsg(r.ok, r.msg);
+    if (r.ok) el("xfer-in").value = "";
+  };
+
+  // ---- light and dark ------------------------------------------------
+  // Starts from whatever the device is set to, then remembers the reader's
+  // own choice. Kept separate from the progress key so that resetting
+  // progress does not also throw away the theme.
+  var TKEY = "medsurg-cmsrn-theme";
+  function systemDark() {
+    try {
+      return window.matchMedia
+        && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { return false; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    // The label used to read just "Light" or "Dark", which says neither
+    // which mode you are in nor which one the button gives you. It now
+    // names the mode you will get, which is the usual convention, and the
+    // accessible name and tooltip say so in words.
+    var target = t === "dark" ? "light" : "dark";
+    var btn = el("theme");
+    btn.textContent = target === "dark" ? "Dark mode" : "Light mode";
+    btn.setAttribute("title", "Switch to " + target + " mode");
+    btn.setAttribute("aria-label", "Switch to " + target + " mode");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#141a1f" : "#123f55");
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(TKEY); } catch (e) {}
+  applyTheme(saved || (systemDark() ? "dark" : "light"));
+  el("theme").onclick = function () {
+    var now = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "light" : "dark";
+    applyTheme(now);
+    try { localStorage.setItem(TKEY, now); } catch (e) {}
+  };
+
+  el("card").onclick = flip;
+  el("again").onclick = function (e) { e.stopPropagation(); mark(false); };
+  el("got").onclick = function (e) { e.stopPropagation(); mark(true); };
+  el("back").onclick = goHome;
+  el("done-back").onclick = goHome;
+  el("reset").onclick = function (e) {
+    e.preventDefault();
+    st = {};
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    renderGroups();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (study.className === "hide") return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+    else if (flipped && e.key === "1") mark(false);
+    else if (flipped && e.key === "2") mark(true);
+  });
+
+  renderGroups();
+})();
+</script>
+</body>
+</html>
