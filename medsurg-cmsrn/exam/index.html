@@ -157,7 +157,7 @@ kbd{font:inherit;font-size:.8em;border:1px solid var(--line);border-bottom-width
 <div id="bar" class="bar" hidden>
   <div class="inner">
     <span id="clock" class="clock">3:00:00</span>
-    <span id="counter" class="counter small muted">1 / 150</span>
+    <span class="counter small muted"><span id="counter">1 / 150</span><span id="pace"></span></span>
     <span class="row" style="gap:6px">
       <button id="navBtn" class="iconbtn" title="Question navigator" aria-label="Question navigator">&#9638;</button>
       <button id="quitBtn" class="iconbtn" title="Leave" aria-label="Leave">&#10005;</button>
@@ -330,6 +330,8 @@ kbd{font:inherit;font-size:.8em;border:1px solid var(--line);border-bottom-width
     </div>
     <p id="otherNote" class="tiny muted" style="margin:18px 0 0"></p>
 
+    <h2 style="margin-top:22px">What to read next</h2>
+    <div id="readNext" class="small"></div>
     <h2 style="margin-top:22px">Topics to revisit</h2>
     <div id="topicList"></div>
     <p id="topicNote" class="tiny muted"></p>
@@ -337,6 +339,7 @@ kbd{font:inherit;font-size:.8em;border:1px solid var(--line);border-bottom-width
     <hr>
     <div class="row">
       <button id="reviewWrongBtn" class="primary">Review what I got wrong</button>
+      <button id="redoBtn">Try the missed ones again</button>
       <button id="reviewBtn">Review every question</button>
       <button id="againBtn">Back to the menu</button>
     </div>
@@ -429,6 +432,7 @@ function planOf(cred){
 const MODES = {
   taster: {size:10,  minutes:0,   feedback:true,  label:'Taster',       keepScore:false},
   drill:  {size:20,  minutes:0,   feedback:true,  label:'Domain drill', keepScore:false},
+  redo:   {size:0,   minutes:0,   feedback:true,  label:'Missed questions', keepScore:false},
   half:   {size:75,  minutes:90,  feedback:false, label:'Half exam',   keepScore:true},
   full:   {size:150, minutes:180, feedback:false, label:'Full exam', keepScore:true},
 };
@@ -477,7 +481,10 @@ function drawPaper(seed, size, opts){
   };
 
   let picked = [];
-  if (opts.domain) {
+  if (opts.ids) {
+    const want = new Set(opts.ids);
+    picked = POOL.filter(p => want.has(p.i));
+  } else if (opts.domain) {
     picked = rank(source).slice(0, size);
   } else {
     const byDom = {};
@@ -512,7 +519,7 @@ function show(v){ views.forEach(x => $(x).hidden = (x !== v));
   $("bar").hidden = (v !== "vExam"); window.scrollTo(0,0); }
 
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({
-  seed:S.seed, size:S.size, mode:S.mode, domain:S.domain, avoid:[...S.avoid],
+  seed:S.seed, size:S.size, mode:S.mode, domain:S.domain, ids:S.ids, avoid:[...S.avoid],
   cred:S.cred, ans:S.ans, flags:S.flags, cur:S.cur, shown:S.shown,
   deadline:S.deadline, started:S.started, done:S.done,
   submittedAt:S.submittedAt, paperNo:S.paperNo
@@ -521,7 +528,7 @@ function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse
   catch(e){ return null } }
 function clearRun(){ try{ localStorage.removeItem(KEY) }catch(e){} }
 
-function begin(mode, domain){
+function begin(mode, domain, ids){
   const m = MODES[mode];
   const h = history();
   const cred = credential() || 'cmsrn';
@@ -533,8 +540,9 @@ function begin(mode, domain){
     ? (h.sittings || []).filter(s => MODES[s.mode] && MODES[s.mode].keepScore
                                      && (s.cred || 'cmsrn') === cred).length + 1
     : null;
-  S = { seed, size:m.size, mode, domain: domain || null, avoid, cred,
-        qs: drawPaper(seed, m.size, {domain, avoid, cred}),
+  const size = ids ? ids.length : m.size;
+  S = { seed, size, mode, domain: domain || null, ids: ids || null, avoid, cred,
+        qs: drawPaper(seed, size, {domain, avoid, cred, ids}),
         ans:{}, flags:{}, shown:{}, cur:0, started:Date.now(),
         deadline: m.minutes ? Date.now() + m.minutes*60000 : null,
         done:false, submittedAt:null, paperNo };
@@ -543,10 +551,10 @@ function begin(mode, domain){
 function restore(st){
   const m = MODES[st.mode] || MODES.full;
   const cred = st.cred || 'cmsrn';
-  S = { seed:st.seed, size:st.size, mode:st.mode, domain:st.domain, cred,
+  S = { seed:st.seed, size:st.size, mode:st.mode, domain:st.domain, ids:st.ids||null, cred,
         avoid: new Set(st.avoid || []),
         qs: drawPaper(st.seed, st.size,
-                      {domain:st.domain, avoid:new Set(st.avoid||[]), cred}),
+                      {domain:st.domain, avoid:new Set(st.avoid||[]), cred, ids:st.ids||null}),
         ans:st.ans||{}, flags:st.flags||{}, shown:st.shown||{}, cur:st.cur||0,
         started:st.started, deadline:st.deadline, done:!!st.done,
         submittedAt:st.submittedAt||null, paperNo:st.paperNo||null };
@@ -570,7 +578,12 @@ function tick(){
     c.textContent = fmt(left);
     c.className = "clock" + (left <= 300000 ? " crit" : left <= 900000 ? " warn" : "");
     if(left <= 0){ finish(true); return }
+    /* Where an even pace would have the reader now, against what is answered. */
+    const total = S.deadline - S.started, due = Math.floor(S.size * (total - left) / total);
+    const gap = Object.keys(S.ans).length - due;
+    $("pace").textContent = due < 5 ? "" : gap >= 0 ? " \u00b7 on pace" : " \u00b7 " + (-gap) + " behind pace";
   }
+  if(!S.deadline) $("pace").textContent = "";
   timer = setTimeout(tick, 1000);
 }
 
@@ -762,6 +775,18 @@ function results(){
     + "weights will not line up.";
   $(other).insertBefore($("otherNote"), $(other).firstChild);
 
+  /* The two domains with the most room for improvement, and where the book
+     covers them. Domains with fewer than three questions are left out. */
+  const CH = plan.key === 'ancc'
+    ? {I:'the clinical chapters (13 to 25), plus 3 and 11 for labs and fluids', II:'chapters 9, 18 and 28, plus the "Do first" panel in every clinical chapter', III:'chapters 7, 8, 12, 26, 27, 29 and 30'}
+    : {1:'chapters 6, 9, 11 and the clinical chapters (13 to 25)', 2:'chapters 7 and 30', 3:'chapters 8 and 28', 4:'chapters 26, 27 and 28', 5:'chapters 8, 12, 29 and 30'};
+  const weak = tally(q => plan.of(q), plan.domains).map((d,i) => ({...d, id:plan.domains[i].id}))
+    .filter(d => d.n >= 3 && d.ok < d.n).sort((a,b) => a.ok/a.n - b.ok/b.n).slice(0,2);
+  $("readNext").innerHTML = weak.length ? '<ul style="margin:0;padding-left:1.2em">' + weak.map(d =>
+      '<li><strong>' + esc(d.name) + '</strong> (' + d.ok + ' of ' + d.n + '): read ' + esc(CH[d.id]) + '.</li>').join('') + '</ul>'
+    : '<p class="muted">Nothing stands out. Read The 100 to Know Cold at the back of your book.</p>';
+  $("redoBtn").hidden = !S.qs.some(q => S.ans[q.i] !== q.k);
+
   /* A study list, not a statistic. Ranking topics by percentage needs several
      questions per topic; a paper drawn from this pool carries about one, so a
      ranked table was empty on essentially every sitting. */
@@ -952,6 +977,7 @@ $("flagBtn").addEventListener("click", () => {
   save(); renderQ();
 });
 $("reviewBtn").addEventListener("click", () => review(false));
+$("redoBtn").addEventListener("click", () => begin("redo", null, S.qs.filter(q => S.ans[q.i] !== q.k).map(q => q.i)));
 $("reviewWrongBtn").addEventListener("click", () => review(true));
 $("revBack").addEventListener("click", () => show("vDone"));
 $("againBtn").addEventListener("click", () => { clearRun(); startScreen() });
