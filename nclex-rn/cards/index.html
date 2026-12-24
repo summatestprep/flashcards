@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3a7a">
+<title>NCLEX-RN Rapid Recall &mdash; Summa Test Prep</title>
+<style>
+  :root {
+    /* Cool neutrals, not warm cream. One brand color. Three state
+       colors that mean something, in the order anyone already reads
+       them: red, amber, green. */
+    --ink:#101418; --mute:#5f6b75; --line:#ccd5dc; --bg:#e9edf0;
+    --card:#ffffff; --deep:#123f55; --mid:#1b5f80; --pale:#eef3f6;
+    --hueink:#0e3346;
+    --learn:#b3261e; --review:#9a6410; --master:#15663c;
+  }
+  /* Dark is a second set of chosen values, not an inversion of the light
+     one. Flipping a palette gives muddy mid-tones and loses the contrast
+     the state colors depend on, so each step here was picked against the
+     dark surface. */
+  html[data-theme="dark"] {
+    --ink:#e7edf2; --mute:#9aa8b4; --line:#2d3942; --bg:#141a1f;
+    --card:#1c242b; --deep:#4a9ec7; --mid:#6bb4d8; --pale:#1c242b;
+    --hueink:#8fc9e6;
+    --learn:#f08a84; --review:#e0ab54; --master:#6fcB94;
+  }
+  html[data-theme="dark"] .front { background:#17323f; border-color:#255064; }
+  html[data-theme="dark"] .meter .track { background:#2b353d; }
+  html[data-theme="dark"] .grp:active { background:#242e36; }
+  html[data-theme="dark"] .acts button { background:var(--card); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--ink);
+    font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+         "Helvetica Neue", Arial, sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap { max-width:660px; margin:0 auto; padding:22px 18px 44px; }
+
+  .masthead { display:flex; align-items:baseline; gap:9px;
+              border-bottom:2px solid var(--deep); padding-bottom:11px; }
+  .theme { margin-left:auto; font:inherit; font-size:12px; font-weight:650;
+           cursor:pointer; background:none; border:1px solid var(--line);
+           color:var(--mute); padding:5px 10px; border-radius:4px;
+           align-self:center; }
+  .theme:active { color:var(--ink); }
+  h1 { font-size:20px; margin:0; letter-spacing:-.01em; color:var(--deep); }
+  .pub { font-size:12.5px; color:var(--mute); margin:0; }
+  .sub { color:var(--mute); font-size:14px; margin:14px 0 18px; }
+  .sub b { color:var(--ink); font-weight:650; }
+
+  /* three-state progress, as on the home screen and after each group */
+  .meters { margin:0 0 22px; }
+  .meter { margin-bottom:11px; }
+  .meter .lab { font-size:13px; color:var(--mute); margin-bottom:4px;
+                display:flex; }
+  .meter .lab b { color:var(--ink); font-weight:650; margin-right:4px; }
+  .meter .lab span { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .meter .track { height:8px; background:#d7dee3; border-radius:2px;
+                  overflow:hidden; }
+  .meter .track i { display:block; height:100%; width:0;
+                    transition:width .35s ease; }
+  .m-master .track i { background:var(--master); }
+  .m-review .track i { background:var(--review); }
+  .m-learn  .track i { background:var(--learn); }
+
+  .legend { margin:-8px 0 18px; font-size:13.5px; color:var(--mute); }
+  .legend summary { cursor:pointer; color:var(--deep); font-weight:650;
+                    font-size:13px; padding:4px 0; }
+  .legend p { margin:9px 0 0; line-height:1.5; }
+  .legend .steps { margin:10px 0 0; padding-left:20px; }
+  .legend .steps li { margin-bottom:8px; line-height:1.5; }
+  .legend .steps b { color:var(--ink); }
+  .legend .stages-h { margin-top:14px; padding-top:11px;
+                      border-top:1px solid var(--line);
+                      font-weight:650; color:var(--ink); }
+  .legend b { font-weight:700; }
+  .legend .k-learn { color:var(--learn); }
+  .legend .k-review { color:var(--review); }
+  .legend .k-master { color:var(--master); }
+  .legend .why { margin-top:11px; padding-top:9px;
+                 border-top:1px solid var(--line); }
+
+  .groups { display:grid; gap:9px; }
+  .grp { display:flex; align-items:center; gap:10px; width:100%;
+         background:var(--card); border:1px solid var(--line);
+         border-radius:5px; padding:13px 14px; font:inherit; color:inherit;
+         text-align:left; cursor:pointer; }
+  .grp:active { background:#e4eaee; }
+  .grp .t { font-weight:650; flex:1; }
+  .grp .n { color:var(--mute); font-size:13px; min-width:30px;
+            text-align:right; font-variant-numeric:tabular-nums; }
+  .dots { display:flex; gap:3px; }
+  .dots i { width:7px; height:7px; border-radius:50%; display:block; }
+
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .back { background:none; border:0; font:inherit; color:var(--deep);
+          cursor:pointer; padding:6px 0; font-weight:650; }
+  .count { color:var(--mute); font-size:13px; margin-left:auto;
+           font-variant-numeric:tabular-nums; }
+
+  .face { border-radius:6px; min-height:250px; display:flex;
+          flex-direction:column; justify-content:center; padding:24px 22px;
+          user-select:none; }
+
+  /* front: solid group color, white type */
+  .front { background:var(--deep); color:#fff; cursor:pointer;
+           border:1px solid var(--deep); }
+  .front .top { display:flex; align-items:center; margin-bottom:16px; }
+  .front .tag { font-size:12.5px; opacity:.8; }
+  .badge { margin-left:auto; font-size:11.5px; font-weight:650;
+           padding:3px 9px; border-radius:4px;
+           background:rgba(255,255,255,.17); color:#fff; }
+  .strip { margin:18px 0 4px; border:1px solid currentColor; border-radius:6px; overflow:hidden; background:rgba(255,255,255,.06); }
+  .strip svg { display:block; width:100%; height:auto; }
+  .front .q { font-size:26px; font-weight:650; line-height:1.24; }
+  .front .tap { margin-top:18px; font-size:13px; opacity:.72; }
+
+  /* back: pale tint of the same hue, dark type. Accent on the left edge,
+     as on the group rows -- along the top the corner radius bends it. */
+  .back-face { background:var(--card); border:1px solid var(--line);
+               border-top:3px solid var(--deep); }
+  .back-face .head { display:flex; align-items:baseline; gap:8px;
+                     margin-bottom:10px; }
+  .back-face .a { font-size:24px; font-weight:700; line-height:1.25;
+                  color:var(--hueink); }
+  .speak { background:none; border:0; cursor:pointer; padding:3px 2px;
+           color:var(--hueink); opacity:.5; line-height:0;
+           flex:0 0 auto; align-self:center; }
+  .speak:active { opacity:1; }
+  .kind { font-weight:700; color:var(--hueink); }
+  .def { font-size:16px; line-height:1.5; color:var(--ink); margin:0 0 14px; }
+  .use { font-size:15.5px; line-height:1.6; color:var(--mute);
+         font-style:italic; border-top:1px solid var(--line);
+         padding-top:13px; margin:0; }
+  .use b { font-style:normal; font-weight:700; color:var(--hueink); }
+
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px;
+          margin-top:12px; }
+  .acts button { font:inherit; font-weight:650; padding:15px 8px;
+                 border-radius:5px; cursor:pointer; font-size:16px;
+                 border:1px solid; background:var(--card); }
+  .acts .again { color:var(--learn); border-color:var(--learn); }
+  .acts .got { color:var(--master); border-color:var(--master); }
+  .acts button:active { filter:brightness(.95); }
+  .keys { text-align:center; color:var(--mute); font-size:12px;
+          margin-top:10px; }
+
+  .done { padding:24px 22px; background:var(--card);
+          border:1px solid var(--line); border-top:3px solid var(--deep);
+          border-radius:6px; }
+  .done h2 { font-size:19px; margin:0 0 6px; color:var(--hueink); }
+  .done p { color:var(--mute); margin:0 0 18px; font-size:15px; }
+  .done button { font:inherit; font-weight:650; padding:13px 22px;
+                 border-radius:5px; border:0; background:var(--deep);
+                 color:#fff; cursor:pointer; width:100%; }
+
+  .transfer { margin-top:22px; }
+  .xfer-btn { font:inherit; font-size:13px; font-weight:650; cursor:pointer;
+              background:none; border:0; color:var(--mid); padding:4px 0; }
+  .transfer p { font-size:13.5px; line-height:1.5; color:var(--mute);
+                margin:10px 0; }
+  .transfer label { display:block; font-size:12px; font-weight:650;
+                    color:var(--ink); margin:14px 0 5px; }
+  .transfer textarea { width:100%; font:12px/1.45 ui-monospace, Menlo,
+                       Consolas, monospace; padding:9px; border-radius:4px;
+                       border:1px solid var(--line); background:var(--card);
+                       color:var(--ink); resize:vertical;
+                       word-break:break-all; }
+  .xfer-copy { font:inherit; font-size:13px; font-weight:650; margin-top:7px;
+               padding:9px 14px; border-radius:4px; cursor:pointer;
+               border:1px solid var(--deep); background:var(--card);
+               color:var(--deep); }
+  .xfer-msg { min-height:18px; font-weight:650; }
+  .xfer-msg.ok { color:var(--master); }
+  .xfer-msg.bad { color:var(--learn); }
+  .xfer-note { font-size:12.5px; padding-top:10px;
+               border-top:1px solid var(--line); }
+
+  .foot { margin-top:26px; color:var(--mute); font-size:12px;
+          border-top:1px solid var(--line); padding-top:14px; }
+  .foot a { color:var(--mid); }
+  .hide { display:none; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <div class="masthead">
+      <h1>NCLEX-RN Rapid Recall</h1>
+      <p class="pub">Summa Test Prep</p>
+      <button class="theme" id="theme" type="button"
+              title="Switch to dark mode"
+              aria-label="Switch to dark mode">Dark mode</button>
+    </div>
+    <p class="sub"><b>127</b> cards, grouped by what each is worth on the
+      examination. Tap a group to start. No app, no account.</p>
+    <div class="meters" id="meters"></div>
+    <details class="legend" id="howto">
+      <summary>How to use this deck</summary>
+      <ol class="steps">
+        <li>Start with <b>Who to see first</b>. The groups are ordered by what
+          each is worth on the examination, so the top of the list is where
+          your time pays back most.</li>
+        <li>Read the front and <b>answer it in your head before you tap</b>.
+          The attempt is the practice. Flipping straight to the back feels
+          like studying and teaches almost nothing.</li>
+        <li>Tap to reveal, then mark yourself <b>honestly</b>. Marking a
+          card you half-knew as known is the one way to make this deck
+          useless.</li>
+        <li>Finish the group, then come back <b>tomorrow</b>. What you can
+          still recall after a night is what you actually know.</li>
+      </ol>
+      <p class="stages-h">The three stages</p>
+      <p><b class="k-learn">Learning</b> &mdash; you have missed this card.
+        It comes straight back in the same session.</p>
+      <p><b class="k-review">Reviewing</b> &mdash; you got it right once.
+        It still comes back every session.</p>
+      <p><b class="k-master">Mastered</b> &mdash; you got it right again
+        <i>after a gap of at least half a day</i>. Mastered cards stop
+        coming round.</p>
+      <p class="why">The gap is the point. Answering the same card right
+        twice in a minute proves nothing, so the deck will not call that
+        mastered. Miss a card at any stage and it goes back to Learning.</p>
+      <p class="why">Works offline once this page has loaded, and your
+        progress stays on this device. On a keyboard: <b>space</b> to flip,
+        <b>1</b> for didn&rsquo;t know, <b>2</b> for knew it.</p>
+    </details>
+    <div class="groups" id="groups"></div>
+    <div class="transfer">
+      <button class="xfer-btn" id="xfer-open">Move progress to another device</button>
+      <div id="xfer" class="hide">
+        <p>Your progress is stored in this browser on this device. There is
+          no account, so nothing syncs by itself. To carry it to a phone,
+          tablet or another computer, copy the code below and paste it into
+          the same box there.</p>
+        <label for="xfer-out">Your code</label>
+        <textarea id="xfer-out" readonly rows="3"></textarea>
+        <button class="xfer-copy" id="xfer-copy">Copy code</button>
+        <label for="xfer-in">Paste a code from another device</label>
+        <textarea id="xfer-in" rows="3"
+          placeholder="Paste here, then press Apply"></textarea>
+        <button class="xfer-copy" id="xfer-apply">Apply code</button>
+        <p class="xfer-msg" id="xfer-msg"></p>
+        <p class="xfer-note">A code carries which stage each card is in. It
+          does not carry the half-day clock, so a card that was Reviewing can
+          be mastered on the new device at the next correct answer.</p>
+      </div>
+    </div>
+    <p class="foot">Companion to the NCLEX-RN Exam Study Guide. Works offline once
+      this page has loaded.
+      <span id="reset-wrap" class="hide">&middot;
+      <a href="#" id="reset">reset progress</a></span>
+    </p>
+  </div>
+
+  <div id="study" class="hide">
+    <div class="bar">
+      <button class="back" id="back">&larr; Groups</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="face front" id="card"><div id="inner"></div></div>
+    <div class="acts hide" id="acts">
+      <button class="again" id="again">&times;&nbsp; I didn't know this</button>
+      <button class="got" id="got">&check;&nbsp; I knew this</button>
+    </div>
+    <p class="keys hide" id="keys">space to flip &middot; 1 didn't know &middot; 2 knew it</p>
+  </div>
+
+  <div id="finished" class="hide">
+    <div class="done">
+      <h2 id="done-h">Group complete</h2>
+      <p id="done-p"></p>
+      <div class="meters" id="done-meters"></div>
+      <button id="done-back">Back to groups</button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  var PICS = {"sinus": "<svg viewBox=\"0 0 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,0v100M40,0v100M60,0v100M80,0v100M100,0v100M120,0v100M140,0v100M160,0v100M180,0v100M200,0v100M220,0v100M240,0v100M260,0v100M280,0v100M300,0v100M320,0v100M340,0v100M360,0v100M380,0v100M400,0v100M420,0v100M440,0v100M460,0v100M480,0v100M500,0v100M520,0v100M540,0v100M0,20h560M0,40h560M0,60h560M0,80h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,70 L20,70 C26,59 34,59 40,70 L52,70 L55.0,76 L60.0,12.0 L65.0,85 L69.0,70 L78.0,70 C87.0,53.0 97.0,53.0 104.0,70 L128,70 C134,59 142,59 148,70 L160,70 L163.0,76 L168.0,12.0 L173.0,85 L177.0,70 L186.0,70 C195.0,53.0 205.0,53.0 212.0,70 L236,70 C242,59 250,59 256,70 L268,70 L271.0,76 L276.0,12.0 L281.0,85 L285.0,70 L294.0,70 C303.0,53.0 313.0,53.0 320.0,70 L344,70 C350,59 358,59 364,70 L376,70 L379.0,76 L384.0,12.0 L389.0,85 L393.0,70 L402.0,70 C411.0,53.0 421.0,53.0 428.0,70 L452,70 C458,59 466,59 472,70 L484,70 L487.0,76 L492.0,12.0 L497.0,85 L501.0,70 L510.0,70 C519.0,53.0 529.0,53.0 536.0,70 L560,70 C566,59 574,59 580,70 L592,70 L595.0,76 L600.0,12.0 L605.0,85 L609.0,70 L618.0,70 C627.0,53.0 637.0,53.0 644.0,70 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "afib": "<svg viewBox=\"0 118 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,118v100M40,118v100M60,118v100M80,118v100M100,118v100M120,118v100M140,118v100M160,118v100M180,118v100M200,118v100M220,118v100M240,118v100M260,118v100M280,118v100M300,118v100M320,118v100M340,118v100M360,118v100M380,118v100M400,118v100M420,118v100M440,118v100M460,118v100M480,118v100M500,118v100M520,118v100M540,118v100M0,138h560M0,158h560M0,178h560M0,198h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,188 L7,190.4 L14,191.9 L21,188.6 L28,188 L31,193 L36,136 L41,201 L45,188 L52,191.3 L59,192.3 L66,188.6 L73,182.9 L80,184.2 L87,184.6 L94,190.6 L101,187.1 L107,188 L110,193 L115,136 L120,201 L124,188 L131,190.0 L138,191.1 L145,191.8 L152,190.6 L159,182.8 L164,188 L167,193 L172,136 L177,201 L181,188 L188,183.9 L195,184.1 L202,184.2 L209,190.9 L216,189.6 L223,186.1 L230,184.9 L237,183.6 L244,183.3 L251,192.0 L258,186.3 L265,185.6 L272,187.4 L277,188 L280,193 L285,136 L290,201 L294,188 L301,191.0 L308,187.8 L315,192.0 L322,182.7 L328,188 L331,193 L336,136 L341,201 L345,188 L352,183.5 L359,187.0 L366,189.7 L373,183.0 L380,186.7 L387,183.3 L394,183.7 L401,187.4 L408,188.4 L415,188 L418,193 L423,136 L428,201 L432,188 L439,186.4 L446,188.3 L453,191.2 L460,189.6 L467,184.1 L474,192.5 L481,192.5 L488,186.1 L495,189.9 L502,187.1 L509,187.8 L516,189.2 L523,182.0 L530,190.8 L537,188.5 L544,190.8 L551,186.0 L558,190.0 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "chb": "<svg viewBox=\"0 236 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,236v100M40,236v100M60,236v100M80,236v100M100,236v100M120,236v100M140,236v100M160,236v100M180,236v100M200,236v100M220,236v100M240,236v100M260,236v100M280,236v100M300,236v100M320,236v100M340,236v100M360,236v100M380,236v100M400,236v100M420,236v100M440,236v100M460,236v100M480,236v100M500,236v100M520,236v100M540,236v100M0,256h560M0,276h560M0,296h560M0,316h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,306 L18,306 C24,294 32,294 38,306 L70,306 L75,312 L83,256 L91,320 L98,306 C106,291 120,291 130,306 L194,306 C200,294 208,294 214,306 L290,306 L295,312 L303,256 L311,320 L318,306 C326,291 340,291 350,306 L370,306 C376,294 384,294 390,306 L458,306 C464,294 472,294 478,306 L510,306 L515,312 L523,256 L531,320 L538,306 L560,306\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "vt": "<svg viewBox=\"0 354 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,354v100M40,354v100M60,354v100M80,354v100M100,354v100M120,354v100M140,354v100M160,354v100M180,354v100M200,354v100M220,354v100M240,354v100M260,354v100M280,354v100M300,354v100M320,354v100M340,354v100M360,354v100M380,354v100M400,354v100M420,354v100M440,354v100M460,354v100M480,354v100M500,354v100M520,354v100M540,354v100M0,374h560M0,394h560M0,414h560M0,434h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,424 C10,342 18,342 25,404 C30,454 38,454 44,424 C54,342 62,342 69,404 C74,454 82,454 88,424 C98,342 106,342 113,404 C118,454 126,454 132,424 C142,342 150,342 157,404 C162,454 170,454 176,424 C186,342 194,342 201,404 C206,454 214,454 220,424 C230,342 238,342 245,404 C250,454 258,454 264,424 C274,342 282,342 289,404 C294,454 302,454 308,424 C318,342 326,342 333,404 C338,454 346,454 352,424 C362,342 370,342 377,404 C382,454 390,454 396,424 C406,342 414,342 421,404 C426,454 434,454 440,424 C450,342 458,342 465,404 C470,454 478,454 484,424 C494,342 502,342 509,404 C514,454 522,454 528,424 C538,342 546,342 553,404 C558,454 566,454 572,424 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "vf": "<svg viewBox=\"0 472 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,472v100M40,472v100M60,472v100M80,472v100M100,472v100M120,472v100M140,472v100M160,472v100M180,472v100M200,472v100M220,472v100M240,472v100M260,472v100M280,472v100M300,472v100M320,472v100M340,472v100M360,472v100M380,472v100M400,472v100M420,472v100M440,472v100M460,472v100M480,472v100M500,472v100M520,472v100M540,472v100M0,492h560M0,512h560M0,532h560M0,552h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0.0,536.5C2.5,529.8 10.7,502.2 14.9,496.3C19.0,490.4 21.3,497.9 24.9,501.0C28.5,504.1 31.7,509.1 36.7,515.1C41.7,521.1 50.4,540.1 55.0,537.0C59.6,533.9 59.8,498.3 64.4,496.5C69.1,494.7 77.9,526.0 83.0,526.4C88.1,526.9 90.7,502.0 94.9,499.4C99.0,496.8 104.0,505.4 108.0,511.0C112.0,516.6 115.2,533.2 118.9,533.0C122.6,532.9 127.0,514.4 130.4,510.0C133.8,505.7 135.9,500.4 139.5,507.1C143.1,513.7 147.6,542.9 152.1,549.9C156.7,557.0 162.2,555.3 166.9,549.6C171.5,543.8 176.3,522.9 180.1,515.3C183.9,507.6 185.0,505.4 189.7,503.7C194.4,502.0 202.8,497.2 208.4,504.9C214.0,512.6 219.1,543.3 223.3,549.9C227.4,556.6 229.6,551.8 233.5,544.6C237.4,537.3 242.5,507.7 246.6,506.5C250.7,505.4 254.2,533.6 258.0,537.8C261.8,542.0 264.3,537.3 269.2,532.0C274.0,526.7 282.5,506.0 287.1,506.0C291.6,506.1 292.5,531.8 296.4,532.1C300.3,532.4 306.3,508.8 310.6,508.0C315.0,507.2 317.3,529.5 322.3,527.2C327.2,524.9 335.3,497.7 340.5,494.2C345.8,490.7 349.7,505.9 353.6,506.1C357.4,506.4 359.4,495.1 363.5,495.7C367.6,496.3 373.2,501.6 378.2,509.9C383.3,518.2 388.8,541.5 393.8,545.6C398.8,549.6 403.5,537.1 408.1,534.1C412.6,531.2 415.7,530.7 421.0,527.8C426.3,524.9 433.6,521.6 439.7,516.9C445.8,512.2 452.8,502.9 457.7,499.6C462.6,496.3 464.8,490.4 469.4,497.1C474.0,503.8 479.9,534.0 485.3,539.7C490.7,545.3 497.5,534.9 501.7,531.2C506.0,527.6 506.3,521.5 510.8,517.7C515.2,513.9 522.8,503.6 528.5,508.5C534.3,513.4 540.0,546.1 545.2,547.1C550.4,548.0 557.3,519.6 559.7,514.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "asystole": "<svg viewBox=\"0 590 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,590v100M40,590v100M60,590v100M80,590v100M100,590v100M120,590v100M140,590v100M160,590v100M180,590v100M200,590v100M220,590v100M240,590v100M260,590v100M280,590v100M300,590v100M320,590v100M340,590v100M360,590v100M380,590v100M400,590v100M420,590v100M440,590v100M460,590v100M480,590v100M500,590v100M520,590v100M540,590v100M0,610h560M0,630h560M0,650h560M0,670h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0.0,651.0C4.7,650.9 18.7,650.2 28.0,650.2C37.3,650.2 46.7,650.7 56.0,650.9C65.3,651.1 74.7,651.5 84.0,651.3C93.3,651.1 102.7,650.3 112.0,649.8C121.3,649.4 130.7,648.5 140.0,648.7C149.3,648.8 158.7,650.6 168.0,650.6C177.3,650.6 186.7,648.8 196.0,648.8C205.3,648.7 214.7,650.1 224.0,650.2C233.3,650.3 242.7,649.1 252.0,649.2C261.3,649.3 270.7,651.0 280.0,650.9C289.3,650.8 298.7,648.9 308.0,648.5C317.3,648.2 326.7,648.2 336.0,648.7C345.3,649.1 354.7,650.8 364.0,651.2C373.3,651.7 382.7,651.6 392.0,651.3C401.3,651.0 410.7,649.6 420.0,649.4C429.3,649.1 438.7,649.6 448.0,649.5C457.3,649.4 466.7,648.3 476.0,648.6C485.3,649.0 494.7,651.3 504.0,651.5C513.3,651.7 522.7,650.3 532.0,649.9C541.3,649.4 555.3,649.2 560.0,649.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>"};
+  "use strict";
+  var GROUPS = [{"cat":"first","title":"Who to see first","hue":"crimson","cards":[{"q":"A client after thyroid surgery makes a harsh, high sound when breathing in. What does it mean?","a":"The airway is closing","d":"The sound is called stridor.","k":"priority","u":"\u0001Stridor\u0002 after neck surgery is an emergency, so call for help and support the airway.","s":"3b96546b"},{"q":"Which client comes first: stable for years, or changed in the last hour?","a":"The one who changed","d":"New problems beat old ones.","k":"priority","u":"A \u0001sudden change\u0002 moves a client to the top of the list.","s":"f731f0cb"},{"q":"Which three duties does a registered nurse keep?","a":"Assessment, teaching and evaluation","d":"These need nursing judgment.","k":"delegation","u":"Do not give \u0001assessment, teaching or evaluation\u0002 to assistive personnel.","s":"56e947ea"},{"q":"Can assistive personnel feed a client who coughs when drinking?","a":"No","d":"Coughing can mean a swallowing problem.","k":"delegation","u":"\u0001Choking risk\u0002 means that a nurse must feed or assess the client.","s":"3c50828d"},{"q":"Who explains a procedure for informed consent?","a":"The provider who will do it","d":"The nurse witnesses the signature.","k":"rights","u":"If the client has questions, \u0001call the provider back\u0002 before the form is used.","s":"35fea9d5"},{"q":"What comes first after a medicine error?","a":"Check the client","d":"Then tell the provider, chart the facts and file a report.","k":"safety","u":"\u0001Client first\u0002, paperwork last.","s":"f5244cee"},{"q":"Should the chart say that an incident report was filed?","a":"No","d":"The report is for the hospital's own use.","k":"safety","u":"Chart \u0001what happened and what was done\u0002, not the report itself.","s":"6cc83931"},{"q":"What does the R in SBAR stand for?","a":"Recommendation","d":"It says what you want to happen next.","k":"communication","u":"\"Please come now\" is a \u0001recommendation\u0002.","s":"7a3822f6"},{"q":"A client refuses blood and understands the risk. What do you do?","a":"Respect it and tell the provider","d":"An adult who can decide may refuse any treatment.","k":"rights","u":"Treating a client who has said no can be \u0001battery\u0002.","s":"9382bc85"},{"q":"Chest pain, a cast that hurts more each hour, or a planned discharge: which one can wait?","a":"The planned discharge","d":"Stable clients can wait.","k":"priority","u":"Rising pain under a cast can mean \u0001compartment syndrome\u0002.","s":"34d9b636"},{"q":"What does the R in RACE mean during a fire?","a":"Rescue","d":"The steps are rescue, alarm, contain, extinguish.","k":"safety","u":"\u0001Rescue\u0002 the client in danger before you pull the alarm.","s":"89608ce1"},{"q":"Who gets care first in a disaster?","a":"Badly hurt people who are likely to live with fast care","d":"Minor injuries wait.","k":"priority","u":"An \u0001open chest wound\u0002 in an awake client is treated early.","s":"da1ed967"}]},{"cat":"labs","title":"Lab numbers that change what you do","hue":"gold","cards":[{"q":"Usual adult potassium range","a":"3.5 to 5.0 mEq/L","d":"Ranges differ a little between laboratories.","k":"lab","u":"A potassium outside \u00013.5 to 5.0\u0002 can disturb the heart rhythm.","s":"5107e21d"},{"q":"Usual adult sodium range","a":"135 to 145 mEq/L","d":"Sodium affects the brain most.","k":"lab","u":"A sodium far below \u0001135\u0002 can cause confusion and seizures.","s":"a653076c"},{"q":"Usual adult total calcium range","a":"About 8.5 to 10.5 mg/dL","d":"Low calcium makes muscles twitch.","k":"lab","u":"Tingling lips after thyroid surgery can mean calcium \u0001below the usual range\u0002.","s":"cafa7522"},{"q":"Usual adult magnesium range","a":"About 1.5 to 2.5 mEq/L","d":"Printed units and ranges vary.","k":"lab","u":"High magnesium \u0001slows breathing and reflexes\u0002.","s":"c5252bd9"},{"q":"Usual fasting glucose range in adults","a":"70 to 99 mg/dL","d":"Diabetes is likely at 126 or more on repeated tests.","k":"lab","u":"Below \u000170 mg/dL\u0002 needs fast sugar if the client can swallow.","s":"a76ae710"},{"q":"What does an A1c show?","a":"Average glucose over about 3 months","d":"6.5% or more suggests diabetes.","k":"lab","u":"One good finger stick does not cancel a high \u0001A1c\u0002.","s":"ecd60d93"},{"q":"Usual adult platelet range","a":"150,000 to 400,000/mm\u00b3","d":"Platelets help blood to clot.","k":"lab","u":"A low \u0001platelet\u0002 count means a risk of bleeding.","s":"29e84157"},{"q":"Usual adult white blood cell range","a":"About 5,000 to 10,000/mm\u00b3","d":"A high count often means infection.","k":"lab","u":"A very low \u0001white cell\u0002 count makes a fever an emergency.","s":"5add1e0b"},{"q":"Usual INR goal for atrial fibrillation on warfarin","a":"2 to 3","d":"INR shows how long blood takes to clot.","k":"lab","u":"An INR \u0001above the goal\u0002 means a higher risk of bleeding.","s":"ec89c307"},{"q":"Which two tests are used to watch heparin and warfarin?","a":"aPTT or anti-Xa for heparin, INR for warfarin","d":"Each drug has its own test.","k":"lab","u":"Match \u0001warfarin with INR\u0002.","s":"e3101a34"},{"q":"Usual arterial pH","a":"7.35 to 7.45","d":"Lower is acid and higher is alkaline.","k":"lab","u":"A pH of \u00017.30\u0002 is acidosis.","s":"9052b9a8"},{"q":"Usual arterial carbon dioxide","a":"35 to 45 mm Hg","d":"The lungs control it.","k":"lab","u":"Fast breathing makes \u0001carbon dioxide\u0002 fall.","s":"45ddceaf"},{"q":"Usual arterial bicarbonate","a":"About 22 to 26 mEq/L","d":"The kidneys control it.","k":"lab","u":"Low \u0001bicarbonate\u0002 with a low pH is metabolic acidosis.","s":"61f6e354"},{"q":"A high lactate in an ill client suggests what?","a":"Tissues are not getting enough oxygen","d":"It is often used to judge sepsis.","k":"lab","u":"A \u0001lactate\u0002 that falls after treatment is a good sign.","s":"e96c7b08"},{"q":"Which test best shows a failing kidney: creatinine or glucose?","a":"Creatinine","d":"It rises when the kidneys cannot clear waste.","k":"lab","u":"Report a \u0001creatinine\u0002 that has doubled.","s":"6ea08c17"},{"q":"Lowest urine output that is usually acceptable in an adult","a":"About 30 mL per hour","d":"It is also written as 0.5 mL/kg per hour.","k":"lab","u":"Less than \u000130 mL per hour\u0002 may mean poor blood flow to the kidneys.","s":"f34519db"},{"q":"Which marker of heart strain rises in heart failure?","a":"BNP","d":"The heart releases it when it is stretched.","k":"lab","u":"A high \u0001BNP\u0002 helps to tell heart failure from lung disease.","s":"7ff40dd8"},{"q":"Which blood test best shows heart muscle damage?","a":"Troponin","d":"It rises within hours of a heart attack.","k":"lab","u":"A rising \u0001troponin\u0002 points to a heart attack.","s":"5fb570b2"}]},{"cat":"drugs","title":"Medicines you must know","hue":"brand","cards":[{"q":"Check before digoxin","a":"Apical pulse for one full minute","d":"In adults it is usually held if the pulse is below 60.","k":"medicine","u":"Nausea and yellow halos suggest \u0001digoxin toxicity\u0002.","s":"2ff89052"},{"q":"Antidote for opioids","a":"Naloxone","d":"It can wear off before the opioid does.","k":"antidote","u":"Keep watching breathing after \u0001naloxone\u0002, because sleepiness can return.","s":"0fbd9ac4"},{"q":"Antidote for heparin","a":"Protamine sulfate","d":"Heparin is given by vein or under the skin.","k":"antidote","u":"\u0001Protamine\u0002 reverses heparin, not warfarin.","s":"4a1222a2"},{"q":"Antidote for warfarin","a":"Vitamin K","d":"Clotting factors are added for serious bleeding.","k":"antidote","u":"\u0001Vitamin K\u0002 works over hours.","s":"1290a626"},{"q":"Antidote for acetaminophen overdose","a":"Acetylcysteine","d":"It protects the liver.","k":"antidote","u":"\u0001Acetylcysteine\u0002 works best when it is given early.","s":"a05961b9"},{"q":"Antidote for benzodiazepines","a":"Flumazenil","d":"It can cause seizures in some clients.","k":"antidote","u":"Use \u0001flumazenil\u0002 with care in long-term users.","s":"904b7f1f"},{"q":"Antidote for magnesium sulfate","a":"Calcium gluconate","d":"Stop the infusion first.","k":"antidote","u":"Keep \u0001calcium gluconate\u0002 close when magnesium is running.","s":"bbde5408"},{"q":"First sign of too much magnesium sulfate","a":"Loss of knee reflexes","d":"Slow breathing comes next.","k":"medicine","u":"Check \u0001reflexes and breathing\u0002 during the infusion.","s":"28b31c0c"},{"q":"Common side effect of ACE inhibitors such as lisinopril","a":"A dry cough","d":"Names end in -pril.","k":"medicine","u":"Swelling of the lips or tongue is \u0001angioedema\u0002 and needs emergency care.","s":"4fab2286"},{"q":"Which blood pressure drugs must be avoided in pregnancy?","a":"ACE inhibitors and ARBs","d":"They can harm the fetus.","k":"medicine","u":"Question \u0001lisinopril or losartan\u0002 for a pregnant client.","s":"532c7e6c"},{"q":"Drug names that end in -olol","a":"Beta blockers","d":"They slow the heart and lower blood pressure.","k":"medicine","u":"Check the \u0001pulse and blood pressure\u0002 before metoprolol.","s":"0fbc8652"},{"q":"Why ask about asthma before giving propranolol?","a":"It can tighten the airways","d":"It blocks receptors in the heart and the lungs.","k":"medicine","u":"\u0001Propranolol\u0002 can trigger wheezing.","s":"f9f77f59"},{"q":"Which electrolyte falls with furosemide?","a":"Potassium","d":"Muscle cramps and rhythm problems can follow.","k":"medicine","u":"Watch \u0001potassium\u0002 and weight with furosemide.","s":"9c3f8342"},{"q":"Which electrolyte can rise with spironolactone?","a":"Potassium","d":"It is a potassium-sparing diuretic.","k":"medicine","u":"Avoid salt substitutes with \u0001spironolactone\u0002.","s":"7be7390e"},{"q":"When does rapid-acting insulin such as lispro start to work?","a":"In about 15 minutes","d":"It peaks in about 1 to 2 hours.","k":"medicine","u":"Food should be \u0001ready to eat\u0002 before lispro is given.","s":"a274b683"},{"q":"Which insulin can be given by vein?","a":"Regular insulin","d":"It is used in diabetic ketoacidosis.","k":"medicine","u":"Do not give \u0001NPH\u0002 or glargine by vein.","s":"c0eb8f13"},{"q":"Which insulin is clear, has no strong peak and is not mixed?","a":"Glargine","d":"It works for about 24 hours.","k":"medicine","u":"Give \u0001glargine\u0002 in its own syringe.","s":"77847d74"},{"q":"Treat a glucose of 58 in a client who can swallow","a":"About 15 g of fast sugar","d":"Recheck in 15 minutes.","k":"medicine","u":"\u0001Four ounces of juice\u0002 is about 15 g.","s":"7d480db5"},{"q":"Why rinse the mouth after an inhaled steroid?","a":"To prevent a yeast infection","d":"The infection is called thrush.","k":"medicine","u":"\u0001Rinse and spit\u0002 after each dose.","s":"903b6e0a"},{"q":"Which inhaler is for a sudden attack?","a":"Albuterol","d":"It opens the airways within minutes.","k":"medicine","u":"Steroid inhalers \u0001prevent\u0002 attacks and do not stop them.","s":"1f7b444e"},{"q":"What raises the lithium level?","a":"Fluid loss, low salt and ibuprofen","d":"The safe range is narrow.","k":"medicine","u":"Vomiting while taking \u0001lithium\u0002 needs a call to the provider.","s":"ddd46d37"},{"q":"Foods to avoid with an MAOI such as phenelzine","a":"Aged cheese, cured meat and other foods with tyramine","d":"They can cause a dangerous rise in blood pressure.","k":"medicine","u":"A pounding headache on an \u0001MAOI\u0002 is a warning sign.","s":"4c553136"},{"q":"How long can an SSRI take to work well?","a":"Several weeks","d":"Energy may return before mood improves.","k":"medicine","u":"Watch for \u0001suicide risk\u0002 in the first weeks.","s":"eab1a2ce"},{"q":"Fever, stiff muscles and confusion on an antipsychotic","a":"Neuroleptic malignant syndrome","d":"It is rare and life-threatening.","k":"medicine","u":"\u0001Stop the drug\u0002 and get emergency care.","s":"69b94c0a"},{"q":"Which blood count must be watched with clozapine?","a":"Neutrophils, a type of white blood cell","d":"They can fall to a dangerous level.","k":"medicine","u":"Report a \u0001sore throat or fever\u0002 on clozapine.","s":"5346b3f5"},{"q":"Flushing of the face and neck during a vancomycin infusion","a":"The infusion is too fast","d":"Stop it, and expect a slower rate later.","k":"medicine","u":"This is called \u0001vancomycin infusion reaction\u0002.","s":"86f6748c"},{"q":"Two organs that gentamicin can harm","a":"Kidneys and ears","d":"Drug levels are checked.","k":"medicine","u":"Report \u0001ringing in the ears\u0002 or a rising creatinine.","s":"d496594c"},{"q":"Antibiotics to avoid in most pregnant clients and young children: the -cyclines","a":"Tetracyclines","d":"They can stain teeth and affect bone.","k":"medicine","u":"\u0001Doxycycline\u0002 also makes the skin burn easily in the sun.","s":"6868ab1e"},{"q":"Which antibiotics carry a warning about tendon injury?","a":"Fluoroquinolones such as ciprofloxacin","d":"Names end in -floxacin.","k":"medicine","u":"Stop and report new \u0001heel pain\u0002.","s":"6582325c"},{"q":"Orange urine and tears are expected with which TB drug?","a":"Rifampin","d":"It can stain contact lenses.","k":"medicine","u":"\u0001Rifampin\u0002 also weakens birth control pills.","s":"9080d55a"},{"q":"Which vitamin is given with isoniazid?","a":"Vitamin B6","d":"It helps to prevent nerve damage.","k":"medicine","u":"Report numb feet or yellow skin on \u0001isoniazid\u0002.","s":"bd74be06"},{"q":"What to avoid with metronidazole","a":"Alcohol","d":"It may cause flushing, vomiting and a fast pulse.","k":"medicine","u":"Teach clients to avoid \u0001alcohol\u0002 until the course is over, as directed.","s":"bb75314c"},{"q":"How to take levothyroxine","a":"On an empty stomach, in the morning","d":"Food, iron and calcium block it.","k":"medicine","u":"Report a racing heart on \u0001levothyroxine\u0002.","s":"25ea2be4"},{"q":"Safety rule for alendronate","a":"Take it with plain water and stay upright for 30 minutes","d":"It can injure the food pipe.","k":"medicine","u":"Stay \u0001upright\u0002 so that the pill does not lodge.","s":"184a4d57"},{"q":"Why must long-term prednisone not be stopped suddenly?","a":"The adrenal glands need time to recover","d":"A sudden stop can cause adrenal crisis.","k":"medicine","u":"Lower \u0001prednisone\u0002 slowly, as prescribed.","s":"cec21145"},{"q":"Main danger of statins to report","a":"Unexplained muscle pain","d":"It can mean muscle breakdown.","k":"medicine","u":"Dark urine with \u0001muscle pain\u0002 is urgent.","s":"07043b02"},{"q":"Nitroglycerin must not be mixed with which kind of drug?","a":"Drugs for erections such as sildenafil","d":"Blood pressure can fall very low.","k":"medicine","u":"Ask about \u0001sildenafil\u0002 before giving nitroglycerin.","s":"dbbd8c6b"},{"q":"Which only fluid runs with red blood cells?","a":"0.9% sodium chloride","d":"Dextrose damages the cells.","k":"blood","u":"\u0001Normal saline\u0002 is the partner for blood.","s":"e3955194"},{"q":"First action when a transfusion reaction is suspected","a":"Stop the transfusion","d":"Keep the vein open with saline through new tubing.","k":"blood","u":"\u0001Stop the blood\u0002 before you call.","s":"4206c445"},{"q":"Longest time that a unit of red cells should hang","a":"4 hours","d":"Bacteria can grow after that.","k":"blood","u":"Finish the unit within \u00014 hours\u0002.","s":"5a7ca33d"},{"q":"How to correct low potassium by vein","a":"Diluted and slowly, by pump","d":"It is not given as a fast push.","k":"medicine","u":"\u0001IV push potassium\u0002 can stop the heart.","s":"bef1b927"},{"q":"What to hang if parenteral nutrition runs out","a":"10% dextrose in water","d":"It prevents low glucose.","k":"medicine","u":"Use the \u0001same rate\u0002 until the new bag arrives.","s":"3cc64050"}]},{"cat":"infection","title":"Which mask, which room","hue":"teal","cards":[{"q":"Room and mask for lung tuberculosis","a":"Negative-pressure room and N95 respirator","d":"Airborne precautions.","k":"infection","u":"Start \u0001airborne precautions\u0002 before the test result is back.","s":"ba9d9402"},{"q":"Room and mask for measles","a":"Negative-pressure room and N95 respirator","d":"Airborne precautions.","k":"infection","u":"\u0001Measles\u0002 stays in the air after the person has left.","s":"540f7f66"},{"q":"Precautions for chickenpox","a":"Airborne and contact","d":"They continue until all blisters are crusted.","k":"infection","u":"\u0001Chickenpox\u0002 needs two kinds of precautions.","s":"d1127083"},{"q":"Precautions for influenza","a":"Droplet","d":"Wear a surgical mask when close to the client.","k":"infection","u":"\u0001Influenza\u0002 spreads by coughs and sneezes.","s":"a73e6a51"},{"q":"Precautions for whooping cough","a":"Droplet","d":"It is also called pertussis.","k":"infection","u":"Infants with \u0001pertussis\u0002 can stop breathing.","s":"4f450370"},{"q":"Precautions for bacterial meningitis caused by meningococcus","a":"Droplet","d":"They usually stop after 24 hours of the right antibiotic.","k":"infection","u":"Fever, stiff neck and a purple rash suggest \u0001meningococcal disease\u0002.","s":"ffae68c6"},{"q":"Precautions for C. difficile","a":"Contact, with soap and water","d":"Alcohol gel does not kill the spores.","k":"infection","u":"Use \u0001soap and water\u0002 after gloves come off.","s":"23f34132"},{"q":"Precautions for MRSA in a wound","a":"Contact","d":"Wear a gown and gloves.","k":"infection","u":"\u0001MRSA\u0002 spreads by touch.","s":"d219c420"},{"q":"Precautions for scabies","a":"Contact","d":"Bedding and clothes are washed hot.","k":"infection","u":"Itching at \u0001night\u0002 is typical of scabies.","s":"991dde7b"},{"q":"Order for taking off gloves, goggles, gown and mask","a":"Gloves, goggles, gown, mask","d":"Then wash the hands.","k":"infection","u":"The \u0001gloves\u0002 are the dirtiest item, so they come off first.","s":"e9fddaa9"},{"q":"Order for putting on gown, mask, goggles and gloves","a":"Gown, mask, goggles, gloves","d":"Gloves go over the cuffs.","k":"infection","u":"\u0001Gloves\u0002 go on last.","s":"16beb2bb"},{"q":"How far below the waist is a sterile field still sterile?","a":"It is not sterile below the waist","d":"Keep sterile items in sight and above the waist.","k":"infection","u":"If you \u0001turn your back\u0002 on the field, it is no longer sterile.","s":"257b4f43"},{"q":"Where should a urine drainage bag hang?","a":"Below the bladder, on the bed frame","d":"It must not touch the floor.","k":"infection","u":"A raised bag lets urine \u0001flow back\u0002.","s":"37ffce46"},{"q":"Can two clients with the same germ share a room?","a":"Yes, if the hospital allows it","d":"This is called cohorting.","k":"infection","u":"\u0001Cohort\u0002 clients who have the same infection.","s":"452790e8"},{"q":"Flowers and raw fruit for a client with very low neutrophils?","a":"Many units keep them out","d":"They can carry germs.","k":"infection","u":"A \u0001fever\u0002 in this client is an emergency.","s":"2bb9a6c4"}]},{"cat":"maternity","title":"Pregnancy, birth and newborn","hue":"plum","cards":[{"q":"Normal fetal heart rate","a":"110 to 160 beats per minute","d":"Count the baseline between contractions.","k":"maternity","u":"A rate below \u0001110\u0002 for 10 minutes is bradycardia.","s":"51d0a72a"},{"q":"What causes late decelerations?","a":"Too little oxygen through the placenta","d":"Turn the client to the side and stop oxytocin.","k":"maternity","u":"\u0001Late\u0002 means that you act now.","s":"0780718b"},{"q":"What causes variable decelerations?","a":"Pressure on the umbilical cord","d":"Change the client's position first.","k":"maternity","u":"\u0001Variable\u0002 goes with cord.","s":"6913ee00"},{"q":"What causes early decelerations?","a":"Pressure on the baby's head","d":"They mirror the contraction.","k":"maternity","u":"\u0001Early\u0002 ones are usually harmless.","s":"c402563f"},{"q":"Headache, vision changes and high blood pressure after 20 weeks","a":"Preeclampsia","d":"It can lead to seizures.","k":"maternity","u":"Pain under the right ribs with \u0001preeclampsia\u0002 is a danger sign.","s":"8b6384c4"},{"q":"Drug that lowers the risk of seizures in severe preeclampsia","a":"Magnesium sulfate","d":"Watch reflexes, breathing and urine.","k":"maternity","u":"Low urine output lets \u0001magnesium\u0002 build up.","s":"f233a9f3"},{"q":"Painless bright red bleeding late in pregnancy","a":"Placenta previa","d":"Do not do a vaginal examination.","k":"maternity","u":"\u0001Painless\u0002 bleeding suggests previa.","s":"1cf16420"},{"q":"Painful bleeding with a hard belly late in pregnancy","a":"Placental abruption","d":"The placenta has pulled away.","k":"maternity","u":"A \u0001board-like\u0002 belly is an emergency.","s":"dc5006d5"},{"q":"First action for a soft uterus after birth","a":"Massage it until it is firm","d":"Then check for a full bladder.","k":"maternity","u":"A \u0001soft uterus\u0002 is the most common cause of heavy bleeding.","s":"eb96edfd"},{"q":"Uterus pushed to the right after birth","a":"A full bladder","d":"Help the client to pass urine.","k":"maternity","u":"Empty the \u0001bladder\u0002, then check again.","s":"1031788f"},{"q":"Who needs Rh immune globulin?","a":"An Rh-negative client who may carry an Rh-positive baby","d":"It is given at about 28 weeks and within 72 hours after birth if needed.","k":"maternity","u":"It protects \u0001future\u0002 babies.","s":"45e98451"},{"q":"First action when the cord comes out before the baby","a":"Lift the baby's head off the cord","d":"Keep the hand there until birth.","k":"maternity","u":"\u0001Knees to chest\u0002 also takes weight off the cord.","s":"59c6217b"},{"q":"Folic acid advice before pregnancy","a":"400 mcg each day for most people","d":"It lowers the risk of neural tube defects.","k":"maternity","u":"Start \u0001folic acid\u0002 before pregnancy.","s":"786b56fa"},{"q":"Normal newborn heart rate","a":"About 110 to 160 per minute","d":"It rises with crying.","k":"newborn","u":"A heart rate below \u0001100\u0002 at birth needs help.","s":"67a7553b"},{"q":"Normal newborn respirations","a":"30 to 60 per minute","d":"Short pauses can be normal.","k":"newborn","u":"\u0001Grunting\u0002 or flaring nostrils is not normal.","s":"4b2920e4"},{"q":"Blue hands and feet in the first day","a":"Common and expected","d":"It is called acrocyanosis.","k":"newborn","u":"A blue \u0001chest or lips\u0002 is not normal.","s":"5e7ff747"},{"q":"Yellow skin in the first 24 hours of life","a":"Not normal","d":"It needs a bilirubin test at once.","k":"newborn","u":"\u0001Early\u0002 jaundice is a warning sign.","s":"9a11b1cc"},{"q":"Safe sleep for an infant","a":"On the back, on a firm surface, with nothing else in the crib","d":"Share a room and not a bed.","k":"newborn","u":"\u0001Back to sleep\u0002 lowers the risk of sudden infant death.","s":"6a4f90de"}]},{"cat":"children","title":"Children and growth","hue":"green","cards":[{"q":"When do most babies sit without help?","a":"Around 6 to 8 months","d":"Development varies from child to child.","k":"growth","u":"Not sitting by \u00019 months\u0002 needs a check.","s":"a245c749"},{"q":"When do most children walk alone?","a":"Around 12 to 15 months","d":"Development varies.","k":"growth","u":"Not walking by \u000118 months\u0002 needs a check.","s":"9cb55512"},{"q":"Play typical of toddlers","a":"Side by side, with little sharing","d":"It is called parallel play.","k":"growth","u":"\u0001Parallel\u0002 play is normal at age 2.","s":"1d1e3f10"},{"q":"Play typical of a 4-year-old","a":"Pretend play with others","d":"It helps children work through fears.","k":"growth","u":"Use a \u0001toy stethoscope\u0002 to prepare a preschool child.","s":"9e2b9161"},{"q":"Barking cough and noisy breathing in at night","a":"Croup","d":"Keep the child calm.","k":"child","u":"\u0001Stridor at rest\u0002 needs emergency care.","s":"a568813e"},{"q":"Drooling, high fever and sitting forward","a":"Epiglottitis","d":"Do not look in the throat.","k":"child","u":"A tongue blade can \u0001close the airway\u0002.","s":"ae1d83c4"},{"q":"Olive-shaped lump and forceful vomiting in a young infant","a":"Pyloric stenosis","d":"The way out of the stomach is too narrow.","k":"child","u":"\u0001Projectile\u0002 vomiting after feeds is typical.","s":"25e52578"},{"q":"Stool like red jelly with sudden belly pain","a":"Intussusception","d":"One part of the bowel slides into another.","k":"child","u":"The child \u0001pulls the knees up\u0002 during pain.","s":"a3d85737"},{"q":"Why not give aspirin to a child with flu?","a":"It can cause Reye syndrome","d":"It harms the brain and liver.","k":"child","u":"Use \u0001acetaminophen\u0002 as directed.","s":"7eb735a1"},{"q":"Best early signs of dehydration in an infant","a":"Fewer wet diapers and no tears","d":"A sunken soft spot is a later sign.","k":"child","u":"Count the \u0001wet diapers\u0002.","s":"d5466ab2"},{"q":"Sickle cell crisis: three key treatments","a":"Fluids, pain relief and oxygen if low","d":"Cold and dehydration can start a crisis.","k":"child","u":"\u0001Pain\u0002 in a crisis is real and needs strong relief.","s":"65a59150"},{"q":"First vaccine that many babies get at birth","a":"Hepatitis B","d":"Schedules are updated, so check the current one.","k":"child","u":"Ask the provider about \u0001hepatitis B\u0002 vaccine for a newborn.","s":"ec413e4b"}]},{"cat":"mind","title":"Mind, mood and communication","hue":"indigo","cards":[{"q":"Best first response to strong emotion","a":"Name the feeling and ask an open question","d":"Do not give false comfort.","k":"communication","u":"\"\u0001This sounds frightening\u0002. Tell me more.\"","s":"746fe5fa"},{"q":"Why avoid questions that start with \"why\"?","a":"They can sound like blame","d":"Ask \"what\" or \"how\".","k":"communication","u":"\"\u0001What\u0002 happened next?\" keeps the talk open.","s":"f15dc2db"},{"q":"Client hears voices. What must you ask?","a":"Whether the voices give commands","d":"Commands may put someone in danger.","k":"mental health","u":"\u0001Command\u0002 voices raise the risk of harm.","s":"52c082c9"},{"q":"Sudden confusion that comes and goes","a":"Delirium","d":"Look for infection, drugs or low oxygen.","k":"mental health","u":"\u0001Delirium\u0002 is sudden and can often be reversed.","s":"fc74d0ab"},{"q":"Slow memory loss over years","a":"Dementia","d":"It does not begin overnight.","k":"mental health","u":"Simple steps and a \u0001steady routine\u0002 help in dementia.","s":"7605d47a"},{"q":"Alcohol withdrawal usually begins when?","a":"About 6 to 24 hours after the last drink","d":"Severe confusion can come after 2 to 3 days.","k":"mental health","u":"Shaking, sweating and a fast pulse can lead to \u0001seizures\u0002.","s":"c7654a0b"},{"q":"Drug group used most often for alcohol withdrawal","a":"Benzodiazepines","d":"They lower the risk of seizures.","k":"mental health","u":"\u0001Lorazepam\u0002 is one example.","s":"505ed23f"},{"q":"Food for a client with mania who cannot sit still","a":"High-calorie finger food","d":"The client can eat while walking.","k":"mental health","u":"Offer \u0001finger food\u0002 and a quiet room.","s":"59f7412e"},{"q":"Best approach for a client who is getting angry","a":"Calm voice, space and simple choices","d":"Restraints are the last choice.","k":"mental health","u":"\u0001Least restrictive\u0002 comes first.","s":"c3963222"},{"q":"Main rule with a false belief","a":"Do not argue and do not agree","d":"Answer the feeling behind it.","k":"mental health","u":"\"I do not see it, but it must feel \u0001frightening\u0002.\"","s":"fabc2c3a"}]}];
+  var HUES = {"brand":{"deep":"#123f55","mid":"#1b5f80","pale":"#eef3f6","ink":"#0e3346"}};
+  var KEY = "nclex-rn-recall-v1";
+  var OLDKEY = "nclex-rn-recall-v0";
+  // A card may only be mastered after it has survived a gap. Twelve hours
+  // lets an evening session and a morning session count, which is how
+  // someone preparing over two weeks actually studies, while making it
+  // impossible to reach "Mastered" by answering the same card twice in a
+  // minute. Without the gap the word means nothing, and in exam prep a
+  // false sense of mastery is the actual harm.
+  var MASTER_GAP_MS = 12 * 60 * 60 * 1000;
+  var TOTAL = 127;
+  var DECK_FP = "D923F28";
+  var M0 = "\u0001", M1 = "\u0002";
+
+  // Per card: {s: 1 learning | 2 reviewing | 3 mastered, t: when it
+  // reached that state}. Absent means new.
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (raw) return raw;
+    // Carry over the older format, which stored a bare state number with no
+    // timestamp. t:0 reads as "long ago", so a card already at reviewing is
+    // eligible to master straight away rather than being set back.
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(OLDKEY)); } catch (e) {}
+    if (!old) return {};
+    var out = {};
+    for (var k in old) {
+      if (Object.prototype.hasOwnProperty.call(old, k)) {
+        out[k] = { s: Number(old[k]) || 0, t: 0 };
+      }
+    }
+    return out;
+  }
+  function save(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var st = load(), storageWorks = false;
+  try {
+    localStorage.setItem(KEY + "-t", "1");
+    localStorage.removeItem(KEY + "-t");
+    storageWorks = true;
+  } catch (e) {}
+
+  function el(id) { return document.getElementById(id); }
+  var home = el("home"), study = el("study"), finished = el("finished");
+  var queue = [], missed = [], current = null, gi = 0, flipped = false;
+  var roundSize = 0;
+
+  if (storageWorks) el("reset-wrap").className = "";
+  // Someone opening this for the first time should meet the instructions
+  // rather than have to go looking for them; someone returning wants the
+  // group list, so it folds away once there is progress.
+  var started = false;
+  for (var _k in st) {
+    if (Object.prototype.hasOwnProperty.call(st, _k)) { started = true; break; }
+  }
+  if (!started) el("howto").setAttribute("open", "");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+  }
+  // Escape first, then swap the build-time markers for tags, so no term can
+  // inject markup through the usage sentence.
+  function useHtml(s) {
+    return esc(s).split(M0).join("<b>").split(M1).join("</b>");
+  }
+  function hue(g) { return HUES.brand; }
+
+
+  function key(g, c) { return g.cat + "|" + c.s; }
+  function recOf(g, c) {
+    var r = st[key(g, c)];
+    if (!r) return { s: 0, t: 0 };
+    if (typeof r === "number") return { s: r, t: 0 };   // defensive
+    return r;
+  }
+  function stateOf(g, c) { return recOf(g, c).s; }
+  // A reviewing card is "ripe" once the gap has passed.
+  function ripe(g, c) {
+    var r = recOf(g, c);
+    return r.s === 2 && (Date.now() - r.t) >= MASTER_GAP_MS;
+  }
+  function waiting(g) {
+    var n = 0;
+    g.cards.forEach(function (c) {
+      var r = recOf(g, c);
+      if (r.s === 2 && (Date.now() - r.t) < MASTER_GAP_MS) n++;
+    });
+    return n;
+  }
+
+  function tally(gs) {
+    var t = { 1: 0, 2: 0, 3: 0, n: 0 };
+    gs.forEach(function (g) {
+      g.cards.forEach(function (c) {
+        var s = stateOf(g, c);
+        t.n++;
+        if (s) t[s]++;
+      });
+    });
+    return t;
+  }
+
+  var METERS = [
+    ["m-master", 3, "You have mastered"],
+    ["m-review", 2, "You are reviewing"],
+    ["m-learn", 1, "You are learning"]
+  ];
+  function meterHtml(t) {
+    return METERS.map(function (m) {
+      var v = t[m[1]], pct = t.n ? Math.round(v / t.n * 100) : 0;
+      var w = v > 0 ? Math.max(pct, 2) : 0;
+      return '<div class="meter ' + m[0] + '">'
+        + '<div class="lab">' + m[2] + ' <b>&nbsp;' + v.toLocaleString() + '</b> of ' + t.n.toLocaleString()
+        + ' <span>' + pct + '%</span></div>'
+        + '<div class="track"><i style="width:' + w + '%"></i></div></div>';
+    }).join("");
+  }
+
+  function renderGroups() {
+    el("meters").innerHTML = meterHtml(tally(GROUPS));
+    var out = "";
+    for (var i = 0; i < GROUPS.length; i++) {
+      var g = GROUPS[i], h = hue(g), t = tally([g]);
+      var dots = "";
+      [[3, "var(--master)"], [2, "var(--review)"], [1, "var(--learn)"]]
+        .forEach(function (d) {
+          if (t[d[0]]) dots += '<i style="background:' + d[1] + '"></i>';
+        });
+      out += '<button class="grp" data-i="' + i + '" style="--g:' + h.mid + '">'
+           + '<span class="t">' + esc(g.title) + '</span>'
+           + '<span class="dots">' + dots + '</span>'
+           + '<span class="n">' + g.cards.length + '</span></button>';
+    }
+    el("groups").innerHTML = out;
+    var btns = el("groups").getElementsByClassName("grp");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = (function (n) {
+        return function () { start(n); };
+      })(Number(btns[j].getAttribute("data-i")));
+    }
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function start(n) {
+    gi = n;
+    var g = GROUPS[n];
+    // Anything not yet mastered comes round again; if the group is finished,
+    // run the whole thing as revision.
+    queue = shuffle(g.cards.filter(function (c) { return stateOf(g, c) < 3; }));
+    if (!queue.length) queue = shuffle(g.cards.slice());
+    missed = [];
+    // Cards still to clear in this round. A group part-way through has
+    // fewer than its full card count, because mastered cards are not
+    // re-queued, so the denominator is the round rather than the group.
+    roundSize = queue.length;
+    home.className = "hide";
+    finished.className = "hide";
+    study.className = "";
+    el("keys").className = "keys";
+    next();
+  }
+
+  var BADGE = { 0: "New card", 1: "Learning", 2: "Reviewing", 3: "Mastered" };
+
+  function next() {
+    if (!queue.length) {
+      if (missed.length) { queue = shuffle(missed); missed = []; }
+      else return finish();
+    }
+    current = queue.shift();
+    flipped = false;
+    var g = GROUPS[gi];
+    el("card").className = "face front";
+    el("inner").innerHTML =
+      '<div class="top"><span class="tag">' + esc(g.title) + '</span>'
+      + '<span class="badge">' + BADGE[stateOf(g, current)] + '</span></div>'
+      + '<div class="q">' + esc(current.q) + '</div>'
+      + (current.g ? '<div class="strip">' + PICS[current.g] + '</div>' : '')
+      + '<div class="tap">Tap to see meaning &rarr;</div>';
+    el("acts").className = "acts hide";
+    // Count cards CLEARED, not cards shown. A card answered "I didn't know
+    // this" goes back into the round, so counting appearances runs past the
+    // group size -- 13 / 9 on a nine-card group.
+    var left = queue.length + missed.length + 1;
+    // Say what the number counts. Unlabeled, it sits still while the
+    // reader works through missed cards and reads as broken.
+    el("count").textContent = (roundSize - left) + " of " + roundSize
+      + " cleared";
+  }
+
+  function flip() {
+    if (flipped) return;
+    flipped = true;
+    el("card").className = "face back-face";
+    var def = current.d
+      ? '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.d) + '</p>'
+      : '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.a) + '</p>';
+    var answer = current.d
+      ? '<div class="head"><span class="a">' + esc(current.a) + '</span>'
+        + speakBtn() + '</div>'
+      : '<div class="head"><span class="a">' + esc(current.s) + '</span>'
+        + speakBtn() + '</div>';
+    el("inner").innerHTML = answer + def
+      + '<p class="use">' + useHtml(current.u) + '</p>';
+    var sb = el("inner").querySelector(".speak");
+    if (sb) sb.onclick = function (e) {
+      e.stopPropagation();
+      // Say what the headline shows, never the stored id. The id is a
+      // progress key: where two cards in a group share an answer the
+      // deduper appends a word from the prompt, so "No" is stored as
+      // "No, device" and was being read aloud that way.
+      say(current.d ? current.a : current.s);
+    };
+    el("acts").className = "acts";
+  }
+
+  // The browser's own speech synthesis: local, no network, and absent in
+  // some browsers, so the control only appears where it will work.
+  var canSpeak = typeof window.speechSynthesis !== "undefined"
+    && typeof window.SpeechSynthesisUtterance !== "undefined";
+  function speakBtn() {
+    return canSpeak ? '<button class="speak" title="Pronounce" '
+      + 'aria-label="Pronounce"><svg width="19" height="19" '
+      + 'viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+      + '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8'
+      + 'c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 '
+      + '6.7v2.1c4-1 7-4.6 7-8.8s-3-7.8-7-8.8z"/></svg></button>' : '';
+  }
+  function say(text) {
+    if (!canSpeak) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function mark(knew) {
+    var g = GROUPS[gi], k = key(g, current), r = recOf(g, current);
+    if (knew) {
+      if (r.s >= 2) {
+        // Reviewing. Master it only if the gap has passed; otherwise leave
+        // it reviewing AND keep the original timestamp, so answering it
+        // again today does not restart the clock.
+        st[k] = ripe(g, current)
+          ? { s: 3, t: Date.now() }
+          : { s: 2, t: r.t };
+      } else {
+        st[k] = { s: 2, t: Date.now() };   // new or learning -> reviewing
+      }
+    } else {
+      st[k] = { s: 1, t: Date.now() };     // back to learning, from any state
+      missed.push(current);
+    }
+    save(st);
+    next();
+  }
+
+  function finish() {
+    var g = GROUPS[gi];
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "";
+    var t = tally([g]);
+    el("done-h").textContent = g.title + " complete";
+    // Say why nothing mastered, when nothing did. A reader who answers
+    // every card correctly and is told "0 of 9 mastered" with no
+    // explanation concludes the deck is broken.
+    var w = waiting(g);
+    el("done-p").textContent = t[3] + " of " + t.n + " mastered."
+      + (w ? " " + w + (w === 1 ? " card is" : " cards are")
+             + " ready to master tomorrow — a card has to survive a gap "
+             + "before it counts as known, so come back and run the group "
+             + "again."
+           : " What survives a gap is what you actually know, so run the "
+             + "group again tomorrow.");
+    el("done-meters").innerHTML = meterHtml(t);
+    renderGroups();
+  }
+
+  function goHome() {
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "hide";
+    home.className = "";
+    renderGroups();
+  }
+
+  // ---- moving progress between devices -------------------------------
+  // There is no server here. The page is a single file that can sit on any
+  // static host, which is what keeps it free of accounts and installs, and
+  // it is also why nothing syncs by itself. A transfer code is the honest
+  // way to cross devices without any of that: two bits per card, packed
+  // positionally in deck order, base64, with the deck fingerprint on the
+  // front so a code from a different deck is refused rather than applied
+  // to the wrong cards.
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function allCards() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.cards.forEach(function (c) { out.push([g, c]); });
+    });
+    return out;
+  }
+
+  function exportCode() {
+    var cards = allCards(), bits = [], i;
+    for (i = 0; i < cards.length; i++) {
+      bits.push(stateOf(cards[i][0], cards[i][1]) & 3);
+    }
+    var out = "";
+    for (i = 0; i < bits.length; i += 3) {
+      // three cards (6 bits) per base64 character
+      var v = (bits[i] << 4) | ((bits[i + 1] || 0) << 2) | (bits[i + 2] || 0);
+      out += B64.charAt(v);
+    }
+    return "NCLEXRN1." + DECK_FP + "." + out + "." + checksum(out);
+  }
+
+  // A code gets copied, pasted and sometimes sent through an app that
+  // wraps or truncates it. Without a checksum a damaged body applies
+  // silently and writes the wrong stage onto the wrong cards, which is
+  // worse than refusing it.
+  function checksum(body) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < body.length; i++) {
+      h ^= body.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return B64.charAt((h >>> 18) & 63) + B64.charAt((h >>> 12) & 63)
+      + B64.charAt((h >>> 6) & 63) + B64.charAt(h & 63);
+  }
+
+  function importCode(text) {
+    var raw = String(text || "").replace(/s+/g, "");
+    var parts = raw.split(".");
+    if (parts.length !== 4 || parts[0] !== "NCLEXRN1") {
+      return { ok: false, msg: "That does not look like a transfer code." };
+    }
+    if (parts[1] !== DECK_FP) {
+      return { ok: false, msg: "That code is from a different version of "
+        + "this deck, so it cannot be applied safely." };
+    }
+    var body = parts[2], cards = allCards(), i, n = 0;
+    if (body.length < Math.ceil(cards.length / 3)) {
+      return { ok: false, msg: "That code is incomplete — copy the "
+        + "whole of it, including the end." };
+    }
+    if (checksum(body) !== parts[3]) {
+      return { ok: false, msg: "That code is damaged — some of it was "
+        + "changed or lost in transit. Copy it again and paste the whole "
+        + "thing." };
+    }
+    var next = {};
+    for (i = 0; i < cards.length; i++) {
+      var v = B64.indexOf(body.charAt(Math.floor(i / 3)));
+      if (v < 0) {
+        return { ok: false, msg: "That code contains characters that are "
+          + "not part of it." };
+      }
+      var sh = 4 - (i % 3) * 2;
+      var st2 = (v >> sh) & 3;
+      if (st2) {
+        // t of 0 reads as long ago, so a Reviewing card is eligible to
+        // master at the next correct answer on this device.
+        next[key(cards[i][0], cards[i][1])] = { s: st2, t: 0 };
+        n++;
+      }
+    }
+    st = next;
+    save(st);
+    renderGroups();
+    return { ok: true, msg: n + " card" + (n === 1 ? "" : "s")
+      + " brought across. Your progress on this device has been replaced." };
+  }
+
+  function xferMsg(ok, text) {
+    var e = el("xfer-msg");
+    e.className = "xfer-msg " + (ok ? "ok" : "bad");
+    e.textContent = text;
+  }
+
+  el("xfer-open").onclick = function () {
+    var box = el("xfer");
+    var opening = box.className === "hide";
+    box.className = opening ? "" : "hide";
+    el("xfer-open").textContent = opening
+      ? "Hide transfer options" : "Move progress to another device";
+    if (opening) el("xfer-out").value = exportCode();
+  };
+  el("xfer-copy").onclick = function () {
+    var ta = el("xfer-out");
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    if (!done && navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        xferMsg(true, "Code copied.");
+      }, function () {
+        xferMsg(false, "Could not copy — select the code and copy it "
+          + "by hand.");
+      });
+      return;
+    }
+    xferMsg(done, done ? "Code copied."
+      : "Could not copy — select the code and copy it by hand.");
+  };
+  el("xfer-apply").onclick = function () {
+    var r = importCode(el("xfer-in").value);
+    xferMsg(r.ok, r.msg);
+    if (r.ok) el("xfer-in").value = "";
+  };
+
+  // ---- light and dark ------------------------------------------------
+  // Starts from whatever the device is set to, then remembers the reader's
+  // own choice. Kept separate from the progress key so that resetting
+  // progress does not also throw away the theme.
+  var TKEY = "nclex-rn-theme";
+  function systemDark() {
+    try {
+      return window.matchMedia
+        && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { return false; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    // The label used to read just "Light" or "Dark", which says neither
+    // which mode you are in nor which one the button gives you. It now
+    // names the mode you will get, which is the usual convention, and the
+    // accessible name and tooltip say so in words.
+    var target = t === "dark" ? "light" : "dark";
+    var btn = el("theme");
+    btn.textContent = target === "dark" ? "Dark mode" : "Light mode";
+    btn.setAttribute("title", "Switch to " + target + " mode");
+    btn.setAttribute("aria-label", "Switch to " + target + " mode");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#141a1f" : "#123f55");
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(TKEY); } catch (e) {}
+  applyTheme(saved || (systemDark() ? "dark" : "light"));
+  el("theme").onclick = function () {
+    var now = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "light" : "dark";
+    applyTheme(now);
+    try { localStorage.setItem(TKEY, now); } catch (e) {}
+  };
+
+  el("card").onclick = flip;
+  el("again").onclick = function (e) { e.stopPropagation(); mark(false); };
+  el("got").onclick = function (e) { e.stopPropagation(); mark(true); };
+  el("back").onclick = goHome;
+  el("done-back").onclick = goHome;
+  el("reset").onclick = function (e) {
+    e.preventDefault();
+    st = {};
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    renderGroups();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (study.className === "hide") return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+    else if (flipped && e.key === "1") mark(false);
+    else if (flipped && e.key === "2") mark(true);
+  });
+
+  renderGroups();
+})();
+</script>
+</body>
+</html>
