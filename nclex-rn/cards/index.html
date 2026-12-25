@@ -570,7 +570,7 @@
     var w = waiting(g);
     el("done-p").textContent = t[3] + " of " + t.n + " mastered."
       + (w ? " " + w + (w === 1 ? " card is" : " cards are")
-             + " ready to master tomorrow — a card has to survive a gap "
+             + " ready to master tomorrow. A card has to survive a gap "
              + "before it counts as known, so come back and run the group "
              + "again."
            : " What survives a gap is what you actually know, so run the "
@@ -645,11 +645,11 @@
     }
     var body = parts[2], cards = allCards(), i, n = 0;
     if (body.length < Math.ceil(cards.length / 3)) {
-      return { ok: false, msg: "That code is incomplete — copy the "
+      return { ok: false, msg: "That code is incomplete. Copy the "
         + "whole of it, including the end." };
     }
     if (checksum(body) !== parts[3]) {
-      return { ok: false, msg: "That code is damaged — some of it was "
+      return { ok: false, msg: "That code is damaged. Some of it was "
         + "changed or lost in transit. Copy it again and paste the whole "
         + "thing." };
     }
@@ -700,13 +700,13 @@
       navigator.clipboard.writeText(ta.value).then(function () {
         xferMsg(true, "Code copied.");
       }, function () {
-        xferMsg(false, "Could not copy — select the code and copy it "
+        xferMsg(false, "Could not copy. Select the code and copy it "
           + "by hand.");
       });
       return;
     }
     xferMsg(done, done ? "Code copied."
-      : "Could not copy — select the code and copy it by hand.");
+      : "Could not copy. Select the code and copy it by hand.");
   };
   el("xfer-apply").onclick = function () {
     var r = importCode(el("xfer-in").value);
