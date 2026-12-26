@@ -225,7 +225,7 @@ function home(){
   const c=h("div","card"),m=h("div","meter"),s=h("span");s.style.width=pct(dn.length,Q.length)+"%";m.append(s);m.style.margin="4px 0 14px";
   c.append(h("p","",dn.length.toLocaleString("en-US")+" of "+Q.length.toLocaleString("en-US")+" answered"+(dn.length?", "+pct(ok,dn.length)+"% fully right on the last try":"")),m);
   if(D.run)c.append(tier("Carry on",D.run.t+", question "+(D.run.n+1)+" of "+D.run.q.length,"",()=>show()));
-  c.append(tier("Quick 10","Ten questions you have not seen, mixed like the exam.","10 questions",()=>start("Quick 10",mix(10))),
+  c.append(tier("Chapter Review","For each chapter of the book: a recap, a picture and a quiz.","28 chapters",()=>{location.href="../review/"}),tier("Quick 10","Ten questions you have not seen, mixed like the exam.","10 questions",()=>start("Quick 10",mix(10))),
     tier("Case studies","A client's chart, then six linked questions. This is where many people lose points.",caseIds.length+" cases",()=>picker("Case studies",caseIds.map(i=>[CASES[i].title,ofCase(i),true]))),
     tier("By exam category","The eight official Client Needs areas. Start with the weak ones on your performance report.","",()=>picker("Pick a category",Object.keys(CAT).map(k=>[CAT[k][0],solo.filter(q=>q.g===k)]))),
     tier("By question type","Select all, matrix, drop-down, bow-tie, put in order.","",()=>picker("Pick a question type",Object.entries({sata:"Select all that apply",matrix:"Matrix",cloze:"Drop-down",order:"Put in order",bow:"Bow-tie",num:"Dosage calculation",mc:"One best answer"}).map(([k,n])=>[n,Q.filter(q=>q.t===k&&!(q.c&&q.u))]).filter(x=>x[1].length))),
