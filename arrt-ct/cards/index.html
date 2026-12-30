@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3a7a">
+<title>ARRT CT Rapid Recall | Summa Test Prep</title>
+<style>
+  :root {
+    /* Cool neutrals, not warm cream. One brand color. Three state
+       colors that mean something, in the order anyone already reads
+       them: red, amber, green. */
+    --ink:#101418; --mute:#5f6b75; --line:#ccd5dc; --bg:#e9edf0;
+    --card:#ffffff; --deep:#123f55; --mid:#1b5f80; --pale:#eef3f6;
+    --hueink:#0e3346;
+    --learn:#b3261e; --review:#9a6410; --master:#15663c;
+  }
+  /* Dark is a second set of chosen values, not an inversion of the light
+     one. Flipping a palette gives muddy mid-tones and loses the contrast
+     the state colors depend on, so each step here was picked against the
+     dark surface. */
+  html[data-theme="dark"] {
+    --ink:#e7edf2; --mute:#9aa8b4; --line:#2d3942; --bg:#141a1f;
+    --card:#1c242b; --deep:#4a9ec7; --mid:#6bb4d8; --pale:#1c242b;
+    --hueink:#8fc9e6;
+    --learn:#f08a84; --review:#e0ab54; --master:#6fcB94;
+  }
+  html[data-theme="dark"] .front { background:#17323f; border-color:#255064; }
+  html[data-theme="dark"] .meter .track { background:#2b353d; }
+  html[data-theme="dark"] .grp:active { background:#242e36; }
+  html[data-theme="dark"] .acts button { background:var(--card); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--ink);
+    font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+         "Helvetica Neue", Arial, sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap { max-width:660px; margin:0 auto; padding:22px 18px 44px; }
+
+  .masthead { display:flex; align-items:baseline; gap:9px;
+              border-bottom:2px solid var(--deep); padding-bottom:11px; }
+  .theme { margin-left:auto; font:inherit; font-size:12px; font-weight:650;
+           cursor:pointer; background:none; border:1px solid var(--line);
+           color:var(--mute); padding:5px 10px; border-radius:4px;
+           align-self:center; }
+  .theme:active { color:var(--ink); }
+  h1 { font-size:20px; margin:0; letter-spacing:-.01em; color:var(--deep); }
+  .pub { font-size:12.5px; color:var(--mute); margin:0; }
+  .sub { color:var(--mute); font-size:14px; margin:14px 0 18px; }
+  .sub b { color:var(--ink); font-weight:650; }
+
+  /* three-state progress, as on the home screen and after each group */
+  .meters { margin:0 0 22px; }
+  .meter { margin-bottom:11px; }
+  .meter .lab { font-size:13px; color:var(--mute); margin-bottom:4px;
+                display:flex; }
+  .meter .lab b { color:var(--ink); font-weight:650; margin-right:4px; }
+  .meter .lab span { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .meter .track { height:8px; background:#d7dee3; border-radius:2px;
+                  overflow:hidden; }
+  .meter .track i { display:block; height:100%; width:0;
+                    transition:width .35s ease; }
+  .m-master .track i { background:var(--master); }
+  .m-review .track i { background:var(--review); }
+  .m-learn  .track i { background:var(--learn); }
+
+  .legend { margin:-8px 0 18px; font-size:13.5px; color:var(--mute); }
+  .legend summary { cursor:pointer; color:var(--deep); font-weight:650;
+                    font-size:13px; padding:4px 0; }
+  .legend p { margin:9px 0 0; line-height:1.5; }
+  .legend .steps { margin:10px 0 0; padding-left:20px; }
+  .legend .steps li { margin-bottom:8px; line-height:1.5; }
+  .legend .steps b { color:var(--ink); }
+  .legend .stages-h { margin-top:14px; padding-top:11px;
+                      border-top:1px solid var(--line);
+                      font-weight:650; color:var(--ink); }
+  .legend b { font-weight:700; }
+  .legend .k-learn { color:var(--learn); }
+  .legend .k-review { color:var(--review); }
+  .legend .k-master { color:var(--master); }
+  .legend .why { margin-top:11px; padding-top:9px;
+                 border-top:1px solid var(--line); }
+
+  .groups { display:grid; gap:9px; }
+  .grp { display:flex; align-items:center; gap:10px; width:100%;
+         background:var(--card); border:1px solid var(--line);
+         border-radius:5px; padding:13px 14px; font:inherit; color:inherit;
+         text-align:left; cursor:pointer; }
+  .grp:active { background:#e4eaee; }
+  .grp .t { font-weight:650; flex:1; }
+  .grp .n { color:var(--mute); font-size:13px; min-width:30px;
+            text-align:right; font-variant-numeric:tabular-nums; }
+  .dots { display:flex; gap:3px; }
+  .dots i { width:7px; height:7px; border-radius:50%; display:block; }
+
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .back { background:none; border:0; font:inherit; color:var(--deep);
+          cursor:pointer; padding:6px 0; font-weight:650; }
+  .count { color:var(--mute); font-size:13px; margin-left:auto;
+           font-variant-numeric:tabular-nums; }
+
+  .face { border-radius:6px; min-height:250px; display:flex;
+          flex-direction:column; justify-content:center; padding:24px 22px;
+          user-select:none; }
+
+  /* front: solid group color, white type */
+  .front { background:var(--deep); color:#fff; cursor:pointer;
+           border:1px solid var(--deep); }
+  .front .top { display:flex; align-items:center; margin-bottom:16px; }
+  .front .tag { font-size:12.5px; opacity:.8; }
+  .badge { margin-left:auto; font-size:11.5px; font-weight:650;
+           padding:3px 9px; border-radius:4px;
+           background:rgba(255,255,255,.17); color:#fff; }
+  .strip { margin:18px 0 4px; border:1px solid currentColor; border-radius:6px; overflow:hidden; background:rgba(255,255,255,.06); }
+  .strip svg { display:block; width:100%; height:auto; }
+  .front .q { font-size:26px; font-weight:650; line-height:1.24; }
+  .front .tap { margin-top:18px; font-size:13px; opacity:.72; }
+
+  /* back: pale tint of the same hue, dark type. Accent on the left edge,
+     as on the group rows -- along the top the corner radius bends it. */
+  .back-face { background:var(--card); border:1px solid var(--line);
+               border-top:3px solid var(--deep); }
+  .back-face .head { display:flex; align-items:baseline; gap:8px;
+                     margin-bottom:10px; }
+  .back-face .a { font-size:24px; font-weight:700; line-height:1.25;
+                  color:var(--hueink); }
+  .speak { background:none; border:0; cursor:pointer; padding:3px 2px;
+           color:var(--hueink); opacity:.5; line-height:0;
+           flex:0 0 auto; align-self:center; }
+  .speak:active { opacity:1; }
+  .kind { font-weight:700; color:var(--hueink); }
+  .def { font-size:16px; line-height:1.5; color:var(--ink); margin:0 0 14px; }
+  .use { font-size:15.5px; line-height:1.6; color:var(--mute);
+         font-style:italic; border-top:1px solid var(--line);
+         padding-top:13px; margin:0; }
+  .use b { font-style:normal; font-weight:700; color:var(--hueink); }
+
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px;
+          margin-top:12px; }
+  .acts button { font:inherit; font-weight:650; padding:15px 8px;
+                 border-radius:5px; cursor:pointer; font-size:16px;
+                 border:1px solid; background:var(--card); }
+  .acts .again { color:var(--learn); border-color:var(--learn); }
+  .acts .got { color:var(--master); border-color:var(--master); }
+  .acts button:active { filter:brightness(.95); }
+  .keys { text-align:center; color:var(--mute); font-size:12px;
+          margin-top:10px; }
+
+  .done { padding:24px 22px; background:var(--card);
+          border:1px solid var(--line); border-top:3px solid var(--deep);
+          border-radius:6px; }
+  .done h2 { font-size:19px; margin:0 0 6px; color:var(--hueink); }
+  .done p { color:var(--mute); margin:0 0 18px; font-size:15px; }
+  .done button { font:inherit; font-weight:650; padding:13px 22px;
+                 border-radius:5px; border:0; background:var(--deep);
+                 color:#fff; cursor:pointer; width:100%; }
+
+  .transfer { margin-top:22px; }
+  .xfer-btn { font:inherit; font-size:13px; font-weight:650; cursor:pointer;
+              background:none; border:0; color:var(--mid); padding:4px 0; }
+  .transfer p { font-size:13.5px; line-height:1.5; color:var(--mute);
+                margin:10px 0; }
+  .transfer label { display:block; font-size:12px; font-weight:650;
+                    color:var(--ink); margin:14px 0 5px; }
+  .transfer textarea { width:100%; font:12px/1.45 ui-monospace, Menlo,
+                       Consolas, monospace; padding:9px; border-radius:4px;
+                       border:1px solid var(--line); background:var(--card);
+                       color:var(--ink); resize:vertical;
+                       word-break:break-all; }
+  .xfer-copy { font:inherit; font-size:13px; font-weight:650; margin-top:7px;
+               padding:9px 14px; border-radius:4px; cursor:pointer;
+               border:1px solid var(--deep); background:var(--card);
+               color:var(--deep); }
+  .xfer-msg { min-height:18px; font-weight:650; }
+  .xfer-msg.ok { color:var(--master); }
+  .xfer-msg.bad { color:var(--learn); }
+  .xfer-note { font-size:12.5px; padding-top:10px;
+               border-top:1px solid var(--line); }
+
+  .foot { margin-top:26px; color:var(--mute); font-size:12px;
+          border-top:1px solid var(--line); padding-top:14px; }
+  .foot a { color:var(--mid); }
+  .hide { display:none; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <div class="masthead">
+      <h1>ARRT CT Rapid Recall</h1>
+      <p class="pub">Summa Test Prep</p>
+      <button class="theme" id="theme" type="button"
+              title="Switch to dark mode"
+              aria-label="Switch to dark mode">Dark mode</button>
+    </div>
+    <p class="sub"><b>324</b> cards, grouped by what each is worth on the
+      examination. Tap a group to start. No app, no account.</p>
+    <div class="meters" id="meters"></div>
+    <details class="legend" id="howto">
+      <summary>How to use this deck</summary>
+      <ol class="steps">
+        <li>Start with <b>Numbers to know</b>. The groups are ordered by what
+          each is worth on the examination, so the top of the list is where
+          your time pays back most.</li>
+        <li>Read the front and <b>answer it in your head before you tap</b>.
+          The attempt is the practice. Flipping straight to the back feels
+          like studying and teaches almost nothing.</li>
+        <li>Tap to reveal, then mark yourself <b>honestly</b>. Marking a
+          card you half-knew as known is the one way to make this deck
+          useless.</li>
+        <li>Finish the group, then come back <b>tomorrow</b>. What you can
+          still recall after a night is what you actually know.</li>
+      </ol>
+      <p class="stages-h">The three stages</p>
+      <p><b class="k-learn">Learning</b>: you have missed this card.
+        It comes straight back in the same session.</p>
+      <p><b class="k-review">Reviewing</b>: you got it right once.
+        It still comes back every session.</p>
+      <p><b class="k-master">Mastered</b>: you got it right again
+        <i>after a gap of at least half a day</i>. Mastered cards stop
+        coming round.</p>
+      <p class="why">The gap is the point. Answering the same card right
+        twice in a minute proves nothing, so the deck will not call that
+        mastered. Miss a card at any stage and it goes back to Learning.</p>
+      <p class="why">Works offline once this page has loaded, and your
+        progress stays on this device. On a keyboard: <b>space</b> to flip,
+        <b>1</b> for didn&rsquo;t know, <b>2</b> for knew it.</p>
+    </details>
+    <div class="groups" id="groups"></div>
+    <div class="transfer">
+      <button class="xfer-btn" id="xfer-open">Move progress to another device</button>
+      <div id="xfer" class="hide">
+        <p>Your progress is stored in this browser on this device. There is
+          no account, so nothing syncs by itself. To carry it to a phone,
+          tablet or another computer, copy the code below and paste it into
+          the same box there.</p>
+        <label for="xfer-out">Your code</label>
+        <textarea id="xfer-out" readonly rows="3"></textarea>
+        <button class="xfer-copy" id="xfer-copy">Copy code</button>
+        <label for="xfer-in">Paste a code from another device</label>
+        <textarea id="xfer-in" rows="3"
+          placeholder="Paste here, then press Apply"></textarea>
+        <button class="xfer-copy" id="xfer-apply">Apply code</button>
+        <p class="xfer-msg" id="xfer-msg"></p>
+        <p class="xfer-note">A code carries which stage each card is in. It
+          does not carry the half-day clock, so a card that was Reviewing can
+          be mastered on the new device at the next correct answer.</p>
+      </div>
+    </div>
+    <p class="foot">Companion to the ARRT CT Exam Study Guide. Works offline once
+      this page has loaded.
+      <span id="reset-wrap" class="hide">&middot;
+      <a href="#" id="reset">reset progress</a></span>
+    </p>
+  </div>
+
+  <div id="study" class="hide">
+    <div class="bar">
+      <button class="back" id="back">&larr; Groups</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="face front" id="card"><div id="inner"></div></div>
+    <div class="acts hide" id="acts">
+      <button class="again" id="again">&times;&nbsp; I didn't know this</button>
+      <button class="got" id="got">&check;&nbsp; I knew this</button>
+    </div>
+    <p class="keys hide" id="keys">space to flip &middot; 1 didn't know &middot; 2 knew it</p>
+  </div>
+
+  <div id="finished" class="hide">
+    <div class="done">
+      <h2 id="done-h">Group complete</h2>
+      <p id="done-p"></p>
+      <div class="meters" id="done-meters"></div>
+      <button id="done-back">Back to groups</button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  var PICS = {"sinus": "<svg viewBox=\"0 0 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,0v100M40,0v100M60,0v100M80,0v100M100,0v100M120,0v100M140,0v100M160,0v100M180,0v100M200,0v100M220,0v100M240,0v100M260,0v100M280,0v100M300,0v100M320,0v100M340,0v100M360,0v100M380,0v100M400,0v100M420,0v100M440,0v100M460,0v100M480,0v100M500,0v100M520,0v100M540,0v100M0,20h560M0,40h560M0,60h560M0,80h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,70 L20,70 C26,59 34,59 40,70 L52,70 L55.0,76 L60.0,12.0 L65.0,85 L69.0,70 L78.0,70 C87.0,53.0 97.0,53.0 104.0,70 L128,70 C134,59 142,59 148,70 L160,70 L163.0,76 L168.0,12.0 L173.0,85 L177.0,70 L186.0,70 C195.0,53.0 205.0,53.0 212.0,70 L236,70 C242,59 250,59 256,70 L268,70 L271.0,76 L276.0,12.0 L281.0,85 L285.0,70 L294.0,70 C303.0,53.0 313.0,53.0 320.0,70 L344,70 C350,59 358,59 364,70 L376,70 L379.0,76 L384.0,12.0 L389.0,85 L393.0,70 L402.0,70 C411.0,53.0 421.0,53.0 428.0,70 L452,70 C458,59 466,59 472,70 L484,70 L487.0,76 L492.0,12.0 L497.0,85 L501.0,70 L510.0,70 C519.0,53.0 529.0,53.0 536.0,70 L560,70 C566,59 574,59 580,70 L592,70 L595.0,76 L600.0,12.0 L605.0,85 L609.0,70 L618.0,70 C627.0,53.0 637.0,53.0 644.0,70 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "afib": "<svg viewBox=\"0 118 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,118v100M40,118v100M60,118v100M80,118v100M100,118v100M120,118v100M140,118v100M160,118v100M180,118v100M200,118v100M220,118v100M240,118v100M260,118v100M280,118v100M300,118v100M320,118v100M340,118v100M360,118v100M380,118v100M400,118v100M420,118v100M440,118v100M460,118v100M480,118v100M500,118v100M520,118v100M540,118v100M0,138h560M0,158h560M0,178h560M0,198h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,188 L7,190.4 L14,191.9 L21,188.6 L28,188 L31,193 L36,136 L41,201 L45,188 L52,191.3 L59,192.3 L66,188.6 L73,182.9 L80,184.2 L87,184.6 L94,190.6 L101,187.1 L107,188 L110,193 L115,136 L120,201 L124,188 L131,190.0 L138,191.1 L145,191.8 L152,190.6 L159,182.8 L164,188 L167,193 L172,136 L177,201 L181,188 L188,183.9 L195,184.1 L202,184.2 L209,190.9 L216,189.6 L223,186.1 L230,184.9 L237,183.6 L244,183.3 L251,192.0 L258,186.3 L265,185.6 L272,187.4 L277,188 L280,193 L285,136 L290,201 L294,188 L301,191.0 L308,187.8 L315,192.0 L322,182.7 L328,188 L331,193 L336,136 L341,201 L345,188 L352,183.5 L359,187.0 L366,189.7 L373,183.0 L380,186.7 L387,183.3 L394,183.7 L401,187.4 L408,188.4 L415,188 L418,193 L423,136 L428,201 L432,188 L439,186.4 L446,188.3 L453,191.2 L460,189.6 L467,184.1 L474,192.5 L481,192.5 L488,186.1 L495,189.9 L502,187.1 L509,187.8 L516,189.2 L523,182.0 L530,190.8 L537,188.5 L544,190.8 L551,186.0 L558,190.0 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "chb": "<svg viewBox=\"0 236 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,236v100M40,236v100M60,236v100M80,236v100M100,236v100M120,236v100M140,236v100M160,236v100M180,236v100M200,236v100M220,236v100M240,236v100M260,236v100M280,236v100M300,236v100M320,236v100M340,236v100M360,236v100M380,236v100M400,236v100M420,236v100M440,236v100M460,236v100M480,236v100M500,236v100M520,236v100M540,236v100M0,256h560M0,276h560M0,296h560M0,316h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,306 L18,306 C24,294 32,294 38,306 L70,306 L75,312 L83,256 L91,320 L98,306 C106,291 120,291 130,306 L194,306 C200,294 208,294 214,306 L290,306 L295,312 L303,256 L311,320 L318,306 C326,291 340,291 350,306 L370,306 C376,294 384,294 390,306 L458,306 C464,294 472,294 478,306 L510,306 L515,312 L523,256 L531,320 L538,306 L560,306\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "vt": "<svg viewBox=\"0 354 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,354v100M40,354v100M60,354v100M80,354v100M100,354v100M120,354v100M140,354v100M160,354v100M180,354v100M200,354v100M220,354v100M240,354v100M260,354v100M280,354v100M300,354v100M320,354v100M340,354v100M360,354v100M380,354v100M400,354v100M420,354v100M440,354v100M460,354v100M480,354v100M500,354v100M520,354v100M540,354v100M0,374h560M0,394h560M0,414h560M0,434h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0,424 C10,342 18,342 25,404 C30,454 38,454 44,424 C54,342 62,342 69,404 C74,454 82,454 88,424 C98,342 106,342 113,404 C118,454 126,454 132,424 C142,342 150,342 157,404 C162,454 170,454 176,424 C186,342 194,342 201,404 C206,454 214,454 220,424 C230,342 238,342 245,404 C250,454 258,454 264,424 C274,342 282,342 289,404 C294,454 302,454 308,424 C318,342 326,342 333,404 C338,454 346,454 352,424 C362,342 370,342 377,404 C382,454 390,454 396,424 C406,342 414,342 421,404 C426,454 434,454 440,424 C450,342 458,342 465,404 C470,454 478,454 484,424 C494,342 502,342 509,404 C514,454 522,454 528,424 C538,342 546,342 553,404 C558,454 566,454 572,424 \" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "vf": "<svg viewBox=\"0 472 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,472v100M40,472v100M60,472v100M80,472v100M100,472v100M120,472v100M140,472v100M160,472v100M180,472v100M200,472v100M220,472v100M240,472v100M260,472v100M280,472v100M300,472v100M320,472v100M340,472v100M360,472v100M380,472v100M400,472v100M420,472v100M440,472v100M460,472v100M480,472v100M500,472v100M520,472v100M540,472v100M0,492h560M0,512h560M0,532h560M0,552h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0.0,536.5C2.5,529.8 10.7,502.2 14.9,496.3C19.0,490.4 21.3,497.9 24.9,501.0C28.5,504.1 31.7,509.1 36.7,515.1C41.7,521.1 50.4,540.1 55.0,537.0C59.6,533.9 59.8,498.3 64.4,496.5C69.1,494.7 77.9,526.0 83.0,526.4C88.1,526.9 90.7,502.0 94.9,499.4C99.0,496.8 104.0,505.4 108.0,511.0C112.0,516.6 115.2,533.2 118.9,533.0C122.6,532.9 127.0,514.4 130.4,510.0C133.8,505.7 135.9,500.4 139.5,507.1C143.1,513.7 147.6,542.9 152.1,549.9C156.7,557.0 162.2,555.3 166.9,549.6C171.5,543.8 176.3,522.9 180.1,515.3C183.9,507.6 185.0,505.4 189.7,503.7C194.4,502.0 202.8,497.2 208.4,504.9C214.0,512.6 219.1,543.3 223.3,549.9C227.4,556.6 229.6,551.8 233.5,544.6C237.4,537.3 242.5,507.7 246.6,506.5C250.7,505.4 254.2,533.6 258.0,537.8C261.8,542.0 264.3,537.3 269.2,532.0C274.0,526.7 282.5,506.0 287.1,506.0C291.6,506.1 292.5,531.8 296.4,532.1C300.3,532.4 306.3,508.8 310.6,508.0C315.0,507.2 317.3,529.5 322.3,527.2C327.2,524.9 335.3,497.7 340.5,494.2C345.8,490.7 349.7,505.9 353.6,506.1C357.4,506.4 359.4,495.1 363.5,495.7C367.6,496.3 373.2,501.6 378.2,509.9C383.3,518.2 388.8,541.5 393.8,545.6C398.8,549.6 403.5,537.1 408.1,534.1C412.6,531.2 415.7,530.7 421.0,527.8C426.3,524.9 433.6,521.6 439.7,516.9C445.8,512.2 452.8,502.9 457.7,499.6C462.6,496.3 464.8,490.4 469.4,497.1C474.0,503.8 479.9,534.0 485.3,539.7C490.7,545.3 497.5,534.9 501.7,531.2C506.0,527.6 506.3,521.5 510.8,517.7C515.2,513.9 522.8,503.6 528.5,508.5C534.3,513.4 540.0,546.1 545.2,547.1C550.4,548.0 557.3,519.6 559.7,514.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>", "asystole": "<svg viewBox=\"0 590 560 100\" role=\"img\" aria-label=\"Heart rhythm strip\"><path d=\"M20,590v100M40,590v100M60,590v100M80,590v100M100,590v100M120,590v100M140,590v100M160,590v100M180,590v100M200,590v100M220,590v100M240,590v100M260,590v100M280,590v100M300,590v100M320,590v100M340,590v100M360,590v100M380,590v100M400,590v100M420,590v100M440,590v100M460,590v100M480,590v100M500,590v100M520,590v100M540,590v100M0,610h560M0,630h560M0,650h560M0,670h560\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\" fill=\"none\"/><path d=\"M0.0,651.0C4.7,650.9 18.7,650.2 28.0,650.2C37.3,650.2 46.7,650.7 56.0,650.9C65.3,651.1 74.7,651.5 84.0,651.3C93.3,651.1 102.7,650.3 112.0,649.8C121.3,649.4 130.7,648.5 140.0,648.7C149.3,648.8 158.7,650.6 168.0,650.6C177.3,650.6 186.7,648.8 196.0,648.8C205.3,648.7 214.7,650.1 224.0,650.2C233.3,650.3 242.7,649.1 252.0,649.2C261.3,649.3 270.7,651.0 280.0,650.9C289.3,650.8 298.7,648.9 308.0,648.5C317.3,648.2 326.7,648.2 336.0,648.7C345.3,649.1 354.7,650.8 364.0,651.2C373.3,651.7 382.7,651.6 392.0,651.3C401.3,651.0 410.7,649.6 420.0,649.4C429.3,649.1 438.7,649.6 448.0,649.5C457.3,649.4 466.7,648.3 476.0,648.6C485.3,649.0 494.7,651.3 504.0,651.5C513.3,651.7 522.7,650.3 532.0,649.9C541.3,649.4 555.3,649.2 560.0,649.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-dasharray=\"\"/><\/svg>"};
+  "use strict";
+  var GROUPS = [{"cat":"numbers","title":"Numbers to know","hue":"gold","cards":[{"q":"Questions on the exam","a":"195","d":"165 count and 30 are being tested.","k":"exam","u":"\u0001165 scored\u0002 plus 30 pilots.","s":"532b3f60"},{"q":"Time allowed","a":"195 minutes","d":"About one minute for each question.","k":"exam","u":"Aim for \u000165 an hour\u0002.","s":"d29ce496"},{"q":"Largest single exam area","a":"Image formation, 30","d":"Procedures has 71 over three areas.","k":"exam","u":"\u000130 questions\u0002 on image formation.","s":"7bbe664e"},{"q":"CT number of water","a":"0 HU","d":"It is 0 at every kVp.","k":"HU","u":"Daily test: \u00010 \u00b1 5\u0002.","s":"809b64b8"},{"q":"CT number of air","a":"-1,000 HU","d":"No attenuation.","k":"HU","u":"Air is \u0001-1,000\u0002.","s":"d0ca1f50"},{"q":"CT number of fat","a":"About -100 HU","d":"Range -120 to -60.","k":"HU","u":"A mass at \u0001-85\u0002 holds fat.","s":"603a93b3"},{"q":"CT number of fresh clot","a":"50 to 90 HU","d":"Brighter than flowing blood.","k":"HU","u":"Clot is \u0001denser\u0002 than flowing blood.","s":"13208f65"},{"q":"CT number of muscle","a":"40 to 60 HU","d":"Soft tissue without contrast.","k":"HU","u":"Muscle sits near \u000150\u0002.","s":"5ab00c05"},{"q":"CT number of liver without contrast","a":"50 to 65 HU","d":"A little brighter than spleen.","k":"HU","u":"Darker than spleen means \u0001fat\u0002.","s":"2196b800"},{"q":"K-edge of iodine","a":"33.2 keV","d":"Absorption jumps just above it.","k":"physics","u":"Lower kVp is \u0001closer\u0002 to it.","s":"74afb73d"},{"q":"Head dose phantom","a":"16 cm","d":"Acrylic cylinder.","k":"dose","u":"Head is \u000116\u0002, body is 32.","s":"0930baed"},{"q":"Body dose phantom","a":"32 cm","d":"The edge reads about twice the center.","k":"dose","u":"Body is \u000132 cm\u0002.","s":"b0947d4f"},{"q":"Accreditation limit, adult head","a":"80 mGy","d":"CTDIvol.","k":"dose","u":"Above \u000180\u0002 fails.","s":"46f17804"},{"q":"Accreditation limit, adult abdomen","a":"30 mGy","d":"CTDIvol. The reference level is 25.","k":"dose","u":"Above \u000130\u0002 fails.","s":"bd2527c4"},{"q":"Accreditation limit, head of a one-year-old","a":"40 mGy","d":"CTDIvol. The reference level is 35.","k":"dose","u":"Half of the \u0001adult\u0002 head limit.","s":"fabc47ec"},{"q":"Dose alert value for an exam","a":"1,000 mGy","d":"Running total at one location.","k":"dose","u":"It is an \u0001alert\u0002, not a notification.","s":"a4c66b70"},{"q":"Lung screening output for a standard adult","a":"3 mGy or less","d":"CTDIvol.","k":"dose","u":"Screening is \u0001low dose\u0002.","s":"a79311b2"},{"q":"Yearly whole-body limit for a worker","a":"50 mSv","d":"US federal limit.","k":"safety","u":"The public limit is \u00011 mSv\u0002.","s":"28333587"},{"q":"Fetal limit after a declared pregnancy","a":"5 mSv for the whole pregnancy","d":"It must be declared in writing.","k":"safety","u":"No letter, \u0001no lower limit\u0002.","s":"9d494290"},{"q":"Yearly limit for the lens of the eye","a":"150 mSv","d":"US worker limit.","k":"safety","u":"Skin and hands: \u0001500\u0002.","s":"5f184a1c"},{"q":"Yearly limit for the public","a":"1 mSv","d":"One fiftieth of the worker limit.","k":"safety","u":"Public: \u00011 mSv\u0002.","s":"d7f89a47"},{"q":"Calcium scoring threshold","a":"130 HU","d":"Joined over at least 1 mm\u00b2.","k":"heart","u":"No \u0001contrast\u0002 is given.","s":"a14b983f"},{"q":"Early sign that small bowel is too wide","a":"More than 3 cm","d":"Colon 6 cm, cecum 9 cm.","k":"bowel","u":"\u00013, 6, 9\u0002.","s":"5225cd72"},{"q":"Appendix width that is suspicious","a":"More than 6 mm","d":"With dirty fat around it.","k":"bowel","u":"\u00016 mm\u0002 is the line.","s":"60e2f30d"},{"q":"Adenoma cutoff without contrast","a":"10 HU or less","d":"Fat inside the cells.","k":"adrenal","u":"At \u00014 HU\u0002, stop.","s":"a79a6de2"},{"q":"Absolute washout that suggests adenoma","a":"60% or more","d":"At 15 minutes.","k":"adrenal","u":"Relative: \u000140%\u0002.","s":"824cfe7f"},{"q":"Aneurysm of the abdominal aorta","a":"3 cm or wider","d":"Risk rises at about 5.5 cm in men.","k":"vessels","u":"\u00013 cm\u0002 defines it.","s":"fdab2a39"},{"q":"Normal common bile duct","a":"Up to about 6 mm","d":"A little wider with age.","k":"bile","u":"Wide duct: look at the \u0001pancreatic head\u0002.","s":"53188bb7"},{"q":"Lymph node short axis that is suspicious","a":"More than 10 mm","d":"In most areas.","k":"nodes","u":"Measure the \u0001short\u0002 axis.","s":"87a67261"},{"q":"Lung nodule or mass","a":"Mass is more than 3 cm","d":"A nodule is 3 cm or less.","k":"chest","u":"\u00013 cm\u0002 divides them.","s":"f457453f"},{"q":"R-R interval at 60 beats per minute","a":"1,000 ms","d":"60,000 \u00f7 rate.","k":"heart","u":"At 75 beats, \u0001800 ms\u0002.","s":"72066d0d"},{"q":"Real enhancement of a kidney mass","a":"More than 20 HU rise","d":"Below 10 is none. 10 to 20 is uncertain.","k":"kidney","u":"Compare the \u0001same place\u0002.","s":"0cb4f430"}]},{"cat":"formulas","title":"Formulas","hue":"blue","cards":[{"q":"Pitch","a":"Table travel per turn \u00f7 beam width","d":"Beam width is rows \u00d7 row width.","k":"formula","u":"Never use \u0001slice thickness\u0002.","s":"a6c2d09a"},{"q":"Effective mAs","a":"mA \u00d7 time \u00f7 pitch","d":"Some scanners hold it steady.","k":"formula","u":"Pitch up, \u0001mA up\u0002.","s":"3f9fcf4c"},{"q":"CTDIw","a":"\u2153 center + \u2154 edge","d":"Measured in a phantom.","k":"formula","u":"The \u0001edge\u0002 counts more.","s":"0f1cedf3"},{"q":"CTDIvol","a":"CTDIw \u00f7 pitch","d":"In mGy.","k":"formula","u":"It is \u0001not\u0002 patient dose.","s":"2c34a279"},{"q":"DLP","a":"CTDIvol \u00d7 scan length in cm","d":"In mGy\u00b7cm.","k":"formula","u":"Change \u0001mm to cm\u0002 first.","s":"4fbcdfd9"},{"q":"Pixel size","a":"DFOV \u00f7 matrix","d":"Display field of view.","k":"formula","u":"256 \u00f7 512 = \u00010.5 mm\u0002.","s":"f7343711"},{"q":"Voxel volume","a":"Pixel \u00d7 pixel \u00d7 thickness","d":"In mm\u00b3.","k":"formula","u":"Thin slice, \u0001small voxel\u0002.","s":"a79ad1d3"},{"q":"Noise and mAs","a":"Noise follows 1 \u00f7 \u221amAs","d":"Four times the mAs halves noise.","k":"formula","u":"Quarter the mAs, \u0001double\u0002 the noise.","s":"08b775be"},{"q":"Number of images","a":"Length \u00f7 interval","d":"Thickness does not matter.","k":"formula","u":"300 \u00f7 0.6 = \u0001500\u0002.","s":"e110986f"},{"q":"Upper limit of a window","a":"Level + half the width","d":"Lower limit is level minus half.","k":"formula","u":"Use \u0001half\u0002.","s":"855989eb"},{"q":"Hounsfield unit","a":"1,000 \u00d7 (\u03bc tissue \u2212 \u03bc water) \u00f7 \u03bc water","d":"\u03bc is attenuation.","k":"formula","u":"Half of water is \u0001-500\u0002.","s":"845f01fc"},{"q":"Injection time","a":"Volume \u00f7 flow rate","d":"Saline is separate.","k":"formula","u":"90 \u00f7 5 = \u000118 s\u0002.","s":"4d711e60"},{"q":"Total iodine in grams","a":"mL \u00d7 mg/mL \u00f7 1,000","d":"Lights the organs.","k":"formula","u":"100 mL of 350 is \u000135 g\u0002.","s":"a20b71dc"},{"q":"Iodine delivery rate","a":"mL/s \u00d7 mg/mL \u00f7 1,000","d":"Lights the arteries.","k":"formula","u":"5 \u00d7 370 is \u00011.85 g/s\u0002.","s":"a06090f2"},{"q":"Inverse square law","a":"I\u2081d\u2081\u00b2 = I\u2082d\u2082\u00b2","d":"Twice as far, one quarter.","k":"formula","u":"Three times as far, \u0001one ninth\u0002.","s":"6eb77fff"},{"q":"Contrast-to-noise ratio","a":"HU difference \u00f7 noise","d":"Decides if a lesion is seen.","k":"formula","u":"40 \u00f7 20 = \u00012\u0002.","s":"9742c022"},{"q":"Ejection fraction","a":"(Full \u2212 empty) \u00f7 full","d":"Volumes of the left ventricle.","k":"formula","u":"90 \u00f7 150 = \u000160%\u0002.","s":"aa917a1e"},{"q":"Carotid narrowing","a":"(Normal \u2212 narrow) \u00f7 normal","d":"Use the normal part above.","k":"formula","u":"6 and 1.5 mm is \u000175%\u0002.","s":"a24ae01c"},{"q":"R-R interval in ms","a":"60,000 \u00f7 heart rate","d":"Then take the percentage.","k":"formula","u":"Rate 50 is \u00011,200 ms\u0002.","s":"ce0b0b96"},{"q":"Blood flow, volume and transit time","a":"CBF = CBV \u00f7 MTT","d":"Perfusion maps.","k":"formula","u":"Long transit, \u0001low flow\u0002.","s":"7fd7d3bb"},{"q":"Smallest object from line pairs per cm","a":"10 \u00f7 (2 \u00d7 line pairs), in mm","d":"Each pair is two lines.","k":"formula","u":"10 pairs is \u00010.5 mm\u0002.","s":"c8fbede2"}]},{"cat":"patient","title":"Before the scan","hue":"green","cards":[{"q":"Two identifiers that are acceptable","a":"Full name and date of birth","d":"A room number is not one.","k":"safety","u":"Ask \u0001\"What is your name?\"\u0002","s":"c16bf16a"},{"q":"What a time-out confirms","a":"Patient, procedure, site and side","d":"Just before an invasive procedure.","k":"safety","u":"\u0001Anyone\u0002 can stop it.","s":"2315d141"},{"q":"Consent for an unconscious trauma patient","a":"Implied consent","d":"An emergency allows needed care.","k":"consent","u":"Life-saving care \u0001goes ahead\u0002.","s":"06bf403b"},{"q":"Consent for a CT-guided biopsy","a":"Informed, written","d":"Risks and alternatives are explained.","k":"consent","u":"It can be \u0001withdrawn\u0002.","s":"6a5124b3"},{"q":"Touching a patient after refusal","a":"Battery","d":"A threat to do so is assault.","k":"consent","u":"\u0001Stop\u0002 when told.","s":"a4d4da34"},{"q":"When eGFR cannot be trusted","a":"When creatinine is changing","d":"The formula assumes a steady state.","k":"lab","u":"Rising creatinine is a \u0001warning\u0002.","s":"c3a5530f"},{"q":"What a low D-dimer means","a":"A clot is unlikely when suspicion is low","d":"A high one proves nothing.","k":"lab","u":"Its value is in being \u0001normal\u0002.","s":"3bedcdc5"},{"q":"Normal INR without blood thinners","a":"0.8 to 1.2","d":"High means slow clotting.","k":"lab","u":"\u00012.4\u0002 before a biopsy: report it.","s":"cecb58e8"},{"q":"Test that heparin lengthens","a":"aPTT","d":"Warfarin lengthens PT and INR.","k":"lab","u":"Heparin, \u0001aPTT\u0002.","s":"d33b42fe"},{"q":"Normal platelet count","a":"150,000 to 400,000/mm\u00b3","d":"Low means bleeding risk.","k":"lab","u":"Check before a \u0001needle\u0002.","s":"ee05cf85"},{"q":"Where the chest drain bottle goes","a":"Below the chest and upright","d":"Do not clamp without an order.","k":"devices","u":"\u0001Below\u0002 the chest.","s":"f96cae9a"},{"q":"Where the urine bag goes","a":"Below the bladder, off the floor","d":"Backflow causes infection.","k":"devices","u":"\u0001Below\u0002 the bladder.","s":"831f3af6"},{"q":"Oxygen flow for a nasal cannula","a":"1 to 6 L/min","d":"About 24% to 44%.","k":"oxygen","u":"\u00016\u0002 is the top.","s":"1a037059"},{"q":"Oxygen flow for a non-rebreathing mask","a":"10 to 15 L/min","d":"Keep the bag full.","k":"oxygen","u":"An empty bag means \u0001too little\u0002.","s":"8dbe7624"},{"q":"What oximetry does not show","a":"Breathing and carbon dioxide","d":"It shows oxygen only.","k":"monitoring","u":"98% can hide \u0001slow breathing\u0002.","s":"a50a02e9"},{"q":"Normal adult breathing rate","a":"12 to 20 per minute","d":"At rest.","k":"monitoring","u":"\u00016\u0002 is an emergency.","s":"34d844d4"},{"q":"Hand cleaning after C. difficile","a":"Soap and water","d":"Alcohol does not kill spores.","k":"infection","u":"\u0001Wash\u0002, do not rub.","s":"462e5698"},{"q":"Mask for a patient with tuberculosis in the hallway","a":"Surgical mask","d":"Staff wear a fitted N95.","k":"infection","u":"\u0001N95 for you\u0002.","s":"291647f6"},{"q":"Examples of droplet precautions","a":"Influenza and pertussis","d":"Add a surgical mask.","k":"infection","u":"Measles is \u0001airborne\u0002.","s":"a7ab3fdd"},{"q":"What wet contact time means","a":"How long the surface must stay wet","d":"Wiping dry ends the action.","k":"infection","u":"Keep it \u0001wet\u0002.","s":"531d988b"},{"q":"Effect of lying off center","a":"Wrong bow-tie match and wrong mA","d":"The localizer misjudges size.","k":"position","u":"\u0001Center\u0002 first.","s":"47ed3c47"},{"q":"Why arms go up for a body scan","a":"Fewer streaks and lower mA","d":"Arms add thickness.","k":"position","u":"Arms down, \u0001more streaks\u0002.","s":"5d42bce1"},{"q":"Best breath for a PE scan","a":"Small and calm","d":"A deep breath pulls in unmixed blood.","k":"position","u":"\u0001Not\u0002 a huge breath.","s":"a2403857"},{"q":"First step in any transfer","a":"Lock both surfaces","d":"Then lines, then the patient.","k":"transfer","u":"\u0001Lock\u0002 first.","s":"a5fe4d6d"},{"q":"Moving a patient with a possible spine injury","a":"As one unit, collar on","d":"Never remove it for a better image.","k":"transfer","u":"\u0001Log roll\u0002.","s":"daca3b98"}]},{"cat":"contrast","title":"Contrast","hue":"blue","cards":[{"q":"Oral agent for a suspected perforation","a":"Water-soluble iodinated","d":"Barium inflames the abdomen.","k":"choice","u":"Leak: \u0001not barium\u0002.","s":"8c552a80"},{"q":"Oral agent if there may be a leak and choking","a":"Low-osmolality nonionic","d":"High-osmolality agents flood the lungs.","k":"choice","u":"Safest for \u0001both\u0002.","s":"4aae6ab9"},{"q":"Osmolality","a":"Number of particles in solution","d":"Not thickness.","k":"property","u":"Blood is about \u0001290\u0002.","s":"b1849df8"},{"q":"Viscosity","a":"Thickness","d":"It decides injection pressure.","k":"property","u":"Thick needs \u0001more pressure\u0002.","s":"4a999a75"},{"q":"Why nonionic agents are preferred","a":"Fewer reactions","d":"They do not split into charged particles.","k":"property","u":"Spine: \u0001only\u0002 approved ones.","s":"25ac36e3"},{"q":"Best predictor of a contrast reaction","a":"A past reaction to the same class","d":"Shellfish does not matter.","k":"screening","u":"Ask \u0001what happened\u0002.","s":"4ec207a0"},{"q":"Past mild reaction: what now?","a":"A different agent, no steroids","d":"ACR and AAAAI, 2025.","k":"screening","u":"\u0001Switch\u0002, do not premedicate.","s":"9887159e"},{"q":"Past severe reaction: what first?","a":"Look for a test without this contrast","d":"If none, premedicate and switch.","k":"screening","u":"\u0001Alternative\u0002 first.","s":"565b80b1"},{"q":"Oral premedication plan","a":"Prednisone 50 mg at 13, 7 and 1 h","d":"Diphenhydramine may be added at 1 h.","k":"screening","u":"\u000113, 7, 1\u0002.","s":"96dccd29"},{"q":"Shortest steroid plan with evidence","a":"4 to 5 hours","d":"Shorter plans are unproven.","k":"screening","u":"\u0001One hour\u0002 is too short.","s":"5537fac0"},{"q":"Who is at real kidney risk","a":"Acute kidney injury or eGFR below 30","d":"Others rarely are.","k":"kidney","u":"\u000130\u0002 is the line.","s":"f1cde971"},{"q":"When metformin stops","a":"Acute kidney injury, eGFR below 30, some arterial studies","d":"For 48 hours.","k":"kidney","u":"Not for eGFR \u000141\u0002.","s":"1e0df14a"},{"q":"Fluid that protects at-risk kidneys","a":"IV normal saline","d":"From about 1 h before to 3 to 12 h after.","k":"kidney","u":"\u0001Saline\u0002, not bicarbonate.","s":"a6e0a252"},{"q":"Contrast-associated kidney injury","a":"Worse within 48 h, whatever the cause","d":"\"Induced\" means contrast caused it.","k":"kidney","u":"\u0001Associated\u0002 is timing.","s":"e517f8be"},{"q":"Breastfeeding after iodine","a":"Continue","d":"Very little reaches the baby.","k":"special","u":"No need to \u0001pump and discard\u0002.","s":"d1e33b48"},{"q":"Thyroid storm and iodine","a":"Avoid iodine","d":"It can worsen the storm.","k":"special","u":"Ask about \u0001thyroid therapy\u0002.","s":"3c5ba6c8"},{"q":"Dialysis after contrast","a":"No extra session needed","d":"Keep the usual schedule.","k":"special","u":"\u0001Same\u0002 schedule.","s":"8a72fc4f"},{"q":"What brightens arteries","a":"Grams of iodine per second","d":"Flow rate \u00d7 concentration.","k":"timing","u":"\u0001Rate\u0002 for arteries.","s":"a582e82a"},{"q":"What brightens the liver","a":"Total grams of iodine","d":"For body weight.","k":"timing","u":"\u0001Total\u0002 for organs.","s":"428bdf3f"},{"q":"Contrast in a weak heart","a":"Later, higher and longer peak","d":"A fixed delay is too early.","k":"timing","u":"Use \u0001tracking\u0002.","s":"0c6747cc"},{"q":"Test bolus","a":"A small dose first, to time arrival","d":"It also tests the line.","k":"timing","u":"\u000110 to 20 mL\u0002.","s":"3ca6f5db"},{"q":"Bolus tracking","a":"Scan starts when a region reaches a set HU","d":"Keep off calcium.","k":"timing","u":"\u0001Right vessel\u0002, right start.","s":"f6af05e6"},{"q":"Job of a saline chaser","a":"Pushes arm contrast forward","d":"Less waste, fewer streaks in the SVC.","k":"timing","u":"\u000130 to 50 mL\u0002.","s":"08f021ec"},{"q":"Late arterial phase","a":"35 to 40 s","d":"Liver tumors light up.","k":"phase","u":"\u0001Tumor bright\u0002.","s":"bb00c05f"},{"q":"Portal venous phase","a":"65 to 80 s","d":"Routine abdomen.","k":"phase","u":"\u0001Liver bright\u0002.","s":"ea9ee425"},{"q":"Nephrographic phase","a":"80 to 120 s","d":"Kidney tumors.","k":"phase","u":"\u0001Even\u0002 kidney.","s":"208458a7"},{"q":"Excretory phase","a":"5 to 15 min","d":"Ureters and bladder.","k":"phase","u":"\u0001White urine\u0002.","s":"0598d0b5"},{"q":"Best vein for fast injection","a":"Antecubital","d":"At the elbow.","k":"access","u":"\u000120 gauge\u0002 or larger.","s":"226baf81"},{"q":"Can any PICC take a power injection?","a":"No, only if labeled","d":"Check flow and pressure limits.","k":"access","u":"\u0001Flushing well\u0002 is not proof.","s":"e66b2258"},{"q":"Position for a large air embolism","a":"Left side, head down","d":"Traps air in the right heart.","k":"emergency","u":"Then \u0001oxygen\u0002 and help.","s":"a710f4d5"}]},{"cat":"reactions","title":"Reactions and emergencies","hue":"rose","cards":[{"q":"Low pressure with a slow pulse","a":"Vasovagal reaction","d":"Legs up, fluids, atropine.","k":"reaction","u":"\u0001Slow\u0002: atropine.","s":"6dbcc1b2"},{"q":"Low pressure with a fast pulse and hives","a":"Anaphylaxis","d":"Legs up, fluids, epinephrine.","k":"reaction","u":"\u0001Fast\u0002: epinephrine.","s":"1bd31fcf"},{"q":"Epinephrine into muscle, adult","a":"0.3 mg","d":"0.3 mL of 1 mg/mL.","k":"drug","u":"Into the \u0001thigh\u0002.","s":"2ec83653"},{"q":"Epinephrine into a vein, adult","a":"0.1 mg slowly","d":"1 mL of 0.1 mg/mL.","k":"drug","u":"The \u0001weaker\u0002 strength.","s":"743f863e"},{"q":"Epinephrine for a child","a":"0.01 mg/kg","d":"Up to the adult dose.","k":"drug","u":"\u0001Weigh\u0002 first.","s":"7a7d00e4"},{"q":"Atropine for a severe vasovagal reaction","a":"0.6 to 1.0 mg IV","d":"Up to 3 mg in total.","k":"drug","u":"For a \u0001slow\u0002 pulse.","s":"6845efd3"},{"q":"Wheeze without other signs","a":"Albuterol, 2 puffs","d":"Add epinephrine if it stays.","k":"drug","u":"\u0001Inhaler\u0002 first.","s":"68efb49d"},{"q":"Why steroids do not come first","a":"They take hours","d":"They may stop a return.","k":"drug","u":"Not for \u0001stridor\u0002.","s":"d67ecd17"},{"q":"Drug when a beta blocker blocks epinephrine","a":"Glucagon","d":"It uses another path.","k":"drug","u":"Ask about \u0001metoprolol\u0002.","s":"20f737cf"},{"q":"Sign that makes a reaction severe","a":"Trouble with air or blood pressure","d":"Hive count does not.","k":"severity","u":"\u0001Stridor\u0002 is severe.","s":"2255e788"},{"q":"First action in any reaction","a":"Stop the injection","d":"Keep the IV in.","k":"action","u":"\u0001Stop\u0002, stay, call.","s":"c9e67321"},{"q":"Extravasation: first care","a":"Raise the arm, cold pack","d":"Do not suck it out or press hard.","k":"action","u":"\u0001Raise and cool\u0002.","s":"e59d6df7"},{"q":"When to call surgery for extravasation","a":"Pain grows, numb, slow refill, blisters","d":"Signs, not volume.","k":"action","u":"\u0001Signs\u0002 decide.","s":"d6610c18"},{"q":"Warm flush and metallic taste","a":"Expected effect","d":"Not an allergy.","k":"record","u":"Do not label it \u0001allergy\u0002.","s":"fc6e455c"},{"q":"Seizure in the scanner","a":"Protect the head, turn on the side","d":"Nothing in the mouth.","k":"emergency","u":"Note the \u0001time\u0002.","s":"066bf9be"},{"q":"Awake patient with low blood sugar","a":"15 g of sugar by mouth","d":"Only if able to swallow.","k":"emergency","u":"Then \u0001recheck\u0002.","s":"52f4ca22"},{"q":"Adult chest compressions","a":"100 to 120 per minute, 2 inches","d":"Out of the gantry, firm surface.","k":"emergency","u":"Full \u0001recoil\u0002.","s":"4791e501"}]},{"cat":"physics","title":"Physics and dose","hue":"violet","cards":[{"q":"What mAs changes","a":"Number of photons","d":"Not their energy.","k":"beam","u":"\u0001Quantity\u0002 only.","s":"e5cba11c"},{"q":"What kVp changes","a":"Number and energy","d":"Both quantity and quality.","k":"beam","u":"\u0001Both\u0002.","s":"f12eab2b"},{"q":"What filtration does","a":"Raises average energy","d":"Removes low-energy photons.","k":"beam","u":"\u0001Fewer\u0002, stronger.","s":"61d28fa2"},{"q":"Source of most x-rays in the tube","a":"Bremsstrahlung","d":"Electrons slowed by the nucleus.","k":"beam","u":"A \u0001range\u0002 of energies.","s":"eccc6fbd"},{"q":"Characteristic x-rays","a":"Fixed energies","d":"An outer electron fills an inner gap.","k":"beam","u":"Set by the \u0001target\u0002.","s":"63464660"},{"q":"Photoelectric effect","a":"Photon absorbed whole","d":"Rises with atomic number cubed.","k":"interaction","u":"Makes \u0001contrast\u0002.","s":"b271fc10"},{"q":"Compton effect","a":"Photon scattered with less energy","d":"Main one in soft tissue.","k":"interaction","u":"Makes \u0001scatter\u0002.","s":"d2dcf726"},{"q":"Beam hardening","a":"Average energy rises through the body","d":"Low energies go first.","k":"interaction","u":"\u0001Dark bands\u0002.","s":"ffe74f0e"},{"q":"Why iodine is brighter at 80 kVp","a":"More photoelectric absorption","d":"Closer to the K-edge.","k":"interaction","u":"\u0001Low kVp\u0002, bright iodine.","s":"81b33ea0"},{"q":"Stochastic effect","a":"More dose, more likely","d":"Cancer. No threshold.","k":"biology","u":"\u0001Chance\u0002 rises.","s":"47526bda"},{"q":"Tissue reaction","a":"More dose, more severe","d":"Redness, hair loss. Has a threshold.","k":"biology","u":"\u0001Harm\u0002 deepens.","s":"20501e19"},{"q":"Unit of absorbed dose","a":"Gray","d":"1 joule per kilogram.","k":"unit","u":"Energy \u0001taken in\u0002.","s":"56fa1c77"},{"q":"Unit of effective dose","a":"Sievert","d":"Weighted by organ.","k":"unit","u":"For \u0001populations\u0002.","s":"c4ca2fc8"},{"q":"What SSDE adds","a":"Patient size","d":"CTDIvol ignores it.","k":"dose","u":"Child: factor \u0001above 1\u0002.","s":"43859819"},{"q":"Raise pitch with fixed mA","a":"Dose falls, noise rises","d":"Same output over more length.","k":"dose","u":"Read \u0001\"fixed mA\"\u0002.","s":"0ea50dfb"},{"q":"Raise pitch with fixed effective mAs","a":"Dose about the same","d":"mA goes up.","k":"dose","u":"The scanner \u0001compensates\u0002.","s":"b37aaf7c"},{"q":"Shorter scan, same settings","a":"DLP falls, CTDIvol same","d":"Length is only in DLP.","k":"dose","u":"\u0001Length\u0002 is DLP.","s":"253f3493"},{"q":"Notification","a":"One planned scan is above a set value","d":"Check, give a reason, go on.","k":"dose","u":"\u0001One scan\u0002.","s":"c18f8f25"},{"q":"Alert","a":"Running total is above the limit","d":"Needs an authorized name.","k":"dose","u":"\u0001Whole exam\u0002.","s":"b969680a"},{"q":"Over-ranging","a":"Extra turns at both ends","d":"Worst in short scans with wide beams.","k":"dose","u":"\u0001Helical\u0002 only.","s":"c788f2fa"},{"q":"Over-beaming","a":"Beam wider than the detectors","d":"Worst with narrow beams.","k":"dose","u":"Along the \u0001z-axis\u0002.","s":"02e7ee62"},{"q":"Bow-tie filter","a":"Thin center, thick edges","d":"Matches the body's shape.","k":"dose","u":"Works only when \u0001centered\u0002.","s":"bc20da2f"},{"q":"Safest place for staff in the room","a":"Beside the gantry housing","d":"Not in line with the opening.","k":"safety","u":"\u0001Step aside\u0002.","s":"762671e7"},{"q":"When a shield goes on, if used","a":"After the localizer","d":"Before it, mA rises.","k":"safety","u":"\u0001After\u0002.","s":"7949b61b"},{"q":"What iterative reconstruction lowers","a":"Noise","d":"A person lowers the dose.","k":"dose","u":"It \u0001allows\u0002 less mAs.","s":"81a04247"}]},{"cat":"image","title":"Making the image","hue":"teal","cards":[{"q":"Part that allows continuous rotation","a":"Slip rings","d":"They made helical scanning possible.","k":"hardware","u":"No more \u0001winding cables\u0002.","s":"72b1f586"},{"q":"Three jobs of the DAS","a":"Amplify, take the logarithm, digitize","d":"In that order.","k":"hardware","u":"The last step makes \u0001numbers\u0002.","s":"f1c1577a"},{"q":"What a scintillator does","a":"Turns x-rays into light","d":"A photodiode turns light into current.","k":"detector","u":"X-ray, \u0001light\u0002, current.","s":"ec1a4044"},{"q":"Afterglow","a":"Light that lingers in a detector","d":"It blurs one view into the next.","k":"detector","u":"\u0001Low\u0002 is good.","s":"bf9ebc39"},{"q":"What photon counting skips","a":"The light step","d":"It also sorts photons by energy.","k":"detector","u":"X-ray straight to \u0001charge\u0002.","s":"7a90094b"},{"q":"Third-generation scanner","a":"Tube and detectors turn together","d":"Prone to rings.","k":"hardware","u":"\u0001Today's\u0002 design.","s":"8a8471b4"},{"q":"Array processor","a":"Does the reconstruction mathematics","d":"The host computer runs the scan.","k":"hardware","u":"Slow images: \u0001look here\u0002.","s":"8bcbf89c"},{"q":"Why the tube is warmed up","a":"To heat the anode gradually","d":"A cold anode can crack.","k":"hardware","u":"\u0001Daily\u0002.","s":"ccbfa510"},{"q":"Can thick data become thin slices?","a":"No","d":"Thin data can become thick.","k":"rule","u":"Channel width is the \u0001limit\u0002.","s":"3d7f7253"},{"q":"Settings fixed at the scan","a":"kVp, mA, time, pitch, beam width, scan field","d":"They cannot be changed later.","k":"rule","u":"\u0001Acquisition\u0002 is final.","s":"70481307"},{"q":"Settings that raw data let you change","a":"Kernel, thickness, interval, DFOV","d":"No new dose.","k":"rule","u":"Check before raw data are \u0001deleted\u0002.","s":"3aea94cc"},{"q":"What a window needs","a":"Only the images","d":"It does not need raw data.","k":"rule","u":"It changes the \u0001screen\u0002.","s":"7e6e2ab0"},{"q":"Sequential mode","a":"Table stops for each turn","d":"Good for heads and biopsies.","k":"mode","u":"\u0001Step and shoot\u0002.","s":"641ea04e"},{"q":"Helical mode","a":"Table and tube move together","d":"Needs interpolation.","k":"mode","u":"\u0001Most\u0002 scans.","s":"5343ab70"},{"q":"Volumetric mode","a":"One turn covers a whole organ","d":"No table travel.","k":"mode","u":"Heart in \u0001one beat\u0002.","s":"6eadc100"},{"q":"Cine mode","a":"Same place, again and again","d":"For perfusion.","k":"mode","u":"\u0001High dose\u0002 in one place.","s":"46bec8bd"},{"q":"Shuttle mode","a":"Table rocks back and forth","d":"Perfusion over a longer area.","k":"mode","u":"\u0001Wider\u0002 than cine.","s":"426121a5"},{"q":"SFOV","a":"Where data are collected","d":"It must be wider than the patient.","k":"field","u":"Outside it is \u0001lost\u0002.","s":"11af9072"},{"q":"DFOV","a":"The part shown","d":"Never larger than SFOV.","k":"field","u":"Smaller DFOV, \u0001smaller pixels\u0002.","s":"746aa88a"},{"q":"Isotropic voxel","a":"Same size in x, y and z","d":"Reformats look equally sharp.","k":"voxel","u":"\u00010.6 \u00d7 0.6 \u00d7 0.6\u0002.","s":"2b491f8f"},{"q":"Smooth kernel","a":"Low noise, low detail","d":"Brain, liver.","k":"kernel","u":"Hides \u0001hairline\u0002 breaks.","s":"d761d180"},{"q":"Sharp kernel","a":"High detail, high noise","d":"Bone, lung, ear.","k":"kernel","u":"Hides \u0001faint\u0002 lesions.","s":"fb1f6007"},{"q":"Filtered backprojection","a":"Filter each view, then smear it back","d":"Fast, but noisy at low dose.","k":"method","u":"The filter removes \u0001haze\u0002.","s":"e5e9f3a8"},{"q":"Iterative reconstruction","a":"Guess, compare, correct, repeat","d":"Lowers noise.","k":"method","u":"Too much looks \u0001waxy\u0002.","s":"7182648d"},{"q":"Overlapping slices","a":"Interval smaller than thickness","d":"Smoother reformats.","k":"method","u":"About \u0001half\u0002.","s":"7ea74c0d"},{"q":"Dual source","a":"Two tubes","d":"Hardware. May use one energy for speed.","k":"spectral","u":"Not the same as \u0001dual energy\u0002.","s":"e5b7314f"},{"q":"Dual energy","a":"Data at two energies","d":"Several ways to do it.","k":"spectral","u":"Tells \u0001materials\u0002 apart.","s":"673621b6"},{"q":"Virtual noncontrast","a":"Iodine removed by computer","d":"May replace a first scan.","k":"spectral","u":"\u0001Not\u0002 a true noncontrast scan.","s":"107be84c"},{"q":"Low keV image","a":"Very bright iodine","d":"40 to 55 keV.","k":"spectral","u":"\u0001Noisier\u0002.","s":"770831f0"},{"q":"High keV image","a":"Fewer metal streaks","d":"95 keV or more.","k":"spectral","u":"For \u0001implants\u0002.","s":"aa6de857"},{"q":"Stone that dual energy picks out","a":"Uric acid","d":"It can be treated with medicine.","k":"spectral","u":"Not \u0001calcium\u0002.","s":"679ec6b8"},{"q":"MIP","a":"Keeps the brightest voxels","d":"Vessels and nodules.","k":"display","u":"Calcium \u0001hides\u0002 the lumen.","s":"2ebe4741"},{"q":"MinIP","a":"Keeps the darkest voxels","d":"Airways and bile.","k":"display","u":"\u0001Air\u0002 trapping.","s":"2690d3ab"},{"q":"Volume rendering","a":"Every voxel gets color and opacity","d":"Uses all the data.","k":"display","u":"Safer than \u0001surface\u0002 display.","s":"bd476955"},{"q":"Surface display","a":"One HU threshold","d":"Thin bone can vanish.","k":"display","u":"False \u0001holes\u0002.","s":"b9b19dd2"},{"q":"Curved reformat","a":"Lays a bent vessel flat","d":"A bad centerline makes a false narrowing.","k":"display","u":"\u0001Coronaries\u0002.","s":"694c0a3f"},{"q":"Localizer","a":"Tube still, table moves","d":"Range and size data.","k":"mode","u":"Not for \u0001diagnosis\u0002.","s":"639057c3"}]},{"cat":"quality","title":"Quality and artifacts","hue":"gold","cards":[{"q":"Spatial resolution","a":"Seeing two small things as two","d":"Sharp kernel, thin slices.","k":"quality","u":"\u0001Small and bright\u0002.","s":"caad30c4"},{"q":"Contrast resolution","a":"Telling similar grays apart","d":"More mAs, thicker slices.","k":"quality","u":"\u0001Large and faint\u0002.","s":"8c2ce07a"},{"q":"Temporal resolution","a":"Freezing motion","d":"Fast rotation.","k":"quality","u":"About \u0001half a turn\u0002.","s":"2b9bda7e"},{"q":"CT's advantage over plain x-ray","a":"Contrast resolution","d":"It loses on spatial resolution.","k":"quality","u":"Separates \u00013 to 5 HU\u0002.","s":"411efadd"},{"q":"Uniformity","a":"Same HU at center and edge","d":"One material.","k":"quality","u":"Within \u00015 HU\u0002.","s":"97a0eca8"},{"q":"Linearity","a":"HU rises in step with attenuation","d":"Several materials.","k":"quality","u":"A \u0001straight line\u0002.","s":"78fe5ef9"},{"q":"What the standard deviation in an ROI shows","a":"Noise","d":"The mean shows the CT number.","k":"quality","u":"\u0001Spread\u0002 is noise.","s":"376fcc26"},{"q":"Daily tests by the technologist","a":"Water number, noise, artifacts","d":"Monthly: checklist and monitor.","k":"QC","u":"\u0001Every day\u0002.","s":"fbdb7566"},{"q":"What to do if water reads 9 HU","a":"Repeat, then recalibrate","d":"Then call the physicist or service.","k":"QC","u":"Do not \u0001start the list\u0002.","s":"1d10c5e4"},{"q":"Narrow window","a":"High contrast","d":"Brain, liver.","k":"window","u":"Similar \u0001tissues\u0002.","s":"920a8a5d"},{"q":"Wide window","a":"Low contrast","d":"Lung, bone.","k":"window","u":"Very \u0001different\u0002 tissues.","s":"c61ddf93"},{"q":"Brain window","a":"Width 80, level 40","d":"Early stroke: 40 and 40.","k":"window","u":"\u000180 / 40\u0002.","s":"6689f8c9"},{"q":"Lung window","a":"Width 1,500, level -600","d":"Air and vessels.","k":"window","u":"\u00011,500 / -600\u0002.","s":"04f11842"},{"q":"Soft tissue window","a":"Width 400, level 40","d":"-160 to 240 HU.","k":"window","u":"\u0001400 / 40\u0002.","s":"2447911b"},{"q":"Bone window","a":"Width 2,000, level 300 to 600","d":"Use a sharp kernel too.","k":"window","u":"\u0001Wide\u0002.","s":"2a3a59e1"},{"q":"How to see a thin subdural bleed","a":"Widen the window","d":"Blood turns gray beside white bone.","k":"window","u":"About \u0001200 / 70\u0002.","s":"bb76dd36"},{"q":"Does a window change HU?","a":"No","d":"Only the display.","k":"window","u":"Numbers \u0001stay\u0002.","s":"2e4321d9"},{"q":"Partial volume","a":"One voxel averages two tissues","d":"Use thinner slices.","k":"artifact","u":"A false \u0001gray\u0002.","s":"239ad567"},{"q":"Ring","a":"One bad detector","d":"Calibrate.","k":"artifact","u":"\u0001Circle\u0002 at the center.","s":"96ddaccf"},{"q":"Dark band between dense bones","a":"Beam hardening","d":"Higher kVp, thinner slices.","k":"artifact","u":"Between the \u0001petrous\u0002 bones.","s":"8bd06eb0"},{"q":"Dark center of a round object","a":"Cupping","d":"A form of beam hardening.","k":"artifact","u":"Center reads \u0001low\u0002.","s":"3d4d3d89"},{"q":"Streaks across the shoulders","a":"Photon starvation","d":"More photons, shoulders down.","k":"artifact","u":"\u0001Widest\u0002 part.","s":"d50d7538"},{"q":"Doubled edges","a":"Motion","d":"Shorter scan. More mAs does not help.","k":"artifact","u":"\u0001Coach\u0002 the breath.","s":"b8a2a8b5"},{"q":"Bright edge on a large patient","a":"Body outside the SFOV","d":"Center, larger SFOV.","k":"artifact","u":"\u0001Truncation\u0002.","s":"4dee9eec"},{"q":"Bright and dark blades that turn as you scroll","a":"Windmill artifact","d":"Lower pitch, thinner channels.","k":"artifact","u":"\u0001Helical\u0002 only.","s":"4992ad0e"},{"q":"Fine regular lines from sharp edges","a":"Aliasing","d":"Too few views.","k":"artifact","u":"\u0001Slower\u0002 rotation.","s":"f89ef1a3"},{"q":"Random lines on one slice","a":"Tube arcing","d":"Repeat. If it returns, call service.","k":"artifact","u":"\u0001Irregular\u0002.","s":"532db3ad"},{"q":"Steps on a sagittal view","a":"Thick slices without overlap","d":"Rebuild thin from raw data.","k":"artifact","u":"\u0001Stair-step\u0002.","s":"e7f18fad"},{"q":"Streaks in the upper chest from contrast","a":"Dense contrast in the SVC","d":"Saline chaser.","k":"artifact","u":"Inject the \u0001right\u0002 arm.","s":"d8e2c361"}]},{"cat":"data","title":"Images and records","hue":"green","cards":[{"q":"HL7","a":"Text between systems","d":"Orders and reports.","k":"standard","u":"\u0001Words\u0002.","s":"a8092790"},{"q":"DICOM","a":"Images with their data","d":"Header holds the name.","k":"standard","u":"\u0001Pictures\u0002.","s":"1422042d"},{"q":"RIS","a":"Scheduling and reports","d":"It feeds the worklist.","k":"system","u":"\u0001Schedule\u0002.","s":"85963a33"},{"q":"PACS","a":"Stores and shows images","d":"Archive and viewing.","k":"system","u":"\u0001Store\u0002.","s":"70d09365"},{"q":"Accession number","a":"Identifies one exam","d":"A patient has many.","k":"record","u":"The \u0001exam\u0002.","s":"86645101"},{"q":"Medical record number","a":"Identifies one patient","d":"A patient has one.","k":"record","u":"The \u0001person\u0002.","s":"5d60a267"},{"q":"Why use the worklist","a":"It prevents typing errors","d":"Names come from the order.","k":"record","u":"\u0001Pick\u0002, do not type.","s":"a1e2f7f1"},{"q":"Images under the wrong patient","a":"Tell PACS and the radiologist","d":"Never delete them.","k":"record","u":"\u0001Report\u0002 it.","s":"a8b8351f"},{"q":"Removing a name from the screen","a":"Does not clear the header","d":"De-identify both.","k":"privacy","u":"The \u0001header\u0002 remembers.","s":"2f29f543"},{"q":"Lossless compression","a":"Nothing is lost","d":"2 to 3 times smaller.","k":"storage","u":"\u0001Exact\u0002 copy.","s":"13b9cac8"},{"q":"After downtime","a":"Send, match, count","d":"Then delete local copies.","k":"storage","u":"\u0001Count\u0002 the images.","s":"f675d883"}]},{"cat":"head","title":"Head and spine","hue":"violet","cards":[{"q":"Bright lens beside the skull","a":"Epidural bleed","d":"Middle meningeal artery. Stops at sutures.","k":"bleed","u":"\u0001Artery\u0002.","s":"a85a6bdc"},{"q":"Crescent that crosses sutures","a":"Subdural bleed","d":"Bridging veins.","k":"bleed","u":"\u0001Veins\u0002.","s":"51beebda"},{"q":"Blood in cisterns and sulci","a":"Subarachnoid bleed","d":"Aneurysm or trauma.","k":"bleed","u":"\u0001Worst headache\u0002.","s":"326f4d64"},{"q":"Subdural that matches brain","a":"1 to 3 weeks old","d":"Look at sulci and midline.","k":"bleed","u":"\u0001Isodense\u0002.","s":"8ff30642"},{"q":"First scan for stroke or head injury","a":"Head without contrast","d":"Contrast looks like fresh blood.","k":"stroke","u":"Is there a \u0001bleed\u0002?","s":"ac1f8b5e"},{"q":"Early sign at the insula","a":"Lost gray-white edge","d":"Middle cerebral artery stroke.","k":"stroke","u":"\u0001Subtle\u0002.","s":"9ccac496"},{"q":"Perfusion of dead core","a":"Low flow and very low volume","d":"It will not recover.","k":"stroke","u":"\u0001Volume gone\u0002.","s":"7df349db"},{"q":"Perfusion of penumbra","a":"Long transit, kept volume","d":"It may be saved.","k":"stroke","u":"\u0001Volume kept\u0002.","s":"7c6f831f"},{"q":"Middle cerebral artery feeds","a":"Side of the brain","d":"Face, arm, speech.","k":"vessel","u":"\u0001Side\u0002.","s":"e25ec29d"},{"q":"Anterior cerebral artery feeds","a":"Inner surface","d":"Leg.","k":"vessel","u":"\u0001Leg\u0002.","s":"1767dfe0"},{"q":"Passage from lateral to third ventricle","a":"Foramen of Monro","d":"One on each side.","k":"CSF","u":"Then the \u0001aqueduct\u0002.","s":"aa23845c"},{"q":"Passage from third to fourth ventricle","a":"Cerebral aqueduct","d":"The narrowest point.","k":"CSF","u":"Block: \u0001small fourth\u0002.","s":"0ea10ee8"},{"q":"Side walls of the third ventricle","a":"Thalami","d":"One on each side.","k":"anatomy","u":"\u0001Thalamus\u0002.","s":"22606587"},{"q":"Beside the frontal horn","a":"Head of the caudate","d":"It shapes the horn.","k":"anatomy","u":"\u0001Caudate\u0002.","s":"e9601558"},{"q":"Hydrocephalus or atrophy?","a":"Look at the sulci","d":"Tight or wide.","k":"twin","u":"Both have \u0001big ventricles\u0002.","s":"7043bb86"},{"q":"Sinus opening that surgeons need","a":"Ostiomeatal unit","d":"Coronal, bone kernel.","k":"face","u":"\u0001Coronal\u0002.","s":"3dbc0491"},{"q":"Orbit floor break","a":"Blowout fracture","d":"Tissue drops into the maxillary sinus.","k":"face","u":"\u0001Coronal\u0002 view.","s":"4f849cab"},{"q":"Ear bones from outside in","a":"Malleus, incus, stapes","d":"The stapes touches the oval window.","k":"ear","u":"\u0001M, I, S\u0002.","s":"d2e13daa"},{"q":"Nerves in the internal auditory canal","a":"VII and VIII","d":"Facial and vestibulocochlear.","k":"ear","u":"\u00017 and 8\u0002.","s":"0277ad2d"},{"q":"Where the cord ends","a":"L1 to L2","d":"Cauda equina below.","k":"spine","u":"\u0001L1 to L2\u0002.","s":"7e27a027"},{"q":"C1 ring burst","a":"Jefferson fracture","d":"Blow to the top of the head.","k":"spine","u":"\u0001Diving\u0002.","s":"35f6d628"},{"q":"Break through both sides of C2","a":"Hangman fracture","d":"Behind the body.","k":"spine","u":"\u0001C2\u0002.","s":"bbafc07b"},{"q":"Lap belt spine injury","a":"Chance fracture","d":"Check the bowel.","k":"spine","u":"\u0001Horizontal\u0002 split.","s":"57ab59eb"},{"q":"Lowest level in a cervical trauma scan","a":"Top of T1","d":"A common place to miss.","k":"spine","u":"\u0001Include T1\u0002.","s":"f7b51edc"},{"q":"What runs in the cervical transverse holes","a":"Vertebral artery","d":"From about C6 up.","k":"spine","u":"\u0001C1 to C6\u0002.","s":"3d86ba45"},{"q":"Scar or new disk after surgery","a":"Scar brightens with contrast","d":"Disk does not.","k":"spine","u":"\u0001Contrast\u0002 tells.","s":"33e9322c"},{"q":"Scan time after a myelogram injection","a":"1 to 3 hours","d":"Let it dilute.","k":"timing","u":"\u0001Wait\u0002.","s":"0d8e833e"},{"q":"Scan time after an arthrogram injection","a":"Within 30 minutes","d":"The joint absorbs it.","k":"timing","u":"\u0001Hurry\u0002.","s":"b61d6510"},{"q":"Carpal bone that may die after a break","a":"Scaphoid","d":"Blood enters at the far end.","k":"bone","u":"\u0001Near\u0002 part at risk.","s":"30acb7ee"},{"q":"Dent in the back of the humeral head","a":"Hill-Sachs lesion","d":"Front dislocation.","k":"bone","u":"\u0001Bankart\u0002 is the glenoid.","s":"dc02a7be"},{"q":"Order in the groin from side to middle","a":"Nerve, artery, vein","d":"Vein is medial.","k":"anatomy","u":"\u0001N, A, V\u0002.","s":"68ee1067"}]},{"cat":"chest","title":"Neck, chest and heart","hue":"teal","cards":[{"q":"Contents of the carotid sheath","a":"Carotid medial, jugular lateral, vagus behind","d":"On each side.","k":"neck","u":"\u0001Artery, vein, nerve\u0002.","s":"efafbf4b"},{"q":"Where the carotid divides","a":"About C4","d":"Top of the thyroid cartilage.","k":"neck","u":"\u0001C4\u0002.","s":"706a47b2"},{"q":"Which carotid has neck branches","a":"External","d":"The internal has none.","k":"neck","u":"\u0001External\u0002 branches.","s":"467e0cad"},{"q":"Behind the trachea","a":"Esophagus","d":"Slightly to the left.","k":"neck","u":"Flat, with a \u0001dot of air\u0002.","s":"cd456fb6"},{"q":"Only complete cartilage ring","a":"Cricoid","d":"Wider at the back.","k":"neck","u":"\u0001Cricoid\u0002.","s":"a5eb50da"},{"q":"Why the thyroid is bright without contrast","a":"It stores iodine","d":"80 to 100 HU.","k":"neck","u":"\u0001Iodine\u0002.","s":"501e85f4"},{"q":"Split bolus in the neck","a":"Tissue and vessels in one scan","d":"Two parts, one scan.","k":"neck","u":"\u0001One\u0002 exposure.","s":"77bae912"},{"q":"Right main bronchus","a":"Wide, short, upright","d":"Objects fall here.","k":"chest","u":"\u0001Right\u0002 side.","s":"c5b68687"},{"q":"Level of the carina","a":"T4 to T5","d":"The sternal angle.","k":"chest","u":"\u0001T4 to T5\u0002.","s":"ecdb20b5"},{"q":"Chamber furthest back","a":"Left atrium","d":"It touches the esophagus.","k":"chest","u":"\u0001Back\u0002.","s":"59a65294"},{"q":"Chamber furthest forward","a":"Right ventricle","d":"Behind the breastbone.","k":"chest","u":"\u0001Front\u0002.","s":"3d7f0e77"},{"q":"Ascending aorta or pulmonary artery?","a":"Aorta is on the patient's right","d":"Pulmonary artery is front left.","k":"chest","u":"\u0001Right\u0002 is aorta.","s":"d4c28a20"},{"q":"Ground glass","a":"Vessels still seen","d":"Consolidation hides them.","k":"lung","u":"\u0001Hazy\u0002.","s":"bcaf3573"},{"q":"HRCT for air trapping","a":"Add expiration","d":"Trapped air stays black.","k":"lung","u":"\u0001Breathe out\u0002.","s":"7f52bc21"},{"q":"Prone images at the lung bases","a":"Disease stays, gravity changes clear","d":"For early scarring.","k":"lung","u":"\u0001Turn over\u0002.","s":"9232f391"},{"q":"Lung screening rule","a":"50 to 80, 20 pack-years, quit within 15 years","d":"No symptoms.","k":"lung","u":"\u000150, 20, 15\u0002.","s":"a4757c23"},{"q":"SVC bright, pulmonary arteries pale","a":"Scan too early","d":"Contrast has not arrived.","k":"PE","u":"\u0001Later\u0002 trigger.","s":"c28e4fbd"},{"q":"Aorta bright, pulmonary arteries pale","a":"Scan too late","d":"Contrast has passed.","k":"PE","u":"\u0001Earlier\u0002 trigger.","s":"d572f581"},{"q":"Pale stretch in the middle arteries","a":"Deep breath","d":"Unmixed blood from the IVC.","k":"PE","u":"\u0001Small\u0002 breath.","s":"5af72303"},{"q":"Danger sign with large emboli","a":"Right ventricle wider than left","d":"Call now.","k":"PE","u":"Heart \u0001strain\u0002.","s":"6419482f"},{"q":"Type A dissection","a":"Ascending aorta","d":"Surgery.","k":"aorta","u":"\u0001A\u0002 for ascending.","s":"e97eeea0"},{"q":"Type B dissection","a":"Not the ascending aorta","d":"Often medicine first.","k":"aorta","u":"\u0001Below\u0002 the subclavian.","s":"b7ebff2f"},{"q":"Prospective gating","a":"Beam on in one part of the beat","d":"Low dose, slow steady rate.","k":"heart","u":"\u0001Still\u0002 picture.","s":"82eb87f6"},{"q":"Retrospective gating","a":"Beam on throughout","d":"Movement and ejection fraction.","k":"heart","u":"\u0001High\u0002 dose.","s":"9fa846c7"},{"q":"Best phase with a slow heart","a":"About 75%","d":"Late diastole.","k":"heart","u":"Fast heart: about \u000140%\u0002.","s":"d2517fa5"},{"q":"Before nitroglycerin, ask about","a":"Sildenafil-type drugs","d":"Pressure can crash.","k":"heart","u":"\u0001Ask\u0002 first.","s":"9d7a07ae"},{"q":"Before metoprolol, ask about","a":"Asthma, heart block, slow pulse","d":"It slows the heart.","k":"heart","u":"Check the \u0001pulse\u0002.","s":"bbe07335"},{"q":"Artery in the front groove","a":"LAD","d":"Front wall and septum.","k":"heart","u":"\u0001Front\u0002.","s":"e5189f2f"},{"q":"Artery to the lower wall in most people","a":"Right coronary","d":"80% to 85% are right dominant.","k":"heart","u":"\u0001Right\u0002.","s":"ffbb3cb3"},{"q":"Bright thighs and dark calves on a runoff","a":"The table outran the contrast","d":"Scan the calves again.","k":"vessel","u":"\u0001Slow\u0002 the table.","s":"0567e9d6"},{"q":"Why a stent graft needs a noncontrast scan","a":"To tell calcium from a leak","d":"An endoleak appears only with contrast.","k":"vessel","u":"\u0001Before\u0002 and after.","s":"58c18425"}]},{"cat":"belly","title":"Abdomen and pelvis","hue":"rose","cards":[{"q":"Portal vein is formed by","a":"Splenic vein and SMV","d":"Behind the pancreatic neck.","k":"liver","u":"It brings blood \u0001in\u0002.","s":"9e2a45fa"},{"q":"Hepatic veins","a":"Take blood out to the IVC","d":"There are three.","k":"liver","u":"\u0001Out\u0002.","s":"2fa03d19"},{"q":"Liver blood from the portal vein","a":"About 75%","d":"The artery gives 25%.","k":"liver","u":"\u0001Three quarters\u0002.","s":"2add3ed8"},{"q":"Bright early, dark late, cirrhosis","a":"Hepatocellular cancer","d":"Fed by the artery.","k":"liver","u":"\u0001Washout\u0002.","s":"5a99c653"},{"q":"Bright dots at the edge that fill inward","a":"Hemangioma","d":"Harmless.","k":"liver","u":"\u0001Edge to center\u0002.","s":"55315f91"},{"q":"Best phase for most metastases","a":"Portal venous","d":"Liver bright, lesion dark.","k":"liver","u":"\u000170 s\u0002.","s":"1fcfe48e"},{"q":"Guide to the pancreatic body and tail","a":"Splenic vein","d":"It runs along the back.","k":"pancreas","u":"\u0001Follow\u0002 it.","s":"64a648e4"},{"q":"Oral agent for a pancreas scan","a":"Water","d":"Bright bowel hides the head.","k":"pancreas","u":"\u0001Gray\u0002 duodenum.","s":"727daaae"},{"q":"Pancreatic phase","a":"40 to 45 s","d":"Cancer stays dark.","k":"pancreas","u":"\u0001Gland bright\u0002.","s":"85ebd914"},{"q":"Striped spleen at 25 s","a":"Normal","d":"Even by 70 s.","k":"spleen","u":"Not a \u0001tear\u0002.","s":"d8183ca9"},{"q":"SMV or SMA: which is on the right?","a":"SMV","d":"The SMA has a fat collar.","k":"vessel","u":"\u0001Vein right\u0002.","s":"f29a8a27"},{"q":"Vessel between the aorta and the SMA","a":"Left renal vein","d":"On its way to the IVC.","k":"vessel","u":"It is \u0001long\u0002.","s":"619df4f1"},{"q":"Longer renal artery","a":"Right","d":"It passes behind the IVC.","k":"vessel","u":"\u0001Right\u0002 artery.","s":"0cf37e17"},{"q":"Branches from the front of the aorta","a":"Celiac, SMA, IMA","d":"T12 to L1, L1, L3.","k":"vessel","u":"\u0001Top to bottom\u0002.","s":"01121070"},{"q":"Where the aorta divides","a":"L4","d":"The IVC forms at L5.","k":"vessel","u":"\u0001L4\u0002.","s":"62f5145d"},{"q":"Scan for kidney stones","a":"No contrast, low dose","d":"Kidneys to bladder.","k":"kidney","u":"\u0001Bright\u0002 stone.","s":"09bcda54"},{"q":"Rim or tail on a pelvic calcium","a":"Rim: stone. Tail: phlebolith","d":"Look at the tissue around it.","k":"twin","u":"\u0001Rim\u0002 means ureter.","s":"ed804c9d"},{"q":"Commonest place for a stone to stick","a":"Entrance to the bladder","d":"Prone images show if it is loose.","k":"kidney","u":"\u0001Turn over\u0002.","s":"196e057f"},{"q":"Why the 30 s phase can miss a kidney tumor","a":"The center is still gray","d":"Use 80 to 120 s.","k":"kidney","u":"\u0001Wait\u0002.","s":"7cd9817e"},{"q":"Test for a torn bladder","a":"Fill it through a catheter","d":"IV contrast has too little pressure.","k":"bladder","u":"Check the \u0001urethra\u0002 first.","s":"7a1ae916"},{"q":"Contrast around bowel loops after a cystogram","a":"Tear into the peritoneum","d":"Usually surgery.","k":"bladder","u":"Flame shape: \u0001outside\u0002.","s":"52723324"},{"q":"Neutral oral contrast is for","a":"The bowel wall","d":"Enterography, bleeding, Crohn disease.","k":"bowel","u":"\u0001Gray\u0002 lumen.","s":"04581943"},{"q":"Oral contrast for a GI bleed CTA","a":"None","d":"It hides the leak.","k":"bowel","u":"\u0001Nothing bright\u0002.","s":"761a6026"},{"q":"Why colonography uses two positions","a":"Stool and fluid move, polyps stay","d":"It also uncovers wall.","k":"bowel","u":"\u0001Turn\u0002 the patient.","s":"6bc85187"},{"q":"Gas used for colonography","a":"Carbon dioxide","d":"It is absorbed faster than air.","k":"bowel","u":"\u0001Less pain\u0002.","s":"97974b70"},{"q":"Free air when lying down","a":"In front of the liver","d":"Use a lung window.","k":"bowel","u":"Air \u0001rises\u0002.","s":"912994d3"},{"q":"Lowest point of the female pelvis","a":"Pouch of Douglas","d":"Between uterus and rectum.","k":"pelvis","u":"Fluid \u0001pools\u0002.","s":"8ce9ca30"},{"q":"Lowest point of the upper abdomen","a":"Morison's pouch","d":"Between liver and right kidney.","k":"trauma","u":"Look here \u0001first\u0002.","s":"30143200"},{"q":"First scan in major trauma","a":"Head, before contrast","d":"Then neck and body.","k":"trauma","u":"\u0001Before\u0002 contrast.","s":"2b5d9d20"},{"q":"Bright area that grows on delayed images","a":"Active bleeding","d":"A pseudoaneurysm fades.","k":"trauma","u":"\u0001Spreads\u0002.","s":"1220e5c3"},{"q":"Position after a lung biopsy","a":"Puncture side down","d":"Then check for a pneumothorax.","k":"biopsy","u":"\u0001Side down\u0002.","s":"dcda6fb8"},{"q":"How to find the needle tip","a":"A dark shadow past the bright end","d":"No shadow: the tip is off the slice.","k":"biopsy","u":"\u0001Shadow\u0002.","s":"89a6431d"},{"q":"Tissue for culture","a":"Never in formalin","d":"Formalin kills germs.","k":"biopsy","u":"\u0001Sterile\u0002 pot.","s":"57d24ebc"},{"q":"Seldinger order","a":"Needle, wire, needle out, catheter, wire out","d":"Never let go of the wire.","k":"drain","u":"\u0001Wire\u0002 holds the path.","s":"964bd94e"},{"q":"Contrast for a child","a":"By weight, 1.5 to 2 mL/kg","d":"Usually one phase.","k":"child","u":"18 kg at 2 is \u000136 mL\u0002.","s":"72acdd0e"}]}];
+  var HUES = {"brand":{"deep":"#123f55","mid":"#1b5f80","pale":"#eef3f6","ink":"#0e3346"}};
+  var KEY = "arrt-ct-recall-v1";
+  var OLDKEY = "arrt-ct-recall-v0";
+  // A card may only be mastered after it has survived a gap. Twelve hours
+  // lets an evening session and a morning session count, which is how
+  // someone preparing over two weeks actually studies, while making it
+  // impossible to reach "Mastered" by answering the same card twice in a
+  // minute. Without the gap the word means nothing, and in exam prep a
+  // false sense of mastery is the actual harm.
+  var MASTER_GAP_MS = 12 * 60 * 60 * 1000;
+  var TOTAL = 324;
+  var DECK_FP = "E230FA7";
+  var M0 = "\u0001", M1 = "\u0002";
+
+  // Per card: {s: 1 learning | 2 reviewing | 3 mastered, t: when it
+  // reached that state}. Absent means new.
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (raw) return raw;
+    // Carry over the older format, which stored a bare state number with no
+    // timestamp. t:0 reads as "long ago", so a card already at reviewing is
+    // eligible to master straight away rather than being set back.
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(OLDKEY)); } catch (e) {}
+    if (!old) return {};
+    var out = {};
+    for (var k in old) {
+      if (Object.prototype.hasOwnProperty.call(old, k)) {
+        out[k] = { s: Number(old[k]) || 0, t: 0 };
+      }
+    }
+    return out;
+  }
+  function save(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var st = load(), storageWorks = false;
+  try {
+    localStorage.setItem(KEY + "-t", "1");
+    localStorage.removeItem(KEY + "-t");
+    storageWorks = true;
+  } catch (e) {}
+
+  function el(id) { return document.getElementById(id); }
+  var home = el("home"), study = el("study"), finished = el("finished");
+  var queue = [], missed = [], current = null, gi = 0, flipped = false;
+  var roundSize = 0;
+
+  if (storageWorks) el("reset-wrap").className = "";
+  // Someone opening this for the first time should meet the instructions
+  // rather than have to go looking for them; someone returning wants the
+  // group list, so it folds away once there is progress.
+  var started = false;
+  for (var _k in st) {
+    if (Object.prototype.hasOwnProperty.call(st, _k)) { started = true; break; }
+  }
+  if (!started) el("howto").setAttribute("open", "");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+  }
+  // Escape first, then swap the build-time markers for tags, so no term can
+  // inject markup through the usage sentence.
+  function useHtml(s) {
+    return esc(s).split(M0).join("<b>").split(M1).join("</b>");
+  }
+  function hue(g) { return HUES.brand; }
+
+
+  function key(g, c) { return g.cat + "|" + c.s; }
+  function recOf(g, c) {
+    var r = st[key(g, c)];
+    if (!r) return { s: 0, t: 0 };
+    if (typeof r === "number") return { s: r, t: 0 };   // defensive
+    return r;
+  }
+  function stateOf(g, c) { return recOf(g, c).s; }
+  // A reviewing card is "ripe" once the gap has passed.
+  function ripe(g, c) {
+    var r = recOf(g, c);
+    return r.s === 2 && (Date.now() - r.t) >= MASTER_GAP_MS;
+  }
+  function waiting(g) {
+    var n = 0;
+    g.cards.forEach(function (c) {
+      var r = recOf(g, c);
+      if (r.s === 2 && (Date.now() - r.t) < MASTER_GAP_MS) n++;
+    });
+    return n;
+  }
+
+  function tally(gs) {
+    var t = { 1: 0, 2: 0, 3: 0, n: 0 };
+    gs.forEach(function (g) {
+      g.cards.forEach(function (c) {
+        var s = stateOf(g, c);
+        t.n++;
+        if (s) t[s]++;
+      });
+    });
+    return t;
+  }
+
+  var METERS = [
+    ["m-master", 3, "You have mastered"],
+    ["m-review", 2, "You are reviewing"],
+    ["m-learn", 1, "You are learning"]
+  ];
+  function meterHtml(t) {
+    return METERS.map(function (m) {
+      var v = t[m[1]], pct = t.n ? Math.round(v / t.n * 100) : 0;
+      var w = v > 0 ? Math.max(pct, 2) : 0;
+      return '<div class="meter ' + m[0] + '">'
+        + '<div class="lab">' + m[2] + ' <b>&nbsp;' + v.toLocaleString() + '</b> of ' + t.n.toLocaleString()
+        + ' <span>' + pct + '%</span></div>'
+        + '<div class="track"><i style="width:' + w + '%"></i></div></div>';
+    }).join("");
+  }
+
+  function renderGroups() {
+    el("meters").innerHTML = meterHtml(tally(GROUPS));
+    var out = "";
+    for (var i = 0; i < GROUPS.length; i++) {
+      var g = GROUPS[i], h = hue(g), t = tally([g]);
+      var dots = "";
+      [[3, "var(--master)"], [2, "var(--review)"], [1, "var(--learn)"]]
+        .forEach(function (d) {
+          if (t[d[0]]) dots += '<i style="background:' + d[1] + '"></i>';
+        });
+      out += '<button class="grp" data-i="' + i + '" style="--g:' + h.mid + '">'
+           + '<span class="t">' + esc(g.title) + '</span>'
+           + '<span class="dots">' + dots + '</span>'
+           + '<span class="n">' + g.cards.length + '</span></button>';
+    }
+    el("groups").innerHTML = out;
+    var btns = el("groups").getElementsByClassName("grp");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = (function (n) {
+        return function () { start(n); };
+      })(Number(btns[j].getAttribute("data-i")));
+    }
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function start(n) {
+    gi = n;
+    var g = GROUPS[n];
+    // Anything not yet mastered comes round again; if the group is finished,
+    // run the whole thing as revision.
+    queue = shuffle(g.cards.filter(function (c) { return stateOf(g, c) < 3; }));
+    if (!queue.length) queue = shuffle(g.cards.slice());
+    missed = [];
+    // Cards still to clear in this round. A group part-way through has
+    // fewer than its full card count, because mastered cards are not
+    // re-queued, so the denominator is the round rather than the group.
+    roundSize = queue.length;
+    home.className = "hide";
+    finished.className = "hide";
+    study.className = "";
+    el("keys").className = "keys";
+    next();
+  }
+
+  var BADGE = { 0: "New card", 1: "Learning", 2: "Reviewing", 3: "Mastered" };
+
+  function next() {
+    if (!queue.length) {
+      if (missed.length) { queue = shuffle(missed); missed = []; }
+      else return finish();
+    }
+    current = queue.shift();
+    flipped = false;
+    var g = GROUPS[gi];
+    el("card").className = "face front";
+    el("inner").innerHTML =
+      '<div class="top"><span class="tag">' + esc(g.title) + '</span>'
+      + '<span class="badge">' + BADGE[stateOf(g, current)] + '</span></div>'
+      + '<div class="q">' + esc(current.q) + '</div>'
+      + (current.g ? '<div class="strip">' + PICS[current.g] + '</div>' : '')
+      + '<div class="tap">Tap to see meaning &rarr;</div>';
+    el("acts").className = "acts hide";
+    // Count cards CLEARED, not cards shown. A card answered "I didn't know
+    // this" goes back into the round, so counting appearances runs past the
+    // group size -- 13 / 9 on a nine-card group.
+    var left = queue.length + missed.length + 1;
+    // Say what the number counts. Unlabeled, it sits still while the
+    // reader works through missed cards and reads as broken.
+    el("count").textContent = (roundSize - left) + " of " + roundSize
+      + " cleared";
+  }
+
+  function flip() {
+    if (flipped) return;
+    flipped = true;
+    el("card").className = "face back-face";
+    var def = current.d
+      ? '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.d) + '</p>'
+      : '<p class="def"><span class="kind">' + esc(current.k) + ':</span> '
+        + esc(current.a) + '</p>';
+    var answer = current.d
+      ? '<div class="head"><span class="a">' + esc(current.a) + '</span>'
+        + speakBtn() + '</div>'
+      : '<div class="head"><span class="a">' + esc(current.s) + '</span>'
+        + speakBtn() + '</div>';
+    el("inner").innerHTML = answer + def
+      + '<p class="use">' + useHtml(current.u) + '</p>';
+    var sb = el("inner").querySelector(".speak");
+    if (sb) sb.onclick = function (e) {
+      e.stopPropagation();
+      // Say what the headline shows, never the stored id. The id is a
+      // progress key: where two cards in a group share an answer the
+      // deduper appends a word from the prompt, so "No" is stored as
+      // "No, device" and was being read aloud that way.
+      say(current.d ? current.a : current.s);
+    };
+    el("acts").className = "acts";
+  }
+
+  // The browser's own speech synthesis: local, no network, and absent in
+  // some browsers, so the control only appears where it will work.
+  var canSpeak = typeof window.speechSynthesis !== "undefined"
+    && typeof window.SpeechSynthesisUtterance !== "undefined";
+  function speakBtn() {
+    return canSpeak ? '<button class="speak" title="Pronounce" '
+      + 'aria-label="Pronounce"><svg width="19" height="19" '
+      + 'viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+      + '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8'
+      + 'c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 '
+      + '6.7v2.1c4-1 7-4.6 7-8.8s-3-7.8-7-8.8z"/></svg></button>' : '';
+  }
+  function say(text) {
+    if (!canSpeak) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function mark(knew) {
+    var g = GROUPS[gi], k = key(g, current), r = recOf(g, current);
+    if (knew) {
+      if (r.s >= 2) {
+        // Reviewing. Master it only if the gap has passed; otherwise leave
+        // it reviewing AND keep the original timestamp, so answering it
+        // again today does not restart the clock.
+        st[k] = ripe(g, current)
+          ? { s: 3, t: Date.now() }
+          : { s: 2, t: r.t };
+      } else {
+        st[k] = { s: 2, t: Date.now() };   // new or learning -> reviewing
+      }
+    } else {
+      st[k] = { s: 1, t: Date.now() };     // back to learning, from any state
+      missed.push(current);
+    }
+    save(st);
+    next();
+  }
+
+  function finish() {
+    var g = GROUPS[gi];
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "";
+    var t = tally([g]);
+    el("done-h").textContent = g.title + " complete";
+    // Say why nothing mastered, when nothing did. A reader who answers
+    // every card correctly and is told "0 of 9 mastered" with no
+    // explanation concludes the deck is broken.
+    var w = waiting(g);
+    el("done-p").textContent = t[3] + " of " + t.n + " mastered."
+      + (w ? " " + w + (w === 1 ? " card is" : " cards are")
+             + " ready to master tomorrow. A card has to survive a gap "
+             + "before it counts as known, so come back and run the group "
+             + "again."
+           : " What survives a gap is what you actually know, so run the "
+             + "group again tomorrow.");
+    el("done-meters").innerHTML = meterHtml(t);
+    renderGroups();
+  }
+
+  function goHome() {
+    study.className = "hide";
+    el("keys").className = "keys hide";
+    finished.className = "hide";
+    home.className = "";
+    renderGroups();
+  }
+
+  // ---- moving progress between devices -------------------------------
+  // There is no server here. The page is a single file that can sit on any
+  // static host, which is what keeps it free of accounts and installs, and
+  // it is also why nothing syncs by itself. A transfer code is the honest
+  // way to cross devices without any of that: two bits per card, packed
+  // positionally in deck order, base64, with the deck fingerprint on the
+  // front so a code from a different deck is refused rather than applied
+  // to the wrong cards.
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function allCards() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.cards.forEach(function (c) { out.push([g, c]); });
+    });
+    return out;
+  }
+
+  function exportCode() {
+    var cards = allCards(), bits = [], i;
+    for (i = 0; i < cards.length; i++) {
+      bits.push(stateOf(cards[i][0], cards[i][1]) & 3);
+    }
+    var out = "";
+    for (i = 0; i < bits.length; i += 3) {
+      // three cards (6 bits) per base64 character
+      var v = (bits[i] << 4) | ((bits[i + 1] || 0) << 2) | (bits[i + 2] || 0);
+      out += B64.charAt(v);
+    }
+    return "ARRTCT1." + DECK_FP + "." + out + "." + checksum(out);
+  }
+
+  // A code gets copied, pasted and sometimes sent through an app that
+  // wraps or truncates it. Without a checksum a damaged body applies
+  // silently and writes the wrong stage onto the wrong cards, which is
+  // worse than refusing it.
+  function checksum(body) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < body.length; i++) {
+      h ^= body.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return B64.charAt((h >>> 18) & 63) + B64.charAt((h >>> 12) & 63)
+      + B64.charAt((h >>> 6) & 63) + B64.charAt(h & 63);
+  }
+
+  function importCode(text) {
+    var raw = String(text || "").replace(/s+/g, "");
+    var parts = raw.split(".");
+    if (parts.length !== 4 || parts[0] !== "ARRTCT1") {
+      return { ok: false, msg: "That does not look like a transfer code." };
+    }
+    if (parts[1] !== DECK_FP) {
+      return { ok: false, msg: "That code is from a different version of "
+        + "this deck, so it cannot be applied safely." };
+    }
+    var body = parts[2], cards = allCards(), i, n = 0;
+    if (body.length < Math.ceil(cards.length / 3)) {
+      return { ok: false, msg: "That code is incomplete. Copy the "
+        + "whole of it, including the end." };
+    }
+    if (checksum(body) !== parts[3]) {
+      return { ok: false, msg: "That code is damaged. Some of it was "
+        + "changed or lost in transit. Copy it again and paste the whole "
+        + "thing." };
+    }
+    var next = {};
+    for (i = 0; i < cards.length; i++) {
+      var v = B64.indexOf(body.charAt(Math.floor(i / 3)));
+      if (v < 0) {
+        return { ok: false, msg: "That code contains characters that are "
+          + "not part of it." };
+      }
+      var sh = 4 - (i % 3) * 2;
+      var st2 = (v >> sh) & 3;
+      if (st2) {
+        // t of 0 reads as long ago, so a Reviewing card is eligible to
+        // master at the next correct answer on this device.
+        next[key(cards[i][0], cards[i][1])] = { s: st2, t: 0 };
+        n++;
+      }
+    }
+    st = next;
+    save(st);
+    renderGroups();
+    return { ok: true, msg: n + " card" + (n === 1 ? "" : "s")
+      + " brought across. Your progress on this device has been replaced." };
+  }
+
+  function xferMsg(ok, text) {
+    var e = el("xfer-msg");
+    e.className = "xfer-msg " + (ok ? "ok" : "bad");
+    e.textContent = text;
+  }
+
+  el("xfer-open").onclick = function () {
+    var box = el("xfer");
+    var opening = box.className === "hide";
+    box.className = opening ? "" : "hide";
+    el("xfer-open").textContent = opening
+      ? "Hide transfer options" : "Move progress to another device";
+    if (opening) el("xfer-out").value = exportCode();
+  };
+  el("xfer-copy").onclick = function () {
+    var ta = el("xfer-out");
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    if (!done && navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        xferMsg(true, "Code copied.");
+      }, function () {
+        xferMsg(false, "Could not copy. Select the code and copy it "
+          + "by hand.");
+      });
+      return;
+    }
+    xferMsg(done, done ? "Code copied."
+      : "Could not copy. Select the code and copy it by hand.");
+  };
+  el("xfer-apply").onclick = function () {
+    var r = importCode(el("xfer-in").value);
+    xferMsg(r.ok, r.msg);
+    if (r.ok) el("xfer-in").value = "";
+  };
+
+  // ---- light and dark ------------------------------------------------
+  // Starts from whatever the device is set to, then remembers the reader's
+  // own choice. Kept separate from the progress key so that resetting
+  // progress does not also throw away the theme.
+  var TKEY = "arrt-ct-theme";
+  function systemDark() {
+    try {
+      return window.matchMedia
+        && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { return false; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    // The label used to read just "Light" or "Dark", which says neither
+    // which mode you are in nor which one the button gives you. It now
+    // names the mode you will get, which is the usual convention, and the
+    // accessible name and tooltip say so in words.
+    var target = t === "dark" ? "light" : "dark";
+    var btn = el("theme");
+    btn.textContent = target === "dark" ? "Dark mode" : "Light mode";
+    btn.setAttribute("title", "Switch to " + target + " mode");
+    btn.setAttribute("aria-label", "Switch to " + target + " mode");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#141a1f" : "#123f55");
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(TKEY); } catch (e) {}
+  applyTheme(saved || (systemDark() ? "dark" : "light"));
+  el("theme").onclick = function () {
+    var now = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "light" : "dark";
+    applyTheme(now);
+    try { localStorage.setItem(TKEY, now); } catch (e) {}
+  };
+
+  el("card").onclick = flip;
+  el("again").onclick = function (e) { e.stopPropagation(); mark(false); };
+  el("got").onclick = function (e) { e.stopPropagation(); mark(true); };
+  el("back").onclick = goHome;
+  el("done-back").onclick = goHome;
+  el("reset").onclick = function (e) {
+    e.preventDefault();
+    st = {};
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    renderGroups();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (study.className === "hide") return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+    else if (flipped && e.key === "1") mark(false);
+    else if (flipped && e.key === "2") mark(true);
+  });
+
+  renderGroups();
+})();
+</script>
+</body>
+</html>
