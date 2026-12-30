@@ -252,7 +252,7 @@
           be mastered on the new device at the next correct answer.</p>
       </div>
     </div>
-    <p class="foot">Companion to the ARRT CT Exam Study Guide. Works offline once
+    <p class="foot">Companion to the ARRT CT Registry Exam Study Guide 2027-2028. Works offline once
       this page has loaded.
       <span id="reset-wrap" class="hide">&middot;
       <a href="#" id="reset">reset progress</a></span>
@@ -309,7 +309,7 @@
     if (raw) return raw;
     // Carry over the older format, which stored a bare state number with no
     // timestamp. t:0 reads as "long ago", so a card already at reviewing is
-    // eligible to master straight away rather than being set back.
+    // eligible to master right away rather than being set back.
     var old = null;
     try { old = JSON.parse(localStorage.getItem(OLDKEY)); } catch (e) {}
     if (!old) return {};
@@ -476,7 +476,7 @@
       + '<div class="q">' + esc(current.q) + '</div>'
       + (current.g ? '<div class="strip">' + PICS[current.g] + '</div>' : '')
       + (current.i ? '<img class="ct" width="600" alt="CT scan with an arrow" src="scans/' + current.i.join('-') + '.webp">' : '')
-      + '<div class="tap">Tap to see meaning &rarr;</div>';
+      + '<div class="tap">Tap to see the answer &rarr;</div>';
     el("acts").className = "acts hide";
     // Count cards CLEARED, not cards shown. A card answered "I didn't know
     // this" goes back into the round, so counting appearances runs past the
